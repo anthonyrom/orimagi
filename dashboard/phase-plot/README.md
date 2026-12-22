@@ -21,7 +21,7 @@ Several readings of one kind on one scale, such as every room's temperature, to 
 4. List entities with the same unit under `entities`. A thermostat shows its current temperature.
 
 > [!TIP]
-> Zero is the average of the entities. `reference` sets it to a number or another entity, such as an outdoor sensor. `limit` is how far from zero counts as off, 2 by default, and `range` fixes the ends of the scale.
+> Zero is the average of the entities. `reference` sets it to a number, a sensor or a thermostat's setpoint, and `fallback` is the number used while that has none, such as when the heating is off. `limit` is how far from zero counts as off, 2 by default, and `range` fixes the ends of the scale.
 
 ## Entities
 

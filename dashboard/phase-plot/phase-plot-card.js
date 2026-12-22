@@ -92,6 +92,22 @@ class OrimagiPhasePlotCard extends HTMLElement {
     return raw === null || raw === '' ? NaN : Number(raw);
   }
 
+  // Zero is a number, another entity's value, or else the average. A thermostat stands for its setpoint, the middle of
+  // the two in heat and cool, and fallback is for when it has none, such as while it's off.
+  _reference(values) {
+    const { reference, fallback = NaN } = this._config;
+    if (typeof reference === 'number') return reference;
+    if (!reference) return values.reduce((a, b) => a + b, 0) / values.length;
+    let value;
+    if (reference.startsWith('climate.')) {
+      const low = this._read({ entity: reference, attribute: 'target_temp_low' });
+      const high = this._read({ entity: reference, attribute: 'target_temp_high' });
+      value = this._read({ entity: reference, attribute: 'temperature' });
+      if (!Number.isFinite(value)) value = (low + high) / 2;
+    } else value = this._read({ entity: reference });
+    return Number.isFinite(value) ? value : fallback;
+  }
+
   _draw() {
     const width = this._svg.clientWidth;
     if (!this._hass || !width) return;
@@ -105,11 +121,7 @@ class OrimagiPhasePlotCard extends HTMLElement {
     });
     const first = this._hass.states[this._entities[0].entity];
     const unit = c.unit ?? first?.attributes.unit_of_measurement ?? (this._entities[0].entity.startsWith('climate.') ? this._hass.config?.unit_system?.temperature : '') ?? '';
-    // Zero is a number, another entity's value, or else the average of the entities
-    const values = rows.map((r) => r.value).filter(Number.isFinite);
-    const reference = typeof c.reference === 'number' ? c.reference
-      : c.reference ? this._read({ entity: c.reference })
-      : values.reduce((a, b) => a + b, 0) / values.length;
+    const reference = this._reference(rows.map((r) => r.value).filter(Number.isFinite));
     const limit = c.limit ?? 2;
     const offsets = rows.map((r) => r.value - reference);
     const range = c.range ?? 3 * niceStep(Math.max(limit * 1.5, ...offsets.filter(Number.isFinite).map(Math.abs)) / 3);
