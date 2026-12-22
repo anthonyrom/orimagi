@@ -49,7 +49,7 @@ window.__check = async () => {
     window.dispatchEvent(new Event('location-changed'));
   };
 
-  // Neutral sliders: no slider is ever colored, also not for a light, because the state color belongs to the icon. Every fill has the theme's fill-loud and every mark the text color.
+  // Live sliders: every slider's fill is the theme's accent, also for a light, and its mark the ink. Its track has a 2px edge inside it, and a value on it stands on a plate.
   {
     const fails = [];
     let count = 0;
@@ -68,14 +68,16 @@ window.__check = async () => {
         if (fill.closest('.is-color-slider') || !visible(fill)) continue;
         count++;
         const name = el.config.entity ?? el.config.card_type;
-        const fillColor = getComputedStyle(fill).backgroundColor, neutral = resolve(fill, 'var(--fill-loud)');
-        if (fillColor !== neutral) fails.push(`${name}: the fill is ${fillColor}, expected the neutral ${neutral}`);
-        const mark = getComputedStyle(fill, '::after'), text = resolve(fill, 'var(--primary-text-color)');
-        if (mark.display !== 'none' && mark.content !== 'none' && mark.backgroundColor !== text) fails.push(`${name}: the mark is ${mark.backgroundColor}, expected the text color ${text}`);
+        const fillColor = getComputedStyle(fill).backgroundColor, live = resolve(fill, 'var(--eu-accent)');
+        if (fillColor !== live) fails.push(`${name}: the fill is ${fillColor}, expected the accent ${live}`);
+        const mark = getComputedStyle(fill, '::after'), ink = resolve(fill, 'var(--eu-ink)');
+        if (mark.display !== 'none' && mark.content !== 'none' && mark.backgroundColor !== ink) fails.push(`${name}: the mark is ${mark.backgroundColor}, expected the ink ${ink}`);
+        const value = fill.closest('[class*="bubble-sub-button-slider-"], .bubble-range-slider')?.parentElement?.querySelector('.bubble-range-value');
+        if (value?.textContent && visible(value) && /^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(value).backgroundColor)) fails.push(`${name}: its value lies on the fill without a plate`);
       }
     }
     if (!count) fails.push('no slider found on the sheet');
-    report('neutral sliders', fails, `${count} sliders have a neutral fill and mark, also for lights`);
+    report('live sliders', fails, `${count} sliders have an accent fill and an ink mark, also for lights, and their values stand on a plate`);
   }
 
   // Frames: a card has a 2px frame on the layer above its background, soft on a tile, and joined cards leave out the edges where they meet. Keys cast no shadow, because only what floats above the page may glow or cast one.
@@ -133,8 +135,6 @@ window.__check = async () => {
     const fails = [];
     let count = 0;
     for (const card of origami) {
-      // Still round, by name: the pill switch of Base's toggle option and Base's group badge
-      const open = ['.org-group-badge', ...(card.cfg.orimagi_base?.toggle === true ? ['.bubble-sub-button'] : [])];
       for (const el of card.root.querySelectorAll('*')) {
         if (['HA-CARD', 'STYLE'].includes(el.tagName)) continue;
         const cs = getComputedStyle(el);
@@ -158,7 +158,7 @@ window.__check = async () => {
         // The card itself keeps a card's radius at any height, except a standalone slider, whose card is its track and follows the rule for its height
         const cb = card.haCard.getBoundingClientRect();
         const own = near(b.width, cb.width, 1) && near(b.height, cb.height, 1) && !card.haCard.hasAttribute('data-org-track') ? cardRadius : Math.min(h * ratio, cardRadius);
-        if (!(near(r, own) || (nested !== null && near(r, nested)) || el.matches(open.join(', ')))) {
+        if (!(near(r, own) || (nested !== null && near(r, nested)))) {
           fails.push(`card ${card.i} ${label(el)} ${r1(b.width)}x${r1(b.height)}: radius ${r1(r)}, expected ${r1(own)}${nested !== null ? ' or ' + r1(nested) + ' inside its parent' : ''}`);
         }
       }
@@ -462,8 +462,8 @@ window.__check = async () => {
       const want = { x: b.left + b.width / 2 - h.left, y: b.top + b.height / 2 - h.top, r: b.width / 2 + 2 };
       if (getComputedStyle(host).backgroundColor !== 'rgba(0, 0, 0, 0)') fails.push(`card ${card.i}: the icon keeps a background color under the gap`);
       for (const [layer, value] of [['tint', getComputedStyle(host).backgroundImage], ['cover', getComputedStyle(host, '::before').maskImage]]) {
-        // The gap is the clear middle of a radial gradient, such as radial-gradient(circle at calc(100% - 5px) 5px, rgba(0, 0, 0, 0) 10px, ...)
-        const m = value.match(/^radial-gradient\(circle at (.+?), rgba\(0, 0, 0, 0\) ([\d.]+)px/);
+        // The gap is the clear quarter of a conic gradient, up and to the end of its corner, such as conic-gradient(at calc(100% - 15px) 15px, rgba(0, 0, 0, 0) 90deg, ...)
+        const m = value.match(/^conic-gradient\((?:from [\d.]+deg )?at (.+?), rgba\(0, 0, 0, 0\) 90deg/);
         if (!m) {
           fails.push(`card ${card.i}: the icon's ${layer} has no gap`);
           continue;
@@ -474,8 +474,11 @@ window.__check = async () => {
         host.appendChild(probe);
         const p = probe.getBoundingClientRect();
         probe.remove();
-        const at = { x: p.left - h.left, y: p.top - h.top, r: parseFloat(m[2]) };
-        if (!near(at.x, want.x) || !near(at.y, want.y) || !near(at.r, want.r, 0.3)) fails.push(`card ${card.i}: the gap in the icon's ${layer} is ${r1(at.r)} px around ${r1(at.x)}, ${r1(at.y)}, expected ${r1(want.r)} px around the badge's middle at ${r1(want.x)}, ${r1(want.y)}`);
+        const at = { x: p.left - h.left, y: p.top - h.top };
+        // The gap's corner lies want.r to the start of and below the badge's middle
+        const rtl = getComputedStyle(host).direction === 'rtl';
+        const corner = { x: want.x + (rtl ? want.r : -want.r), y: want.y + want.r };
+        if (!near(at.x, corner.x) || !near(at.y, corner.y)) fails.push(`card ${card.i}: the gap in the icon's ${layer} has its corner at ${r1(at.x)}, ${r1(at.y)}, expected ${r1(corner.x)}, ${r1(corner.y)}, 2 px around the badge`);
       }
     }
     if (!badges.length) fails.push('the sheet has no speaker with a group badge');

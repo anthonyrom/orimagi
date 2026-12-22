@@ -1,6 +1,6 @@
 orimagi_base:
   name: "Orimagi • Base"
-  version: "13.17.0"
+  version: "14.0.0"
   is_global: true
   supported:
     - button
@@ -12,7 +12,7 @@ orimagi_base:
     - sub-buttons
     - separator
     - pop-up
-  description: "Base is the frame and shared core of every card with an Orimagi module. Its options create slim and joined rows, a pill switch, grouped sub-buttons, a tile, a frameless card, a picture, a name under the icon, fades, glides, sizes, the card's words and a card that hides itself."
+  description: "Base is the frame and shared core of every card with an Orimagi module. Its options create slim and joined rows, a square switch, grouped sub-buttons, a tile, a frameless card, a picture, a name under the icon, fades, glides, sizes, the card's words and a card that hides itself."
   editor:
     - name: compact
       label: "Compact"
@@ -20,7 +20,7 @@ orimagi_base:
         boolean: {}
       default: false
     - name: toggle
-      label: "Pill switch"
+      label: "Switch"
       selector:
         boolean: {}
       default: false
@@ -742,14 +742,16 @@ orimagi_base:
               if (drop && drop.distance !== gap) drop.distance = gap;
             });
           });
-          return [scope + " { --bubble-select-list-item-accent-color: var(--fill-active); --bubble-select-list-width: 0px; }",
+          return [scope + " { --bubble-select-list-item-accent-color: var(--eu-surface-2); --bubble-select-list-width: 0px; }",
+          // Home Assistant's menu takes its frame and shadow from these variables
+          scope + " ha-select { --wa-color-surface-border: var(--eu-accent); --wa-border-width-s: var(--frame-width); --wa-border-style: solid; --wa-shadow-m: var(--eu-glow); }",
           scope + " :is(ha-dropdown-item, mwc-list-item) { min-height: var(--control-height-icon) !important; height: var(--control-height-icon); margin: 0 var(--ha-space-4) !important; padding-block: 0 !important; padding-inline: var(--ha-space-3) !important; border-radius: var(--radius-control) !important; font-size: var(--ha-font-size-s) !important; font-weight: var(--ha-font-weight-medium) !important; }",
           scope + " :is(ha-dropdown-item, mwc-list-item):first-of-type { margin-top: var(--ha-space-2) !important; }",
           scope + " :is(ha-dropdown-item, mwc-list-item):last-of-type { margin-bottom: var(--ha-space-2) !important; }",
           scope + " :is(ha-dropdown-item, mwc-list-item):has(> ha-state-icon) { padding-inline-start: calc((var(--control-height-icon) - var(--icon-size-xs)) / 2) !important; }",
           // Web Awesome sets the space after an item's icon to 0.75em of the icon's font size and marks it important, so the icon's font size sets that space
           scope + " :is(ha-dropdown-item, mwc-list-item) > ha-state-icon { --mdc-icon-size: var(--icon-size-xs); font-size: calc(var(--ha-space-3) / 0.75); }",
-          scope + " :is(ha-dropdown-item, mwc-list-item)[selected] { --primary-color: var(--text-color-active); color: var(--text-color-active) !important; font-weight: var(--ha-font-weight-bold) !important; }",
+          scope + " :is(ha-dropdown-item, mwc-list-item)[selected] { --primary-color: var(--eu-accent); color: var(--eu-accent) !important; font-weight: var(--ha-font-weight-bold) !important; }",
           scope + " :is(ha-dropdown-item, mwc-list-item)[selected] > ha-state-icon { color: inherit; }"];
         },
         // picker() shows a dropdown whose options are entity IDs, such as a helper that picks a speaker. Its text is the chosen entity's name in the given size, as the card's words rename it, and each item of its menu shows its entity's name and an icon for the entity's state. A speaker shows a speaker icon for what it does, such as a pause sign while it plays. An option that is not an entity, such as None, stays as it is. It returns the rules for the text, or null for a dropdown with other options.
@@ -844,7 +846,7 @@ orimagi_base:
             if (has(opt.name_color)) rules.push(sel + " { color: " + opt.name_color + " !important; }");
             if (has(opt.background)) rules.push(sel + " { --org-value-chip: " + opt.background + "; }");
             // A value with dot is on without a fill. It takes the text color and shows a small dot under its icon.
-            if (yes(opt.dot)) rules.push(sel + " { color: var(--primary-text-color) !important; }", sel + "::after { content: \"\"; position: absolute; top: calc(50% + var(--icon-size-s) / 2 + var(--ha-space-1)); inset-inline-start: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background-color: currentColor; }");
+            if (yes(opt.dot)) rules.push(sel + " { color: var(--primary-text-color) !important; }", sel + "::after { content: \"\"; position: absolute; top: calc(50% + var(--icon-size-s) / 2 + var(--ha-space-1)); inset-inline-start: calc(50% - 2px); width: 4px; height: 4px; background-color: currentColor; }");
             // A disabled value takes the disabled color and ignores taps
             if (yes(opt.disabled)) rules.push(sel + ", " + sel + " .bubble-sub-button-icon:not(.hidden) { color: var(--disabled-color) !important; pointer-events: none !important; }");
             // A hidden value takes no space, as with Bubble Card's visibility conditions, but its template can read any entity at once. The :not() with an ID gives the rule more weight than the rules that show a value with a name of its own.
@@ -872,7 +874,7 @@ orimagi_base:
       display: none !important;
     }
     ha-card .bubble-main-icon-container .bubble-icon {
-      transition: opacity var(--duration-normal) ease, color var(--duration-normal) ease;
+      transition: opacity var(--duration-normal) var(--ease-standard), color var(--duration-normal) var(--ease-standard);
       opacity: ${art ? "0" : opacity} !important;
     }`),
         // backdrop() returns the rules that show a cover behind a card's content, for Media's cover background and Popup's art. mix is the cover's share from 0 to 100 in a mix with the color below it, and blur blurs the cover. A blurred cover reaches past its layer, so the blur does not fade at the edges, and round rounds the corners of the part that shows. With the element that holds the layer as host, the last cover stays until the next one has loaded.
@@ -880,7 +882,7 @@ orimagi_base:
           keep(host, art);
           const share = Math.min(100, Math.max(0, Number.parseFloat(mix)));
           const bleed = blur ? "100px" : "0px";
-          return sel + " { content: " + (art ? '""' : "none") + "; position: absolute; inset: -" + bleed + "; background: " + (art ? "url(" + str(art) + ") center / cover no-repeat, var(--org-under, none) center / cover no-repeat" : "none") + "; opacity: " + (Number.isFinite(share) ? share / 100 : 0.25) + "; filter: " + (blur ? "blur(50px) saturate(170%)" : "none") + "; clip-path: inset(" + bleed + " round " + round + "); pointer-events: none; transition: opacity var(--duration-normal) ease; }";
+          return sel + " { content: " + (art ? '""' : "none") + "; position: absolute; inset: -" + bleed + "; background: " + (art ? "url(" + str(art) + ") center / cover no-repeat, var(--org-under, none) center / cover no-repeat" : "none") + "; opacity: " + (Number.isFinite(share) ? share / 100 : 0.25) + "; filter: " + (blur ? "blur(50px) saturate(170%)" : "none") + "; clip-path: inset(" + bleed + " round " + round + "); pointer-events: none; transition: opacity var(--duration-normal) var(--ease-standard); }";
         },
         // chip() returns the height of a chip with an icon of this size. A chip is as tall as a header chip, 32 px with its icon of 14 px, and a larger icon makes it taller by as much, so every chip has the same room above and below its icon.
         chip: (icon) => "calc(var(--control-height-mini) + max(0px, " + icon + " - var(--icon-size-2xs)))",
@@ -967,7 +969,7 @@ orimagi_base:
       const opts = card._org.opts = {
         vertical,
         toggle: !!cfgB.toggle && !vertical,
-        // toggle wins over group, because a pill switch cannot sit in a tray
+        // toggle wins over group, because a switch cannot sit in a tray
         group: !!cfgB.group && !vertical && !cfgB.toggle,
         compact,
         tile: !!cfgB.tile,
@@ -1101,7 +1103,7 @@ orimagi_base:
       // On the cards that Base frames, and on separator, sub-buttons and pop-up cards with the Slider module, sliders take Orimagi's look. Other cards keep Bubble Card's sliders. Bubble Card draws a slider only on a button card of the slider type, in a media player's volume control and as a slider sub-button, so other framed cards get none of these rules.
       const slides = this.config.button_type === "slider" || type === "media-player" || items(this.config).some((item) => item.sub_button_type === "slider");
       card._org.fills = !opts.bare ? (slides ? "ha-card" : null) : [].concat(this.config.modules ?? []).includes("orimagi_slider") ? 'ha-card [class*="bubble-sub-button-slider-"]' : null;
-      // Each pill switch shows the state of its own entity
+      // Each switch shows the state of its own entity
       // key excludes slider sub-buttons and a bottom row that another module styles, such as Button on a button card, from Base's look for sub-buttons
       card._org.key = ':not([class*="bubble-sub-button-slider-"]):not(:where(ha-card[data-org-fill="bottom"] .bubble-sub-button-bottom-container *))';
       card._org.pills = opts.toggle ? items(this.config).map((item, i) => look(hass, item.entity ?? entity).on
@@ -1111,7 +1113,12 @@ orimagi_base:
     ${!card._orgOn ? "" : `
     ${card._org.opts.animate ? `
     ha-card {
-      animation: orimagi-in var(--duration-slow) ease-in;
+      animation: orimagi-in var(--duration-slow) var(--ease-standard);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ha-card {
+        animation: none;
+      }
     }
     @keyframes orimagi-in {
       from {
@@ -1135,19 +1142,22 @@ orimagi_base:
     ha-card {
       --bubble-sub-slider-height: var(--org-sub-h, var(--control-height-mini));
       --bubble-slider-fill-color: var(--org-slider-fill);
-      /* A slider is never colored, also not for a light, because the state color belongs to the icon. Its fill is the loud step of the tint that its track has, so the two keep their contrast on a card, a tile or a cover behind a pop-up. Both colors are important, so no module can color a slider, such as the Light module of earlier versions that is still installed. */
-      --org-slider-fill: var(--fill-loud) !important;
-      --org-slider-mark: var(--primary-text-color) !important;
+      /* A slider shows a live value, so its fill is the accent in every theme, also for a light, whose own color stays on its icon. Both colors are important, so no module can recolor a slider, such as the Light module of earlier versions that is still installed. */
+      --org-slider-fill: var(--eu-accent) !important;
+      --org-slider-mark: var(--eu-ink) !important;
+      /* A track has a soft edge inside it, so it keeps its size */
+      --org-track-edge: inset 0 0 0 var(--frame-width) var(--eu-border-soft);
     }
     /* A slider's corners follow its height, which Bubble Card's custom_height can set for one slider */
     ha-card [class*="bubble-sub-button-slider-"] {
       --org-slider-r: calc(var(--bubble-sub-slider-height, var(--control-height-mini)) * var(--radius-ratio));
       border-radius: var(--org-slider-r) !important;
       background-color: var(--org-inset) !important;
-      box-shadow: var(--card-ring), var(--org-inset-shadow);
+      box-shadow: var(--org-track-edge);
     }
     ${card._org.fills} :not(.is-color-slider) > .bubble-range-fill {
       position: relative;
+      box-shadow: var(--eu-glow);
       background-color: var(--org-slider-fill) !important;
       opacity: 1 !important;
     }
@@ -1191,23 +1201,23 @@ orimagi_base:
       width: 5px !important;
       height: var(--icon-size-xs) !important;
       border-radius: var(--radius-inner);
-      box-shadow: 0 0 0 1px color-mix(in srgb, #000 12%, transparent), 0 1px 3px color-mix(in srgb, #000 25%, transparent);
+      box-shadow: 0 0 0 var(--frame-width) var(--eu-bg);
     }
     :is(ha-card [class*="bubble-sub-button-slider-"], ha-card[data-org-track]) .bubble-range-fill {
-      border-radius: var(--org-slider-r, var(--radius-small)) 4px 4px var(--org-slider-r, var(--radius-small)) !important;
+      border-radius: 0 !important;
     }
-    :is(ha-card [class*="bubble-sub-button-slider-"], ha-card[data-org-track]) .bubble-range-fill.fill-orientation-right {
-      border-radius: 4px var(--org-slider-r, var(--radius-small)) var(--org-slider-r, var(--radius-small)) 4px !important;
-    }
-    :is(ha-card [class*="bubble-sub-button-slider-"], ha-card[data-org-track]) .bubble-range-fill.fill-orientation-top {
-      border-radius: var(--org-slider-r, var(--radius-small)) var(--org-slider-r, var(--radius-small)) 4px 4px !important;
-    }
-    :is(ha-card [class*="bubble-sub-button-slider-"], ha-card[data-org-track]) .bubble-range-fill.fill-orientation-bottom {
-      border-radius: 4px 4px var(--org-slider-r, var(--radius-small)) var(--org-slider-r, var(--radius-small)) !important;
+    /* A value lies on the track, where the fill passes under it, so it stands on a plate of the card's color and stays readable */
+    ha-card .bubble-range-value:not(:empty) {
+      height: auto !important;
+      line-height: var(--ha-line-height-normal) !important;
+      padding-inline: var(--ha-space-1) !important;
+      background-color: var(--ha-card-background);
+      font-family: var(--readout-font);
+      font-weight: var(--readout-weight) !important;
+      font-variant-numeric: tabular-nums;
     }
     ha-card .bubble-range-value.in-info-wrapper {
       font-size: var(--org-sub-text, var(--ha-font-size-s));
-      font-weight: var(--ha-font-weight-medium) !important;
       color: var(--secondary-text-color) !important;
       opacity: 1 !important;
     }
@@ -1309,18 +1319,21 @@ orimagi_base:
     ha-card .bubble-main-icon-container {
       --org-badge-size: 16px;
       --org-badge-out: 3px;
-      --org-badge-reach: calc(var(--org-badge-size) / 2 + 2px);
-      --org-badge-at: calc(100% - var(--org-badge-size) / 2 + var(--org-badge-out)) calc(var(--org-badge-size) / 2 - var(--org-badge-out));
+      /* The gap is the square between the icon's top corner at the end and a point 2 px past the badge's inner corner */
+      --org-badge-reach: calc(var(--org-badge-size) - var(--org-badge-out) + 2px);
+      --org-badge-from: 0deg;
+      --org-badge-at: calc(100% - var(--org-badge-reach)) var(--org-badge-reach);
     }
     ha-card .bubble-main-icon-container:dir(rtl) {
-      --org-badge-at: calc(var(--org-badge-size) / 2 - var(--org-badge-out)) calc(var(--org-badge-size) / 2 - var(--org-badge-out));
+      --org-badge-from: 270deg;
+      --org-badge-at: var(--org-badge-reach) var(--org-badge-reach);
     }
     ${card._org.opts.compact ? "" : `ha-card .bubble-main-icon-container.org-badged {
-      background: radial-gradient(circle at var(--org-badge-at), transparent var(--org-badge-reach), var(--org-chip-bg) calc(var(--org-badge-reach) + 0.5px)) !important;
+      background: conic-gradient(from var(--org-badge-from) at var(--org-badge-at), transparent 90deg, var(--org-chip-bg) 90deg) !important;
     }`}
     ha-card .bubble-main-icon-container.org-badged::before {
-      -webkit-mask: radial-gradient(circle at var(--org-badge-at), transparent var(--org-badge-reach), #000 calc(var(--org-badge-reach) + 0.5px));
-      mask: radial-gradient(circle at var(--org-badge-at), transparent var(--org-badge-reach), #000 calc(var(--org-badge-reach) + 0.5px));
+      -webkit-mask: conic-gradient(from var(--org-badge-from) at var(--org-badge-at), transparent 90deg, #000 90deg);
+      mask: conic-gradient(from var(--org-badge-from) at var(--org-badge-at), transparent 90deg, #000 90deg);
     }
     .org-group-badge {
       position: absolute;
@@ -1328,7 +1341,6 @@ orimagi_base:
       inset-inline-end: calc(-1 * var(--org-badge-out));
       width: var(--org-badge-size);
       height: var(--org-badge-size);
-      border-radius: 50%;
       display: none;
       align-items: center;
       justify-content: center;
@@ -1489,7 +1501,7 @@ orimagi_base:
       background-color: transparent !important;
       box-shadow: none !important;
     }
-    /* On a compact card, a slider among the main sub-buttons stands in for the pill switch. It is as tall as the switch, shows no value and fills the end column, so it lines up with the trays of other cards, unless Bubble Card's width option sets its width. */
+    /* On a compact card, a slider among the main sub-buttons stands in for the switch. It is as tall as the switch, shows no value and fills the end column, so it lines up with the trays of other cards, unless Bubble Card's width option sets its width. */
     ha-card .bubble-sub-button-container {
       --bubble-sub-slider-height: var(--org-sub-h, var(--org-toggle-h));
     }
@@ -1540,6 +1552,11 @@ orimagi_base:
       white-space: nowrap !important;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    ha-card .bubble-sub-button.readout .bubble-sub-button-name-container {
+      font-family: var(--readout-font);
+      font-weight: var(--readout-weight) !important;
+      font-variant-numeric: tabular-nums;
     }
     .bubble-sub-button-bottom-container {
       width: calc(100% - 2 * var(--org-pad, var(--ha-space-4))) !important;
@@ -1638,20 +1655,33 @@ orimagi_base:
       width: var(--org-toggle-w) !important;
       height: var(--org-toggle-h) !important;
       padding: var(--ha-space-1);
-      border-radius: calc(var(--org-toggle-h) / 2) !important;
-      background-color: var(--org-inset) !important;
-      box-shadow: var(--card-ring), var(--org-inset-shadow);
+      border-radius: 0 !important;
+      background-color: transparent !important;
+      box-shadow: inset 0 0 0 var(--frame-width) var(--border-color);
       transition: var(--transition-interactive);
     }
+    /* The thumb is a square in place of the sub-button's icon. Its side and its color both show the state. */
     ha-card .bubble-sub-button${card._org.key} .bubble-sub-button-icon {
-      --mdc-icon-size: var(--org-toggle-knob);
+      --mdc-icon-size: 0px !important;
+      display: block !important;
+      flex: none;
+      box-sizing: border-box;
+      width: var(--org-toggle-knob) !important;
+      height: var(--org-toggle-knob) !important;
+      padding: 2px;
       margin-inline-start: 0px !important;
-      opacity: var(--opacity-quiet) !important;
-      color: var(--primary-text-color) !important;
+      background: currentColor content-box !important;
+      opacity: 1 !important;
+      color: var(--secondary-text-color) !important;
       transition: all var(--duration-normal) var(--ease-standard);
     }
-    ${card._org.pills.length ? card._org.each(card._org.pills, " .bubble-sub-button-icon") + ` {
+    ${card._org.pills.length ? card._org.each(card._org.pills, "") + ` {
+      background-color: color-mix(in srgb, var(--eu-on) var(--tint-strength), transparent) !important;
+      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-on) !important;
+    }
+    ` + card._org.each(card._org.pills, " .bubble-sub-button-icon") + ` {
       margin-inline-start: calc(var(--org-toggle-w) - 2 * var(--ha-space-1) - var(--org-toggle-knob)) !important;
+      color: var(--eu-on) !important;
     }` : ""}` : `
     ${card._org.opts.frame ? `
     ha-card .bubble-sub-button-container {
@@ -1707,7 +1737,7 @@ orimagi_base:
       padding: 0 var(--org-group-pad) 0 var(--org-group-pad) !important;
       gap: var(--org-group-gap) !important;
       background-color: var(--org-inset) !important;
-      box-shadow: var(--org-inset-shadow);
+      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border-soft);
       border-radius: var(--org-tile-radius) !important;
       /* A key in a tray stands out from it: in a gray tray on a card, a key with a background or a filled key has the card background and the chip shadow, and in the tray on a tile, which has the card background, it is a flat fill */
       --org-key-bg: ${card._org.opts.tile ? "var(--fill-subtle)" : "var(--tile-chip-background)"};
@@ -1787,8 +1817,8 @@ orimagi_base:
         if (!org.has(opt?.label)) return;
         const sel = "ha-card .bubble-sub-button.bubble-sub-button-" + n;
         rules.push(sel + org.key + " { --org-sub-text: " + (org.opts.text || "var(--ha-font-size-m)") + "; flex-direction: column !important; align-items: flex-end !important; justify-content: center !important; min-width: 0 !important; padding-block: 0 !important; padding-inline: 0 var(--ha-space-2) !important; background: none !important; box-shadow: none !important; }",
-          sel + " .bubble-sub-button-name-container { font-weight: var(--ha-font-weight-bold); }",
-          sel + "::after { content: " + org.str(opt.label) + "; margin-top: var(--ha-space-1); font-size: var(--ha-font-size-s); font-weight: var(--ha-font-weight-medium); color: var(--secondary-text-color); }");
+          sel + " .bubble-sub-button-name-container { font-family: var(--readout-font); font-weight: var(--readout-weight) !important; font-variant-numeric: tabular-nums; }",
+          sel + "::after { content: " + org.str(opt.label) + "; margin-top: var(--ha-space-1); font-size: calc(var(--ha-font-size-s) - 2px); font-weight: var(--ha-font-weight-medium); text-transform: var(--label-transform); letter-spacing: var(--label-spacing); color: var(--secondary-text-color); }");
       });
       // Under the icon, a sub-button without an action of its own passes the tap to the card
       if (org.opts.vertical) list.forEach((sub) => {
@@ -1806,8 +1836,8 @@ orimagi_base:
       const keep = ':not(.is-select):not(.readout):not(.plain)' + org.key + (plays.length ? ":not(:where(.bubble-sub-button-group:has(> :is(" + plays.join(", ") + ")) > *))" : "");
       // A module that styles its own sub-buttons sets data-org-fill="own" on the card. There, only a sub-button that sets a value or has accent is filled.
       const auto = 'ha-card:not([data-org-fill="own"])';
-      // The pill switches are filled while their entity is on. Otherwise, why() decides for each sub-button, and under the icon only accent fills.
-      const sel = org.opts.toggle ? [...org.pills] : [];
+      // A switch shows its state on its own. Otherwise, why() decides for each sub-button, and under the icon only accent fills.
+      const sel = [];
       // On a button card, Button styles the bottom sub-buttons, so only the main ones get Base's fill
       const mine = this.config.card_type !== "sub-buttons" && [].concat(this.config.modules ?? []).includes("orimagi_button") ? org.layout(this.config).mains : Infinity;
       // The sub-buttons that fill for the same reason share one selector, so the rule stays short for Bubble Card to clean

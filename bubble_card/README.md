@@ -43,7 +43,7 @@ Color mostly shows that a device is on. The icon has Home Assistant's state colo
 
 Base and the Tiles module use Home Assistant's rules for when an entity is on and which color it gets, with two exceptions. A paused or idle media player counts as off. A thermostat that reports its action counts as on only when it heats, cools, dries or runs its fan.
 
-Controls are neutral. An active control is filled with `fill-active`, the accent color. An open dropdown shows its menu without Bubble Card's ring in the accent color.
+Keys are quiet until they turn on. An active control is filled with `fill-active`, the accent color. An open dropdown shows its menu without Bubble Card's ring in the accent color.
 
 - A sub-button is filled when its entity, or the card's entity, is on and has a state color, unless it has `show_background: false`.
 - A sub-button whose tap sets a value, like a speed, preset, mode, source, app, brightness or target temperature, is filled only when its entity has that value, even without `show_background`. All values that a tap sets have to match, but colors aren't compared. For a tap that targets an area or a device, the first rule applies.
@@ -60,8 +60,9 @@ Controls are neutral. An active control is filled with `fill-active`, the accent
 <br>
 
 - Every card has a 2px frame. A tile's frame is soft, joined cards have none where they meet, and a frameless card has none.
-- Keys, fields and switches are flat. When one turns on, only its color changes.
-- Only what floats above the page glows or casts a shadow, like a pop-up or a menu. Only the Orimagi Original theme glows.
+- Keys and fields are flat. When one turns on, its color changes.
+- A tray of keys, a slider's track and a switch have a 2px edge inside them.
+- A slider's fill and an open dropdown glow, as does what floats above the page, like a pop-up. Only the Orimagi Original theme glows.
 - With `cover_background`, a media card's frame lies above the card, so the cover's blur doesn't reach it.
 
 </details>
@@ -126,7 +127,7 @@ sub_button:
 
 The Base module is the frame for button and media player cards. It sets the height and the styles of the icon and the text, and it makes the sub-buttons neutral.
 
-<img width="800" alt="A regular card, a tile and two compact rows with the pill switch, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-base.webp">
+<img width="800" alt="A regular card, a tile and two compact rows with the switch, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-base.webp">
 
 <details>
 <summary>Options and example</summary>
@@ -136,7 +137,7 @@ The Base module is the frame for button and media player cards. It sets the heig
 | Option | Default | Description |
 | --- | --- | --- |
 | `compact` | `false` | A slim row with no state line and no background behind the icon. |
-| `toggle` | `false` | Turns each sub-button into a pill switch for its entity, or the card's entity. Give each one a tap action with `action: toggle`. |
+| `toggle` | `false` | Turns each sub-button into a square switch for its entity, or the card's entity. Give each one a tap action with `action: toggle`. The square thumb stands in for the sub-button's icon, and it moves to the end and takes the `eu-on` color while on. |
 | `group` | `false` | Shows the sub-buttons as small keys in a tray. No effect with `toggle`. |
 | `tile` | `false` | A tinted card with a soft frame. The icon and the sub-buttons get a stronger tint. |
 | `frameless` | `false` | A card with no background, shadow or padding, e.g. for a large cover in a pop-up. Its content reaches the card's edges, with the same gap between all rows. The icon, the keys and the sliders have the subtle fill of a Button row's tiles. |
@@ -153,7 +154,7 @@ The Base module is the frame for button and media player cards. It sets the heig
 
 `css_class: plain` makes a sub-button neutral in every state. `css_class: accent` fills it when its entity is on, even if it navigates. Dropdowns, sliders and readouts are always neutral.
 
-Sliders are never colored, not even for lights. Only the icon shows the state color. A slider sub-button shows Home Assistant's word for off instead of 0 % when its entity is off, and a dash when it's unavailable. A slider that only shows a value, like a sensor or a `read_only_slider`, has no mark at the end of its fill. Color sliders, e.g. `light_slider_type: hue` or `white_temp`, still have Bubble Card's colored track.
+A slider shows a live value, so its fill is the theme's accent, also for a light. The light's color stays on the icon. A value on the track stands on a small plate, so the fill never hides it. A slider sub-button shows Home Assistant's word for off instead of 0 % when its entity is off, and a dash when it's unavailable. A slider that only shows a value, like a sensor or a `read_only_slider`, has no mark at the end of its fill. Color sliders, e.g. `light_slider_type: hue` or `white_temp`, still have Bubble Card's colored track.
 
 Each sub-button can have an `orimagi_base` key with these entries. They accept maps and templates. Base ignores the key on separator, sub-buttons and pop-up cards.
 
@@ -163,7 +164,7 @@ Each sub-button can have an `orimagi_base` key with these entries. They accept m
 | `icon` | The sub-button's icon. |
 | `color` | The icon's color. |
 | `name_color` | The text's color. |
-| `on` | Fills the sub-button when true and leaves it neutral otherwise, instead of Base's rule. No effect on pill switches, on plain, dropdown, slider and readout sub-buttons, or under `vertical` without `css_class: accent`. |
+| `on` | Fills the sub-button when true and leaves it neutral otherwise, instead of Base's rule. No effect on switches, on plain, dropdown, slider and readout sub-buttons, or under `vertical` without `css_class: accent`. |
 | `disabled` | If true, the sub-button gets the disabled color, ignores taps and is never filled. |
 | `dot` | If true, the sub-button gets the text color and a dot under its icon. This marks a control like shuffle as on, without a fill. |
 | `hidden` | If true, the sub-button is hidden and leaves no gap, as with Bubble Card's `visibility`. But the template can read any entity immediately, even the group of the speaker that a helper selects. |
@@ -196,7 +197,7 @@ rows: 1.375
 ```
 
 ```yaml
-# Compact row with the pill switch
+# Compact row with the switch
 type: custom:bubble-card
 card_type: button
 button_type: switch
@@ -220,7 +221,7 @@ rows: 1
 
 Compact rows in a vertical stack can share one background, like the lamps in a pop-up. Give the first card `join: first`, the last one `join: last` and the ones between `join: middle`.
 
-On a compact card, a slider sub-button with `always_visible: true` can replace the pill switch. It's as tall as the switch and as wide as a tray with three keys, and it shows no value. Bubble Card's `width` option on the sub-button sets a different width.
+On a compact card, a slider sub-button with `always_visible: true` can replace the switch. It's as tall as the switch and as wide as a tray with three keys, and it shows no value. Bubble Card's `width` option on the sub-button sets a different width.
 
 ```yaml
 # Compact row with a slider

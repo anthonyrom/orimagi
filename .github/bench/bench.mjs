@@ -144,7 +144,7 @@ customElements.define('ha-dropdown', class extends HTMLElement {
     super();
     this.distance = 0;
     // The menu is a popover in the top layer, as Home Assistant's is, so a pop-up's transform doesn't move it
-    this.attachShadow({ mode: 'open' }).innerHTML = '<style>[part=menu]{display:none;position:fixed;inset:auto;margin:0;padding:0;border:0;overflow:visible;flex-direction:column;box-sizing:border-box;width:max-content;color:inherit;background:var(--wa-color-surface-raised,var(--card-background-color));border-radius:var(--ha-card-border-radius,12px);box-shadow:var(--shadow-elevated,0 4px 16px rgba(0,0,0,.2))}[part=menu]:popover-open{display:flex}</style><div part="menu" popover="manual"><slot></slot></div>';
+    this.attachShadow({ mode: 'open' }).innerHTML = '<style>[part=menu]{display:none;position:fixed;inset:auto;margin:0;padding:0;border:0;overflow:visible;flex-direction:column;box-sizing:border-box;width:max-content;color:inherit;background:var(--wa-color-surface-raised,var(--card-background-color));border-radius:var(--ha-card-border-radius,12px);box-shadow:var(--wa-shadow-m,var(--shadow-elevated,0 4px 16px rgba(0,0,0,.2)));border:var(--wa-border-width-s,0) var(--wa-border-style,solid) var(--wa-color-surface-border,transparent)}[part=menu]:popover-open{display:flex}</style><div part="menu" popover="manual"><slot></slot></div>';
   }
   // Bubble Card opens it with open, and the menu then stands below its dropdown, the ha-select around it. As Home Assistant's
   // menus do, it follows the dropdown while it is open, such as while a pop-up still slides up.
