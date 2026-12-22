@@ -1,3 +1,5 @@
+# Broken until the image phase: this script makes pairs of light and dark images, and the bench only renders the three dark themes.
+#
 """Makes the README images in images/v3 with the bench, from the example home's states.
 
   python3 .github/bench/images/make.py [<name> ...]

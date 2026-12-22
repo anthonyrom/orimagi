@@ -1,6 +1,6 @@
 orimagi_base:
   name: "Orimagi • Base"
-  version: "13.16.3"
+  version: "13.17.0"
   is_global: true
   supported:
     - button
@@ -1248,7 +1248,7 @@ orimagi_base:
     }`}
     ${card._org.opts.bare ? "" : `
     ha-card {
-      --bubble-border: ${card._org.opts.frameless ? "none" : "var(--border-width) solid var(--border-color)"};
+      --bubble-border: none;
       --org-color: ${card._org.me.color};
       --org-surface: ${card._org.opts.frameless ? "transparent" : card._org.opts.tile ? "var(--tile-background)" : "var(--ha-card-background)"};
       --org-surface-shadow: ${card._org.opts.gray ? "0 0 #0000" : "var(--ha-card-box-shadow)"};
@@ -1381,6 +1381,16 @@ orimagi_base:
       filter: none !important;
       opacity: 1 !important;
     }` : ""}
+    ${card._org.opts.frameless ? "" : `/* The frame lies on a layer above the background, so it takes no space, and joined cards leave out the edges where they meet. Bubble Card fades and blurs the background of a card with cover_background, so its frame lies above the card instead. */
+    ha-card .bubble-${this.config.card_type === "media-player" && this.config.cover_background ? "container" : "background"}::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-sizing: border-box;
+      border: var(--frame-width) solid var(--${card._org.opts.tile ? "eu-border-soft" : "border-color"});
+      ${{ first: "border-bottom: 0;", middle: "border-top: 0; border-bottom: 0;", last: "border-top: 0;" }[card._org.opts.join] ?? ""}
+      pointer-events: none;
+    }`}
     ${card._org.opts.gray ? "ha-card .bubble-container { background-color: " + (this.config.button_type === "slider" ? "var(--org-surface)" : "transparent") + " !important; }" : ""}
     ${card._org.opts.frameless ? `/* A frameless card's content reaches its edges, so the card's corners do not cut into it, such as into a slider at the bottom */
     ha-card .bubble-container {

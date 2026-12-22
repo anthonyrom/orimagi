@@ -43,7 +43,7 @@
     language: lang, selectedLanguage: lang,
     locale: { language: lang, number_format: 'language', time_format: '24', date_format: 'language', first_weekday: 'language', time_zone: 'local' },
     config: { time_zone: 'UTC', unit_system: { temperature: '°C', length: 'km' }, components: [], version: '2026.10.0' },
-    themes: { darkMode: window.__DARK, theme: 'Orimagi', default_theme: 'Orimagi', themes: { Orimagi: {} } },
+    themes: { darkMode: true, theme: window.__THEME, default_theme: window.__THEME, themes: { [window.__THEME]: {} } },
     translationMetadata: { translations: { [lang]: { nativeName: lang, isRTL: document.documentElement.dir === 'rtl' } } },
     connected: true, panelUrl: 'lovelace',
     hassUrl: (p = '') => p,

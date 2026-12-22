@@ -88,6 +88,31 @@ for path in modules:
         fail(where, f"names the entity {found}, but modules stay general")
 
 
+# Themes: the three looks share their tokens through a merge, so a theme that sets a shared key again gets a warning from
+# Home Assistant. They are dark only, have the same keys, and give Home Assistant hex colors to build its palette from.
+THEMES = ["Orimagi Original", "Orimagi Modern", "Orimagi Mono"]
+theme_file = ROOT / "themes/orimagi.yaml"
+text = theme_file.read_text(encoding="utf-8")
+themes = yaml.safe_load(text)
+if list(themes) != THEMES:
+    fail("themes/orimagi.yaml", f"has the themes {', '.join(themes)}, not {', '.join(THEMES)}")
+for key, node in yaml.compose(text).value:
+    own = [k.value for k, _ in node.value if k.value != "<<"]
+    shared = [k.value for m, value in node.value if m.value == "<<" for k, _ in value.value]
+    if both := sorted(set(own) & set(shared)):
+        fail("themes/orimagi.yaml", f"{key.value} sets {', '.join(both)} again, which the themes share")
+keys = {name: set(theme) for name, theme in themes.items()}
+for name, theme in themes.items():
+    if theme.get("modes") != {"dark": {}}:
+        fail("themes/orimagi.yaml", f"{name} is dark only, so modes holds only dark: {{}}")
+    if differ := sorted(keys[name] ^ keys[next(iter(keys))]):
+        fail("themes/orimagi.yaml", f"{name} has other keys than the first theme: {', '.join(differ)}")
+    for key, value in theme.items():
+        named = re.fullmatch(r"(primary|accent|(light-|dark-|deep-)?(amber|orange|red|pink|purple|indigo|blue|cyan|teal|green|lime|yellow|brown|grey)|blue-grey)-color", key)
+        if named and not re.fullmatch(r"#[0-9a-f]{6}", str(value)):
+            fail("themes/orimagi.yaml", f"{name} needs a hex color for {key}, not {value}")
+
+
 # No card-mod
 for path in [ROOT / "README.md", *sorted((ROOT / "dashboard").glob("**/*.yaml"))]:
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

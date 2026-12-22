@@ -3,7 +3,7 @@
 // A change that should look the same, such as a cleanup, passes only when every render is the same. Each scenario runs at its own
 // time in UTC, as in bench.mjs, so a graph finds the history that the scenario gives it.
 //
-//   node .github/bench/compare.mjs [--ref <commit>] [--rtl] [--shots <folder>] <scenario.yaml ...>
+//   node .github/bench/compare.mjs [--ref <commit>] [--themes original,modern,mono] [--rtl] [--shots <folder>] <scenario.yaml ...>
 //     The commit is HEAD unless --ref names another one. With --shots, the sections that differ are saved there as pictures.
 //
 // It needs what bench.mjs needs, and bench.mjs downloads Bubble Card and builds the icons once.
@@ -24,21 +24,24 @@ const argv = process.argv.slice(2);
 const option = (name, fallback) => { const i = argv.indexOf('--' + name); return i >= 0 ? argv[i + 1] : fallback; };
 const ref = option('ref', 'HEAD');
 const rtlRun = argv.includes('--rtl');
-const files = argv.filter((a, i) => a.endsWith('.yaml') && !['--ref', '--shots'].includes(argv[i - 1]));
+const THEMES = { original: 'Orimagi Original', modern: 'Orimagi Modern', mono: 'Orimagi Mono' };
+const themes = option('themes', Object.keys(THEMES).join(',')).split(',');
+if (themes.some((t) => !THEMES[t])) { console.error('--themes takes original, modern and mono'); process.exit(2); }
+const files = argv.filter((a, i) => a.endsWith('.yaml') && !['--ref', '--shots', '--themes'].includes(argv[i - 1]));
 if (!files.length) { console.error('usage: node compare.mjs [--ref <commit>] [--rtl] [--shots <folder>] <scenario.yaml ...>'); process.exit(2); }
 const cache = path.join(here, '.cache');
 const bubbleCard = path.join(cache, `bubble-card-${BUBBLE_CARD}.js`);
 const icons = path.join(cache, 'mdi.js');
 if (!fs.existsSync(bubbleCard) || !fs.existsSync(icons)) { console.error('Run node .github/bench/bench.mjs once first, it downloads Bubble Card and builds the icons.'); process.exit(2); }
 const shot = true;
-// The modules in one YAML document, where Bubble Card looks for them, and the theme's tokens for each mode, from the commit or from the working tree
+// The modules in one YAML document, where Bubble Card looks for them, and each theme's tokens, from the commit or from the working tree
 const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const sources = {
   A: { names: git('ls-tree', '--name-only', ref, 'bubble_card/modules/').split('\n').filter((f) => f.endsWith('.yaml')), read: (f) => git('show', ref + ':' + f) },
   B: { names: fs.readdirSync(path.join(repo, 'bubble_card/modules')).filter((f) => f.endsWith('.yaml')).map((f) => 'bubble_card/modules/' + f), read: (f) => fs.readFileSync(path.join(repo, f), 'utf8') }
 };
 const mods = (side) => sources[side].names.sort().map((f) => sources[side].read(f).replace(/\s*$/, '\n')).join('\n');
-const themeOf = (side) => { const { modes, ...tokens } = yaml.load(sources[side].read('themes/orimagi.yaml')).Orimagi; return { tokens, modes }; };
+const themeOf = (side) => { const file = yaml.load(sources[side].read('themes/orimagi.yaml')); return Object.fromEntries(themes.map((name) => { const { modes, ...tokens } = file[THEMES[name]]; return [name, tokens]; })); };
 // Home Assistant's own defaults that the theme does not set
 const defaults = {
   'state-climate-heat-color': 'var(--deep-orange-color)', 'state-climate-cool-color': 'var(--blue-color)',
@@ -130,14 +133,13 @@ customElements.define('hui-card', class extends HTMLElement {
   }
 });`;
 
-const page = (t, mode, rtl) => `<!doctype html>
+const page = (tokens, name, rtl) => `<!doctype html>
 <html lang="en"${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8">
 <link rel="stylesheet" href="/local/fonts/montserrat.css">
 <style>
 :root {
 ${vars(defaults)}
-${vars(t.tokens)}
-${vars(t.modes[mode])}
+${vars(tokens)}
 }
 html, body { margin: 0; background: var(--dashboard-background); color: var(--primary-text-color); font-family: var(--ha-font-family-body); }
 .shot { box-sizing: border-box; padding: 16px; background: var(--dashboard-background); }
@@ -146,7 +148,7 @@ html, body { margin: 0; background: var(--dashboard-background); color: var(--pr
 </style>
 <script src="/mdi.js"></script>
 <script>${standIns}
-window.__DARK = ${mode === 'dark'};
+window.__THEME = ${JSON.stringify(THEMES[name])};
 </script>
 </head><body>
 <script src="/bubble-card.js"></script>
@@ -162,7 +164,7 @@ const serve = (modules) => {
     const url = new URL(req.url, 'http://x');
     const send = (b, t) => { res.writeHead(200, { 'content-type': t, 'cache-control': 'no-store' }); res.end(b); };
     const file = (p) => fs.existsSync(p) ? send(fs.readFileSync(p), types[path.extname(p)] || 'application/octet-stream') : (res.writeHead(404), res.end());
-    if (url.pathname === '/') return send(page(s.theme, url.searchParams.get('mode') || 'light', url.searchParams.get('rtl') === '1'), 'text/html');
+    if (url.pathname === '/') return send(page(s.theme[url.searchParams.get('theme')], url.searchParams.get('theme'), url.searchParams.get('rtl') === '1'), 'text/html');
     if (url.pathname === '/scenario.json') return send(JSON.stringify(s.scenario), 'application/json');
     if (url.pathname === '/local/bubble/bubble-modules.yaml') return send(modules, 'text/yaml');
     if (url.pathname === '/bubble-card.js') return file(bubbleCard);
@@ -212,17 +214,17 @@ let total = 0, same = 0;
 const report = [];
 for (const f of files) {
   const scenario = yaml.load(fs.readFileSync(f, 'utf8'));
-  for (const mode of ['light', 'dark']) {
+  for (const theme of themes) {
     const got = {};
     for (const side of ['A', 'B']) {
       servers[side].scenario = scenario; servers[side].dir = path.dirname(path.resolve(f));
-      const context = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 1200, height: 1600 }, colorScheme: mode, timezoneId: 'UTC' });
+      const context = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 1200, height: 1600 }, colorScheme: 'dark', timezoneId: 'UTC' });
       await context.clock.setFixedTime(new Date(scenario.time ?? '2026-10-29T12:00:00Z'));
       const p = await context.newPage();
       const errors = [];
       p.on('pageerror', (e) => errors.push(e.message));
       p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
-      await p.goto(`http://127.0.0.1:${servers[side].port}/?mode=${mode}&rtl=${rtlRun ? 1 : 0}`);
+      await p.goto(`http://127.0.0.1:${servers[side].port}/?theme=${theme}&rtl=${rtlRun ? 1 : 0}`);
       await p.waitForFunction(() => window.__ready === true, null, { timeout: 30000 });
       await p.waitForTimeout(1500);
       const dump = await p.evaluate(DUMP);
@@ -230,7 +232,7 @@ for (const f of files) {
       for (const s of await p.$$('.shot')) shots.push(await s.screenshot());
       got[side] = { p, context, dump, shots, errors };
     }
-    const A = got.A, B = got.B, name = path.basename(f) + ' ' + mode + (rtlRun ? ' rtl' : '');
+    const A = got.A, B = got.B, name = path.basename(f) + ' ' + theme + (rtlRun ? ' rtl' : '');
     const diffs = [];
     if (A.errors.join() !== B.errors.join()) diffs.push('page errors differ: A ' + JSON.stringify(A.errors) + ' B ' + JSON.stringify(B.errors));
     const ka = A.dump.out.map((x) => x[0] + ' ' + x[1]), kb = B.dump.out.map((x) => x[0] + ' ' + x[1]);
@@ -256,7 +258,7 @@ for (const f of files) {
       if (s.equals(B.shots[i] ?? Buffer.alloc(0))) return;
       diffs.push('section ' + i + ' pixels differ');
       if (!option('shots')) return;
-      const d = path.join(option('shots'), path.basename(f, '.yaml') + '-' + mode + '-' + i);
+      const d = path.join(option('shots'), path.basename(f, '.yaml') + '-' + theme + '-' + i);
       fs.mkdirSync(path.dirname(d), { recursive: true });
       fs.writeFileSync(d + '-before.png', s);
       fs.writeFileSync(d + '-after.png', B.shots[i]);

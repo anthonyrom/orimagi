@@ -1,8 +1,11 @@
 // The design checks. Each one measures the cards on the sheet and returns what it found.
 window.__check = async () => {
   const doc = getComputedStyle(document.documentElement);
-  const ratio = parseFloat(doc.getPropertyValue('--radius-ratio')) || 0.35;
-  const cardRadius = parseFloat(doc.getPropertyValue('--ha-card-border-radius')) || 22;
+  // A radius of 0 is valid, so only a missing value counts as missing
+  const number = (name) => { const v = parseFloat(doc.getPropertyValue(name)); if (Number.isNaN(v)) throw new Error('the theme has no ' + name); return v; };
+  const ratio = number('--radius-ratio');
+  const cardRadius = number('--ha-card-border-radius');
+  const frameWidth = number('--frame-width');
   const near = (a, b, t = 0.6) => Math.abs(a - b) <= t;
   const r1 = (n) => Math.round(n * 10) / 10;
   const visible = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 0;
@@ -75,84 +78,63 @@ window.__check = async () => {
     report('neutral sliders', fails, `${count} sliders have a neutral fill and mark, also for lights`);
   }
 
-  // Depth: the card background casts a shadow, and a gray fill never does. What lies on a card or on the page is a flat fill, and what lies on a gray fill, such as a tile, a tray or a track, has the chip shadow. A filled control keeps the shadow of its place, and so does the active part of a segmented bar.
+  // Frames: a card has a 2px frame on the layer above its background, soft on a tile, and joined cards leave out the edges where they meet. Keys cast no shadow, because only what floats above the page may glow or cast one.
   {
     const fails = [];
-    let raised = 0, flat = 0;
+    let framed = 0, keys = 0;
     // alpha() reads the opacity of a computed color, which Chromium writes as rgb(), rgba() or color(srgb ...)
     const alpha = (c) => c === 'transparent' ? 0 : (c.match(/^rgba\(.*,\s*([\d.]+)\)$/) || c.match(/\/\s*([\d.]+)\)$/) || [0, 1])[1] * 1;
-    // scoped() gives a value in an element's scope. The probe goes beside the element, or into a card, so it renders even where a shadow root has no slot for it.
-    const scoped = (el, prop, value) => {
-      const probe = document.createElement('div');
-      probe.style.cssText = 'display:none;' + prop + ':' + value;
-      (el.tagName === 'HA-CARD' ? el : el.parentNode).appendChild(probe);
-      const v = getComputedStyle(probe)[prop === 'box-shadow' ? 'boxShadow' : 'backgroundColor'];
-      probe.remove();
-      return v;
-    };
-    // outer() keeps the parts of a shadow that fall outside the shape and draw something, so a line drawn inside, such as the theme's ring, and an empty shadow do not count
-    const outer = (s) => {
-      if (!s || s === 'none') return '';
-      const parts = [];
-      let depth = 0, cur = '';
-      for (const ch of s + ',') {
-        if (ch === '(') depth++;
-        if (ch === ')') depth--;
-        if (ch === ',' && !depth) { parts.push(cur.trim()); cur = ''; } else cur += ch;
-      }
-      return parts.filter((p) => !/\binset\b/.test(p) && alpha((p.match(/(rgba?|color)\([^)]*\)/) ?? ['transparent'])[0]) > 0
-        && (p.replace(/(rgba?|color)\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).some((g) => parseFloat(g) !== 0)).join(', ');
-    };
-    // place() tells what a control lies on: the nearest shape behind it with a fill, or else the card's own surface, which Base draws on a layer behind the content
-    const place = (el, haCard) => {
-      for (let p = el.parentElement; p && p !== haCard; p = p.parentElement) {
-        const a = alpha(getComputedStyle(p).backgroundColor);
-        if (a > 0) return a < 1 ? 'gray' : 'card';
-      }
-      const a = alpha(scoped(haCard, 'background-color', 'var(--org-surface, transparent)'));
-      return a === 0 ? 'page' : a < 1 ? 'gray' : 'card';
-    };
-    const judge = (el, cs, where, name) => {
-      if (!(alpha(cs.backgroundColor) > 0) || !(parseFloat(cs.opacity) > 0)) return;
-      const shadow = outer(cs.boxShadow);
-      if (where === 'gray') {
-        raised++;
-        const chip = outer(scoped(el, 'box-shadow', 'var(--tile-chip-shadow)'));
-        if (shadow !== chip) fails.push(`${name} lies on a gray fill, so it needs the chip shadow, and it has ${shadow || 'none'}`);
-      } else {
-        flat++;
-        if (shadow) fails.push(`${name} lies on ${where === 'page' ? 'the page' : where === 'row' ? 'a row of a table' : 'the card background'}, so it is a flat fill, and it casts ${shadow}`);
-      }
-    };
+    // outer() keeps the parts of a shadow that fall outside the shape and draw something, so a line drawn inside and an empty shadow do not count
+    const outer = (s) => !s || s === 'none' ? '' : s.split(/,(?![^(]*\))/).map((p) => p.trim()).filter((p) => !/\binset\b/.test(p)
+      && alpha((p.match(/(rgba?|color)\([^)]*\)/) ?? ['transparent'])[0]) > 0
+      && (p.replace(/(rgba?|color)\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).some((g) => parseFloat(g) !== 0)).join(', ');
+    const bare = ['separator', 'sub-buttons', 'pop-up'];
     for (const el of document.querySelectorAll('.shot bubble-card')) {
-      if (!(el.config?.modules || []).some((m) => String(m).startsWith('orimagi_')) || el.config.card_type === 'pop-up') continue;
+      if (!(el.config?.modules || []).some((m) => String(m).startsWith('orimagi_'))) continue;
       const haCard = el.shadowRoot?.querySelector('ha-card');
       if (!haCard) continue;
       const card = el.config.entity ?? el.config.name ?? el.config.card_type;
-      // A table's stripes only lead the eye along a row, so its cells are flat on every row
-      const table = (el.config?.modules || []).includes('orimagi_table');
-      // The Graph module's tabs are a segmented bar of their own
-      for (const c of haCard.querySelectorAll('.bubble-icon-container, .bubble-sub-button-container, .bubble-sub-button-group, .bubble-sub-button, .bubble-sub-button-icon, [class*="bubble-sub-button-slider-"], .org-graph-tabs, .org-graph-tab')) {
+      for (const c of haCard.querySelectorAll('.bubble-container, .bubble-icon-container, .bubble-sub-button-container, .bubble-sub-button-group, .bubble-sub-button, .bubble-sub-button-icon, [class*="bubble-sub-button-slider-"], .org-graph-tabs, .org-graph-tab')) {
         if (!visible(c)) continue;
-        judge(c, getComputedStyle(c), table && c.matches('.bubble-sub-button-group .bubble-sub-button') ? 'row' : place(c, haCard), `${card} ${label(c)}`);
-        // A segmented bar draws its active part on the segment's ::before, which lies on the segment's own fill. A line drawn there, such as a list's divider, is no control.
-        const before = getComputedStyle(c, '::before');
-        if (c.matches('.bubble-sub-button') && before.content !== 'none' && Math.min(parseFloat(before.width), parseFloat(before.height)) >= 8) {
-          const own = alpha(getComputedStyle(c).backgroundColor);
-          judge(c, before, own > 0 ? (own < 1 ? 'gray' : 'card') : place(c, haCard), `${card} ${label(c)}::before`);
+        keys++;
+        for (const pseudo of [undefined, '::before']) {
+          const shadow = outer(getComputedStyle(c, pseudo).boxShadow);
+          if (shadow) fails.push(`${card} ${label(c)}${pseudo ?? ''} casts ${shadow}`);
         }
       }
+      const bg = haCard.querySelector('.bubble-background');
+      // A standalone slider's card is its track, without a background
+      if (bare.includes(el.config.card_type) || !bg || !visible(haCard) || haCard.hasAttribute('data-org-track')) continue;
+      const base = el.config.orimagi_base ?? {};
+      // Bubble Card fades the background of a card with cover_background, so its frame is on the container
+      const host = el.config.card_type === 'media-player' && el.config.cover_background ? haCard.querySelector('.bubble-container') : bg;
+      const cs = getComputedStyle(host, '::after');
+      const drawn = cs.content !== 'none' ? ['Top', 'Right', 'Bottom', 'Left'].map((side) => parseFloat(cs['border' + side + 'Width'])) : [0, 0, 0, 0];
+      if (base.frameless && ['button', 'media-player'].includes(el.config.card_type)) {
+        if (drawn.some((w) => w > 0)) fails.push(`${card} is frameless and has a frame`);
+        continue;
+      }
+      framed++;
+      const want = [base.join === 'middle' || base.join === 'last' ? 0 : frameWidth, frameWidth, base.join === 'first' || base.join === 'middle' ? 0 : frameWidth, frameWidth];
+      if (drawn.join() !== want.join()) fails.push(`${card}: its frame is ${drawn.join(' ')} px, expected ${want.join(' ')}`);
+      const probe = bg.parentNode.appendChild(Object.assign(document.createElement('div'), { style: `display:none;color:var(--${base.tile ? 'eu-border-soft' : 'border-color'})` }));
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      if (cs.borderTopColor !== color && want[0]) fails.push(`${card}: its frame is ${cs.borderTopColor}, expected ${color}`);
+      const b = getComputedStyle(host);
+      if (parseFloat(b.opacity) < 1 || b.filter !== 'none') fails.push(`${card}: its frame fades with the background, opacity ${b.opacity}, filter ${b.filter}`);
     }
-    if (!raised || !flat) fails.push(`the sheet needs controls on a gray fill and on a card, and it has ${raised} and ${flat}`);
-    report('depth', fails, `${raised} controls on a gray fill cast the chip shadow, and ${flat} on a card or the page are flat`);
+    if (!framed) fails.push('no framed card on the sheet');
+    report('frames', fails, `${framed} cards have their frame, and none of ${keys} keys casts a shadow`);
   }
 
-  // Corners: a shape's radius is its height times the ratio, at most a card's radius. A shape inside another one takes the outer radius less the space between them. Only switches and dots are round.
+  // Corners: everything is square. A shape's radius is its height times the ratio, at most a card's radius, and both are 0. The exceptions are the shapes that are still round, and each goes when its module gets the new look.
   {
     const fails = [];
     let count = 0;
     for (const card of origami) {
-      const toggle = card.cfg.orimagi_base?.toggle === true;
+      // Still round, by name: the pill switch of Base's toggle option and Base's group badge
+      const open = ['.org-group-badge', ...(card.cfg.orimagi_base?.toggle === true ? ['.bubble-sub-button'] : [])];
       for (const el of card.root.querySelectorAll('*')) {
         if (['HA-CARD', 'STYLE'].includes(el.tagName)) continue;
         const cs = getComputedStyle(el);
@@ -176,9 +158,7 @@ window.__check = async () => {
         // The card itself keeps a card's radius at any height, except a standalone slider, whose card is its track and follows the rule for its height
         const cb = card.haCard.getBoundingClientRect();
         const own = near(b.width, cb.width, 1) && near(b.height, cb.height, 1) && !card.haCard.hasAttribute('data-org-track') ? cardRadius : Math.min(h * ratio, cardRadius);
-        const round = r >= h / 2 - 0.5;
-        const allowedRound = (toggle && el.closest('.bubble-sub-button')) || h <= 16;
-        if (!(near(r, own) || (nested !== null && near(r, nested)) || (round && allowedRound))) {
+        if (!(near(r, own) || (nested !== null && near(r, nested)) || el.matches(open.join(', ')))) {
           fails.push(`card ${card.i} ${label(el)} ${r1(b.width)}x${r1(b.height)}: radius ${r1(r)}, expected ${r1(own)}${nested !== null ? ' or ' + r1(nested) + ' inside its parent' : ''}`);
         }
       }
@@ -688,28 +668,11 @@ window.__check = async () => {
           if (!box || box.scrollHeight <= box.clientHeight + 1) fails.push('the narrow one does not scroll, though its cards are taller than its max_height');
           if (!(b.top >= kb.bottom - 0.5 || b.bottom <= kb.top + 0.5)) fails.push(`the narrow one covers its key: ${r1(b.top)} to ${r1(b.bottom)} px, the key ${r1(kb.top)} to ${r1(kb.bottom)} px`);
           if (b.top >= kb.bottom - 0.5 && kb.top - 2 * gap >= b.height) fails.push(`the narrow one opens below its key, though its ${r1(b.height)} px fit in the ${r1(kb.top - 2 * gap)} px above it`);
-          // Frameless, it has no panel, its cards start at its edge, and no edge cuts the shadow of its first button
+          // Frameless, it has no panel, its cards start at its edge, and its buttons cast no shadow of their own
           const ns = getComputedStyle(n);
           if (!/rgba\(0, 0, 0, 0\)|transparent/.test(ns.backgroundColor) || ns.boxShadow !== 'none') fails.push(`the frameless one has a panel: ${ns.backgroundColor}, shadow ${ns.boxShadow}`);
           const first = box?.firstElementChild?.getBoundingClientRect();
           if (first && !(near(first.top, b.top) && near(first.left, b.left))) fails.push(`the frameless one's cards start ${r1(first.left - b.left)} px and ${r1(first.top - b.top)} px from its edge, expected 0`);
-          const button = box?.firstElementChild?.querySelector('bubble-card')?.shadowRoot?.querySelector('.bubble-sub-button');
-          if (box && button) {
-            // reach() tells how far a shadow draws past its shape on each side
-            const reach = { top: 0, right: 0, bottom: 0, left: 0 };
-            for (const part of getComputedStyle(button).boxShadow.split(/,(?![^(]*\))/)) {
-              if (/inset/.test(part)) continue;
-              const [x = 0, y = 0, blur = 0, spread = 0] = (part.replace(/(rgba?|color)\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
-              reach.top = Math.max(reach.top, blur + spread - y); reach.bottom = Math.max(reach.bottom, blur + spread + y);
-              reach.left = Math.max(reach.left, blur + spread - x); reach.right = Math.max(reach.right, blur + spread + x);
-            }
-            const r = button.getBoundingClientRect();
-            const clip = box.getBoundingClientRect();
-            const room = { top: r.top - Math.max(clip.top, ns.overflow === 'visible' ? -Infinity : b.top), left: r.left - Math.max(clip.left, ns.overflow === 'visible' ? -Infinity : b.left), right: Math.min(clip.right, ns.overflow === 'visible' ? Infinity : b.right) - r.right };
-            const cut = ['top', 'left', 'right'].filter((side) => room[side] < reach[side] - 0.5);
-            if (!reach.bottom) fails.push('the frameless one\'s buttons cast no shadow, though they lie on the dim');
-            else if (cut.length) fails.push(`the frameless one cuts its first button's shadow at the ${cut.join(' and ')}: ${cut.map((s) => r1(room[s]) + ' px of room for ' + r1(reach[s])).join(', ')}`);
-          }
           window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
           if (!(await until(() => !mini(), 3000))) fails.push('Esc left the narrow one open');
         }
@@ -720,4 +683,20 @@ window.__check = async () => {
     report('mini pop-ups', fails, 'a key opens a mini pop-up next to it, as wide as the pop-up\'s cards or its own width at its key, with a card\'s corners and 16 px of padding or frameless without them, a list taller than its max_height scrolls, and a tap beside it or Esc closes only the mini pop-up');
   }
   return results;
+};
+
+// The height of every frame, icon, key, switch and track on the sheet, and its distance from the card's top and nearer side, which
+// bench.mjs compares between the themes. A theme never changes them.
+window.__shape = () => {
+  const shapes = {};
+  (window.__cards.sheet || []).forEach((el, i) => {
+    for (const [n, card] of [el, ...el.querySelectorAll('bubble-card')].filter((c) => c.shadowRoot?.querySelector('ha-card')).entries()) {
+      const outer = card.shadowRoot.querySelector('ha-card').getBoundingClientRect();
+      card.shadowRoot.querySelectorAll('.bubble-background, .bubble-main-icon-container, .bubble-sub-button, .bubble-range-slider, [class*="bubble-sub-button-slider-"]').forEach((part, k) => {
+        const b = part.getBoundingClientRect();
+        if (b.width > 0) shapes[`card ${i}.${n} .${part.classList[0]} ${k}`] = [b.height, b.top - outer.top, Math.min(b.left - outer.left, outer.right - b.right)].map((v) => Math.round(v * 10) / 10);
+      });
+    }
+  });
+  return shapes;
 };

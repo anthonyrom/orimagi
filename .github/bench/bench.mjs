@@ -1,8 +1,8 @@
 // Renders Bubble cards with the Orimagi modules and the theme in Chromium.
 //
 //   node .github/bench/bench.mjs
-//     Renders sheet.yaml and checks the design rules. It takes a few seconds.
-//   node .github/bench/bench.mjs shot <scenario.yaml> <folder> [--modes light,dark] [--rtl]
+//     Renders sheet.yaml in each theme and checks the design rules. It takes a few seconds. --themes limits it to some.
+//   node .github/bench/bench.mjs shot <scenario.yaml> <folder> [--themes original,modern,mono] [--rtl]
 //     Takes a screenshot of each section of a scenario, such as cards from a real home, which stay outside the repository.
 //     A scenario can set the page's size and scale with viewport and scale, the clock with time, such as 2026-11-04T19:30,
 //     and load other cards with resources, a list of their files next to the scenario. click lists elements to tap before the shots.
@@ -38,7 +38,9 @@ const option = (name, fallback) => { const i = argv.indexOf('--' + name); return
 const scenarioPath = shot ? argv[1] : path.join(here, 'sheet.yaml');
 const outDir = shot ? argv[2] : null;
 if (shot && (!scenarioPath || !outDir)) { console.error('usage: node bench.mjs shot <scenario.yaml> <folder>'); process.exit(2); }
-const modes = shot ? option('modes', 'light,dark').split(',') : ['light'];
+const THEMES = { original: 'Orimagi Original', modern: 'Orimagi Modern', mono: 'Orimagi Mono' };
+const themes = option('themes', Object.keys(THEMES).join(',')).split(',');
+if (themes.some((t) => !THEMES[t])) { console.error('--themes takes original, modern and mono'); process.exit(2); }
 const scenario = yaml.load(fs.readFileSync(scenarioPath, 'utf8'));
 
 // Bubble Card and the icons, downloaded or built once
@@ -57,7 +59,7 @@ if (!fs.existsSync(icons)) {
   fs.writeFileSync(icons, 'window.__MDI = ' + JSON.stringify(map) + ';');
 }
 
-// The modules in one YAML document, where Bubble Card looks for them, and the theme's tokens for each mode
+// The modules in one YAML document, where Bubble Card looks for them, and each theme's tokens
 const modDir = path.join(repo, 'bubble_card/modules');
 // Bubble Card Tools, for a scenario with tools: every module of this folder, at the version that tools gives for one, such as an older one
 if (scenario.tools) {
@@ -69,7 +71,9 @@ if (scenario.tools) {
 }
 const modules = fs.readdirSync(modDir).filter((f) => f.endsWith('.yaml')).sort()
   .map((f) => fs.readFileSync(path.join(modDir, f), 'utf8').replace(/\s*$/, '\n')).join('\n');
-const { modes: themeModes, ...theme } = yaml.load(fs.readFileSync(path.join(repo, 'themes/orimagi.yaml'), 'utf8')).Orimagi;
+// The loader expands the << merges that the themes share their tokens with. modes only holds the empty dark mode.
+const themeFile = yaml.load(fs.readFileSync(path.join(repo, 'themes/orimagi.yaml'), 'utf8'));
+const tokens = (name) => { const { modes, ...theme } = themeFile[THEMES[name]]; return theme; };
 // Home Assistant's own defaults that the theme does not set
 const defaults = {
   'state-climate-heat-color': 'var(--deep-orange-color)', 'state-climate-cool-color': 'var(--blue-color)',
@@ -247,15 +251,14 @@ customElements.define('hui-card', class extends HTMLElement {
   }
 });`;
 
-const page = (mode) => `<!doctype html>
+const page = (name) => `<!doctype html>
 <html lang="en"${argv.includes('--rtl') ? ' dir="rtl"' : ''}><head><meta charset="utf-8">
 <link rel="stylesheet" href="/local/fonts/montserrat.css">
 <style>
 :root {
 ${vars(defaults)}
-${vars(theme)}
-${vars(themeModes[mode])}
-${vars(rgb({ ...theme, ...themeModes[mode] }))}
+${vars(tokens(name))}
+${vars(rgb(tokens(name)))}
 }
 html, body { margin: 0; background: var(--dashboard-background); color: var(--primary-text-color); font-family: var(--ha-font-family-body); }
 .shot { box-sizing: border-box; padding: 16px; background: var(--dashboard-background); }
@@ -267,7 +270,7 @@ html, body { margin: 0; background: var(--dashboard-background); color: var(--pr
 </style>
 <script src="/mdi.js"></script>
 <script>${standIns}
-window.__DARK = ${mode === 'dark'};
+window.__THEME = ${JSON.stringify(THEMES[name])};
 window.__PREVIEW = ${!!scenario.preview};
 </script>
 </head><body>
@@ -281,7 +284,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   const send = (body, type) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
   const file = (p) => fs.existsSync(p) ? send(fs.readFileSync(p), types[path.extname(p)] || 'application/octet-stream') : (res.writeHead(404), res.end());
-  if (url.pathname === '/') return send(page(url.searchParams.get('mode') || 'light'), 'text/html');
+  if (url.pathname === '/') return send(page(url.searchParams.get('theme')), 'text/html');
   if (url.pathname === '/scenario.json') return send(JSON.stringify(scenario), 'application/json');
   if (url.pathname === '/local/bubble/bubble-modules.yaml') return send(modules, 'text/yaml');
   if (url.pathname === '/bubble-card.js') return file(bubbleCard);
@@ -303,9 +306,10 @@ const port = server.address().port;
 const browser = await chromium.launch();
 const errors = [];
 let failed = false;
+const shapes = {};
 try {
-  for (const mode of modes) {
-    const context = await browser.newContext({ deviceScaleFactor: shot ? scenario.scale || 2 : 1, viewport: shot && scenario.viewport || { width: 1200, height: 1600 }, colorScheme: mode, timezoneId: 'UTC' });
+  for (const theme of themes) {
+    const context = await browser.newContext({ deviceScaleFactor: shot ? scenario.scale || 2 : 1, viewport: shot && scenario.viewport || { width: 1200, height: 1600 }, colorScheme: 'dark', timezoneId: 'UTC' });
     // A seeded Math.random, mulberry32, for cards that place things at random. Each script file draws from its own sequence,
     // so a card gets the same numbers however the other cards' calls interleave with its own.
     if (shot && scenario.seed !== undefined) await context.addInitScript((seed) => {
@@ -327,7 +331,7 @@ try {
     if (shot && scenario.time) await p.clock.setFixedTime(new Date(scenario.time));
     p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto(`http://127.0.0.1:${port}/?mode=${mode}`);
+    await p.goto(`http://127.0.0.1:${port}/?theme=${theme}`);
     await p.waitForFunction(() => window.__ready === true, null, { timeout: 30000 })
       .catch((e) => { throw new Error('The page did not finish: ' + (errors.join(' | ') || e.message)); });
     if (shot) {
@@ -365,15 +369,31 @@ try {
         await p.waitForTimeout(600);
       }
       fs.mkdirSync(outDir, { recursive: true });
-      for (const [i, s] of (await p.$$('.shot')).entries()) await s.screenshot({ path: path.join(outDir, `${(await s.getAttribute('data-id')) || i}-${mode}.png`) });
-      if (scenario.open || scenario.viewport) await p.screenshot({ path: path.join(outDir, `page-${mode}.png`) });
+      for (const [i, s] of (await p.$$('.shot')).entries()) await s.screenshot({ path: path.join(outDir, `${(await s.getAttribute('data-id')) || i}-${theme}.png`) });
+      if (scenario.open || scenario.viewport) await p.screenshot({ path: path.join(outDir, `page-${theme}.png`) });
       continue;
     }
+    console.log(`\n${THEMES[theme]}`);
+    shapes[theme] = await p.evaluate(() => window.__shape());
     for (const r of await p.evaluate(() => window.__check())) {
       console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.name}: ${r.text}`);
       failed ||= !r.ok;
     }
     await context.close();
+  }
+  // Same shape: a theme sets color, type and finish, never shape or size
+  if (!shot && themes.length > 1) {
+    const [first, ...rest] = themes;
+    const fails = [];
+    for (const t of rest) {
+      const keys = new Set([...Object.keys(shapes[first]), ...Object.keys(shapes[t])]);
+      for (const k of keys) {
+        const a = shapes[first][k], b = shapes[t][k];
+        if (!a || !b || a.some((v, i) => Math.abs(v - b[i]) > 0.6)) fails.push(`${k}: ${first} ${a ?? 'missing'}, ${t} ${b ?? 'missing'}`);
+      }
+    }
+    console.log(`\n${fails.length ? 'FAIL' : 'ok  '}  same shape: ${fails.length ? fails.slice(0, 20).join('\n      ') : `${Object.keys(shapes[first]).length} shapes have the same height and place in every theme`}`);
+    failed ||= fails.length > 0;
   }
 } finally {
   await browser.close();

@@ -43,7 +43,7 @@ Color mostly shows that a device is on. The icon has Home Assistant's state colo
 
 Base and the Tiles module use Home Assistant's rules for when an entity is on and which color it gets, with two exceptions. A paused or idle media player counts as off. A thermostat that reports its action counts as on only when it heats, cools, dries or runs its fan.
 
-Controls are neutral. An active control is filled with `fill-active`, the text color, like a Home Assistant switch that is on. An open dropdown shows its menu without Bubble Card's ring in the accent color.
+Controls are neutral. An active control is filled with `fill-active`, the accent color. An open dropdown shows its menu without Bubble Card's ring in the accent color.
 
 - A sub-button is filled when its entity, or the card's entity, is on and has a state color, unless it has `show_background: false`.
 - A sub-button whose tap sets a value, like a speed, preset, mode, source, app, brightness or target temperature, is filled only when its entity has that value, even without `show_background`. All values that a tap sets have to match, but colors aren't compared. For a tap that targets an area or a device, the first rule applies.
@@ -55,21 +55,14 @@ Controls are neutral. An active control is filled with `fill-active`, the text c
 </details>
 
 <details>
-<summary>Depth</summary>
+<summary>Frames and glow</summary>
 
 <br>
 
-<img width="800" alt="A card with a tray, a tile and a switch with their shadows, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-depth.webp">
-
-The card background casts a shadow, and a gray fill never does. So a control always contrasts with what's under it:
-
-- On a card and on the page, it's a flat gray fill.
-- On a tile, a tray, a switch's track or another gray fill, it has the card background and the chip shadow. In the tray on a tile, the keys are flat again.
-- When it turns on, only its color changes.
-- In dark mode, a control on a gray fill is one step lighter than the fill.
-
-> [!TIP]
-> For flat controls, set `tile-chip-shadow: none` in a copy of the theme, and `tile-chip-background: var(--fill-subtle)` in both of its modes. `shadow_opacity: 0` turns off one pop-up's shadow.
+- Every card has a 2px frame. A tile's frame is soft, joined cards have none where they meet, and a frameless card has none.
+- Keys, fields and switches are flat. When one turns on, only its color changes.
+- Only what floats above the page glows or casts a shadow, like a pop-up or a menu. Only the Orimagi Original theme glows.
+- With `cover_background`, a media card's frame lies above the card, so the cover's blur doesn't reach it.
 
 </details>
 
@@ -145,7 +138,7 @@ The Base module is the frame for button and media player cards. It sets the heig
 | `compact` | `false` | A slim row with no state line and no background behind the icon. |
 | `toggle` | `false` | Turns each sub-button into a pill switch for its entity, or the card's entity. Give each one a tap action with `action: toggle`. |
 | `group` | `false` | Shows the sub-buttons as small keys in a tray. No effect with `toggle`. |
-| `tile` | `false` | A light gray card without a shadow. The icon and the sub-buttons get the card background and a shadow. |
+| `tile` | `false` | A tinted card with a soft frame. The icon and the sub-buttons get a stronger tint. |
 | `frameless` | `false` | A card with no background, shadow or padding, e.g. for a large cover in a pop-up. Its content reaches the card's edges, with the same gap between all rows. The icon, the keys and the sliders have the subtle fill of a Button row's tiles. |
 | `vertical` | `false` | Puts the name under the icon, on button cards. See [Name under the icon](#name-under-the-icon). |
 | `large` | `false` | A larger name, as on the card at the top of a pop-up. |
@@ -1475,7 +1468,7 @@ A key anywhere on the page with `tap_action: {action: fire-dom-event, graph_tab:
 
 Each bar shows the share of its time step that the entity was on, or its mean value. Bar heights are relative to the highest bar. Behind a line, bars are faint. Without a line, they're as strong as a line. Bars of a meter that counts up, like energy in kWh, show how much it counted. Over three days or more, each bar is a day, from midnight to midnight. Lines with the same unit share a scale. A second line is dashed and a third is dotted. A card without an icon, a name or sub-buttons is only as tall as its graph, e.g. a graph under a heading.
 
-> **Colors.** The color names are the theme's shades, so `orange` or `blue` is as muted as the rest of Orimagi. A CSS color like `#C0935F` works too.
+> **Colors.** The color names are the theme's shades, so `orange` or `blue` differs from theme to theme. A CSS color like `#C0935F` works too.
 
 A room's temperature in the colors of the room cards, with the heating behind it, as in the light image:
 

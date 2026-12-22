@@ -23,7 +23,7 @@ The theme, the font and Bubble Card come first.
 
 <br>
 
-Colors, sizes and shadows for light and dark mode.
+Colors, sizes and frames in three dark themes. It needs Home Assistant 2025.9 or newer.
 
 1. If themes from the `themes` folder don't load yet, add these lines to [`configuration.yaml`](https://www.home-assistant.io/docs/configuration/#editing-configurationyaml) and restart Home Assistant. If `frontend:` is already there, add only the `themes` line under it.
 
@@ -33,9 +33,9 @@ Colors, sizes and shadows for light and dark mode.
    ```
 
 2. Open the [Marketplace](https://my.home-assistant.io/redirect/marketplace_browse/) and select **Add from link**. Enter `anthonyrom/orimagi` and select **Add**. The first time, the Marketplace asks to connect GitHub. Then open Orimagi and select **Install**.
-3. Pick **Orimagi** under **Theme** in the [user profile](https://my.home-assistant.io/redirect/profile/).
+3. Pick **Orimagi Original** under **Theme** in the [user profile](https://my.home-assistant.io/redirect/profile/).
 
-> **Light and dark.** The theme and the weather card match the phone's light or dark mode. Most phones change it at sunrise and sunset. For light or dark all day, choose **Light** or **Dark** next to the theme in the user profile.
+> **Three looks.** Original is amber on black and is the one to start with. Modern is gray and gold, and Mono has no color. All three stay dark, also when the phone is light.
 
 </details>
 
@@ -64,7 +64,7 @@ To load the font from Home Assistant instead of Google, copy [`www/fonts`](https
 
 <br>
 
-Most of Orimagi is made with the wonderful [Bubble Card](https://github.com/Clooos/Bubble-Card) by Clooos. It needs version 3.4 or later, and [Bubble Card Tools](https://github.com/Clooos/Bubble-Card-Tools) to add the modules.
+Most of Orimagi is made with the wonderful [Bubble Card](https://github.com/Clooos/Bubble-Card) by Clooos. It needs version 3.4 or later, tested with 3.4.3, and [Bubble Card Tools](https://github.com/Clooos/Bubble-Card-Tools) to add the modules.
 
 1. Install Bubble Card and Bubble Card Tools in the Marketplace, or update them if they're already there.
 
@@ -210,10 +210,10 @@ Bubble Card does the layout, the actions, the pop-ups and the editor. Each part 
 <br>
 
 1. Copy [`themes/orimagi.yaml`](https://github.com/anthonyrom/orimagi/blob/main/themes/orimagi.yaml) to `/config/themes` under a new name, like `my-orimagi.yaml`.
-2. In the copy, rename `Orimagi:` at the top, then change the colors. The comments in the file say what each group of settings does.
+2. In the copy, rename the three themes, such as `Orimagi Original:`, then change the colors. The comments in the file say what each group of settings does.
 3. Run [`frontend.reload_themes`](https://my.home-assistant.io/redirect/developer_call_service/?service=frontend.reload_themes) and select the new theme in the [user profile](https://my.home-assistant.io/redirect/profile/).
 
-A few lines are usually enough. For the accent, change `primary-color` and `accent-color` in each mode. `radius-ratio` sets how round the controls are. A state color is for one kind of device, like `state-light-active-color: var(--orange-color)`. Leave the original file alone, since an update replaces it.
+A few lines are usually enough. For the accent, change `eu-accent`, `primary-color` and `accent-color` in a theme. A state color is for one kind of device, like `state-light-active-color: var(--orange-color)`. Leave the original file alone, since an update replaces it.
 
 </details>
 

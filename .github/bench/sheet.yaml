@@ -236,6 +236,12 @@ sections:
         modules: [orimagi_base, orimagi_media]
         orimagi_media: {badge: true}
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
+      # A speaker whose cover fills the card, under its frame
+      - type: custom:bubble-card
+        card_type: media-player
+        entity: media_player.office
+        cover_background: true
+        modules: [orimagi_base]
       # A standalone volume slider with its name before the value and a key after the track
       - type: custom:bubble-card
         card_type: button
