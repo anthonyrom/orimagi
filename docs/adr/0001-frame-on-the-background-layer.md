@@ -11,3 +11,5 @@ Every card needs a 2px frame without changing the sizes that Origami's layout de
 - **A real border on the card.** It moves row ends and covers from 16 to 18px from the edge, and the backgrounds of joined cards no longer meet.
 - **An inset shadow on the card's container.** The sizes stay, but Bubble Card's background covers the shadow, so nothing shows.
 - **A pseudo-element of the background layer.** Chosen. In a trial every size stayed the same, joined cards can leave out their inner edges, and `::before` stays free for cover art.
+
+A media card with `cover_background` is the exception. Bubble Card blurs and fades that background, so its frame is on the card's container instead.
