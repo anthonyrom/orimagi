@@ -1,6 +1,6 @@
 # Four rooms, with the kitchen past the limit
 kind: panel
-moment: day
+theme: original
 cards:
   - {file: phase-plot/card.yaml}
 states:

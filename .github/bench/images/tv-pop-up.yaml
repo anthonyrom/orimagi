@@ -8,7 +8,7 @@ templates:
   - {match: "'mdi:volume-off' if", result: ''}
 states:
   remote.living_room_tv: {state: 'on', attributes: {friendly_name: Living room TV}}
-day:
+original:
   templates:
     - {match: "round(0) | int", result: '18'}
   states:
@@ -21,7 +21,7 @@ day:
     media_player.living_room_tv_cast:
       state: playing
       attributes: {friendly_name: Living room TV, app_name: YouTube, media_title: Deep Forest, media_content_type: video, entity_picture: /local/tv-1.jpg}
-night:
+modern:
   templates:
     - {match: "round(0) | int", result: ''}
     - {match: "'mdi:volume-off' if", result: 'mdi:volume-off'}

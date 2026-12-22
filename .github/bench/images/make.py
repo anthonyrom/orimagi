@@ -3,13 +3,13 @@
   python3 .github/bench/images/make.py [<name> ...]
 
 Without names, it makes every image that has a file here. It needs Python with PyYAML and Pillow,
-and the bench set up as .github/bench/bench.mjs says. Every shot is in the Original theme. The other cards and the status bar's font are
+and the bench set up as .github/bench/bench.mjs says. The other cards and the status bar's font are
 downloaded once into .github/bench/.cache, and again when their address changes, such as for a new version.
 Origami Weather's cards load it the same way.
 
 home.yaml has the example home: its states, the answers to templates and messages, and the home view,
 which stands behind every pop-up. Each <name>.yaml makes images/v3/<name>.webp, with two moments of the
-home side by side, day and night, and has:
+home side by side, the first in the Original theme and the second in Modern, and has:
 
   kind: panel for a card on its page, card for a card alone, cut at its edges like Origami Weather's own images,
     or phone for a pop-up or the menu on a phone
@@ -31,9 +31,9 @@ home side by side, day and night, and has:
   width: the width of a panel. trim: space in px to cut from a panel's top, such as above a heading
   bottom: a panel shows only this many px from the bottom of a phone-sized page, for a bar at its edge
   cut: a phone shows only this many px from its top, and bottom only this many px from its bottom, flush with the image's edge
-  day and night: any of these keys for one moment only, so the two halves show different things. home.yaml has them too,
-    for the whole home.
-  moment: day or night makes an image of that moment alone, such as one room in the room pop-up's README
+  original and modern: any of these keys for that theme's half only, so the two halves show different things. home.yaml
+    has them too, for the whole home.
+  theme: original or modern makes an image of that half alone, such as a card with nothing to change
   from: another image's file, whose keys come first, such as the room pop-up's for one of its rooms. That file can take
     another one with from too. The last file that sets home decides, and open: '' opens no pop-up, such as for one block.
 
@@ -160,15 +160,17 @@ def copies(node, copy):
     return node
 
 
+# The themes of an image's two halves, from left to right. Mono is in no image.
+THEMES = ('original', 'modern')
 DICTS = ('states', 'entities', 'words', 'messages')
 
 
-def layer(moment, *files):
-    """The keys for one moment: home.yaml, then its moment, then the image's file, then its moment, and so on for each file"""
+def layer(theme, *files):
+    """The keys for one half: home.yaml, then its theme's keys, then the image's file, then its theme's keys, and so on for each file"""
     out = {}
-    for src in (s for f in files for s in (f, f.get(moment) or {})):
+    for src in (s for f in files for s in (f, f.get(theme) or {})):
         for k, v in src.items():
-            if k in ('day', 'night', 'home'):
+            if k in (*THEMES, 'home'):
                 continue
             if k in DICTS:
                 out[k] = {**out.get(k, {}), **(v or {})}
@@ -185,15 +187,15 @@ def save(im, dest, rgb):
     print(f'{os.path.basename(dest)}: {im.width} × {im.height}, {os.path.getsize(dest) // 1024} KB')
 
 
-def status(name, moment, spec, keys):
-    """The status bar of one image at one moment: the example home's clock a few minutes off, and a battery and a signal of its own"""
-    own = {**spec, **(spec.get(moment) or {})}
-    r = random.Random(f'{name}-{moment}')
+def status(name, theme, spec, keys):
+    """The status bar of one half of an image: the example home's clock a few minutes off, and a battery and a signal of its own"""
+    own = {**spec, **(spec.get(theme) or {})}
+    r = random.Random(f'{name}-{theme}')
     h, m = map(int, keys.get('clock', '19:30').split(':'))
     t = (h * 60 + m + r.randint(-24, 24)) % 1440
     out = {
         'time': f'{t // 60}:{t % 60:02d}',
-        'battery': r.randint(46, 97) if moment == 'day' else r.randint(17, 64),
+        'battery': r.randint(46, 97) if theme == 'original' else r.randint(17, 64),
         'wifi': r.choice([3, 3, 2, 2, 1]),
         'cell': r.choice([4, 3, 3, 2]),
     }
@@ -228,9 +230,9 @@ def folder(work):
         shutil.copyfile(path, os.path.join(work, os.path.basename(path)))
 
 
-def shoot(moment, home, files, work, phone_page):
-    """Takes the bench's shot of one moment, with the keys of home.yaml and then of each file, and returns the keys and the shot"""
-    keys = layer(moment, home, *files)
+def shoot(theme, home, files, work, phone_page):
+    """Takes the bench's shot of one half in its theme, with the keys of home.yaml and then of each file, and returns the keys and the shot"""
+    keys = layer(theme, home, *files)
     drop = keys.get('drop') or []
     cards = [card(c) for c in keys.get('cards', []) if not (isinstance(c, dict) and c.get('file') in drop)]
     if next((f['home'] for f in reversed(files) if 'home' in f), False):
@@ -247,13 +249,12 @@ def shoot(moment, home, files, work, phone_page):
     for k in ('open', 'click', 'scroll', 'preview', 'admin', 'scale', 'seed', 'advance', 'moon', 'tools'):
         if k in keys:
             scenario[k] = keys[k]
-    path = os.path.join(work, f'scenario-{moment}.yaml')
+    path = os.path.join(work, f'scenario-{theme}.yaml')
     with open(path, 'w', encoding='utf-8') as f:
         yaml.safe_dump(scenario, f, allow_unicode=True, sort_keys=False, width=1000)
-    # Both moments are shot in one theme, so each has a folder of its own
-    out = os.path.join(work, moment)
-    subprocess.run(['node', os.path.join(HERE, '../bench.mjs'), 'shot', path, out, '--themes', 'original'], check=True)
-    return keys, os.path.join(out, f'{"page" if phone_page else "shot"}-original.png')
+    out = os.path.join(work, theme)
+    subprocess.run(['node', os.path.join(HERE, '../bench.mjs'), 'shot', path, out, '--themes', theme], check=True)
+    return keys, os.path.join(out, f'{"page" if phone_page else "shot"}-{theme}.png')
 
 
 def screen(im, out):
@@ -271,12 +272,12 @@ def hero(name, spec):
         files = [load(os.path.join(HERE, p['from'] + '.yaml')), p]
         phone_work = os.path.join(work, str(i))
         folder(phone_work)
-        keys, shot = shoot('day', home, files, phone_work, True)
+        keys, shot = shoot('original', home, files, phone_work, True)
         im = Image.open(shot).convert('RGB')
         out = {'kind': 'screen', 'shot': shot, 'font': os.path.join(CACHE, 'status-font.woff2'), 'out': os.path.join(phone_work, 'screen.png')}
         screen(im, out)
         im.save(shot)
-        out.update(status(f'{name}-{p["from"]}', 'day', p, keys))
+        out.update(status(f'{name}-{p["from"]}', 'original', p, keys))
         frame(out, phone_work)
         screens.append(out['out'])
     for mode in ('light', 'dark'):
@@ -307,16 +308,16 @@ def make(name):
     phone = spec['kind'] == 'phone'
     phone_page = phone or 'bottom' in spec
     framed = {}
-    for moment in [spec['moment']] if 'moment' in spec else ['day', 'night']:
-        keys, shot = shoot(moment, home, files, work, phone_page)
+    for theme in [spec['theme']] if 'theme' in spec else THEMES:
+        keys, shot = shoot(theme, home, files, work, phone_page)
         im = Image.open(shot).convert('RGB')
         if spec['kind'] == 'card':
-            framed[moment] = alone(im, keys.get('scale', 2))
+            framed[theme] = alone(im, keys.get('scale', 2))
             continue
-        out = {'kind': spec['kind'], 'shot': shot, 'font': font, 'out': os.path.join(work, f'framed-{moment}.png')}
+        out = {'kind': spec['kind'], 'shot': shot, 'font': font, 'out': os.path.join(work, f'framed-{theme}.png')}
         if phone:
             screen(im, out)
-            out.update(status(name, moment, spec, keys))
+            out.update(status(name, theme, spec, keys))
             for k in ('cut', 'bottom'):
                 if k in keys:
                     out[k] = keys[k]
@@ -327,8 +328,8 @@ def make(name):
                 im = im.crop((0, keys['trim'] * 2, im.width, im.height))
             out['width'] = PHONE['width'] if 'bottom' in keys else keys.get('width', 396)
         im.save(shot)
-        framed[moment] = frame(out, work).convert('RGBA')
-    # Day and night side by side, with a transparent gap between them, or one moment alone
+        framed[theme] = frame(out, work).convert('RGBA')
+    # The two halves side by side, with a transparent gap between them, or one half alone
     gap = 40
     shots = list(framed.values())
     both = Image.new('RGBA', (sum(s.width for s in shots) + gap * (len(shots) - 1), max(s.height for s in shots)), (0, 0, 0, 0))

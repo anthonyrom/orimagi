@@ -62,7 +62,7 @@ states:
   switch.desk_power: {state: 'on', attributes: {friendly_name: Desk power}}
   switch.printer: {state: 'off', attributes: {friendly_name: Printer}}
 # In the evening, other devices are on
-night:
+modern:
   states:
     switch.coffee_machine: {state: 'off', attributes: {friendly_name: Coffee machine}}
     fan.air_purifier: {state: 'on', attributes: {friendly_name: Air purifier, percentage: 40}}

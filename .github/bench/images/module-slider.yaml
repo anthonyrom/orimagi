@@ -32,7 +32,7 @@ states:
   number.subwoofer_level: {state: '2', attributes: {friendly_name: Subwoofer level, min: -6, max: 6, step: 1, mode: slider}}
   fan.bedroom: {state: 'on', attributes: {friendly_name: Bedroom fan, percentage: 66, percentage_step: 33.33}}
 # In the evening, the subwoofer is turned down and the fan runs slower
-night:
+modern:
   states:
     number.subwoofer_level: {state: '-2', attributes: {friendly_name: Subwoofer level, min: -6, max: 6, step: 1, mode: slider}}
     fan.bedroom: {state: 'on', attributes: {friendly_name: Bedroom fan, percentage: 33, percentage_step: 33.33}}

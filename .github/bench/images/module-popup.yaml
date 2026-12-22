@@ -131,7 +131,7 @@ states:
     attributes: {friendly_name: Speaker, volume_level: 0.24, media_title: Harbour Lights, media_artist: The Folds, entity_picture: /local/cover-2.jpg, group_members: [media_player.bedroom]}
 # At midday, the ceiling light and the fan are on and the speaker plays another song.
 # In the evening, only the bedside lamp is on, the thermostat heats and the fan is off.
-day:
+original:
   states:
     light.bedroom_ceiling: {state: 'on', attributes: {friendly_name: Ceiling, brightness: 210, supported_color_modes: [brightness], color_mode: brightness}}
     light.bedroom_bedside: {state: 'off', attributes: {friendly_name: Bedside lamp, brightness: 0, supported_color_modes: [brightness], color_mode: brightness}}
@@ -140,7 +140,7 @@ day:
     media_player.bedroom:
       state: playing
       attributes: {friendly_name: Speaker, volume_level: 0.3, media_title: Slow Morning, media_artist: Paper Lanterns, entity_picture: /local/cover-1.jpg, group_members: [media_player.bedroom]}
-night:
+modern:
   click: ['ha-icon[icon="mdi:palette-outline"] >> nth=0']
   states:
     media_player.bedroom:

@@ -43,7 +43,7 @@ states:
     attributes:
       friendly_name: Vacuum map
       entity_picture: /local/vacuum-map.png
-day:
+original:
   templates:
   - match: state_translated('vacuum.robot')
     result: Cleaning
@@ -80,7 +80,7 @@ day:
         minimum: 0
         step: 1
         initial: 0
-night:
+modern:
   templates:
   - match: state_translated('vacuum.robot')
     result: Docked

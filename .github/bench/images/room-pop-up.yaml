@@ -2,7 +2,7 @@
 # evening with a bath, music over Bluetooth and the heating since a quarter to nine. The part's README shows each room alone, and these two take their states from here.
 kind: phone
 home: true
-day:
+original:
   open: '#popup_living_room'
   messages:
     history/stream:
@@ -164,7 +164,7 @@ day:
         min_temp: 7
         max_temp: 30
         target_temp_step: 0.5
-night:
+modern:
   open: '#popup_bathroom'
   cards:
   - file: room/bathroom.yaml

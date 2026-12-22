@@ -8,7 +8,7 @@ seed: 21
 advance: 11
 cards:
 - file: weather/diorama.yaml
-day:
+original:
   # A late morning, with the sun a little higher than in November, so it shines above the cloud and behind the birds
   time: '2026-11-04T11:10:00'
   states:
@@ -16,7 +16,7 @@ day:
     weather.home:
       state: partlycloudy
       attributes: {friendly_name: Home, temperature: 14, temperature_unit: °C, humidity: 71, wind_speed: 9, wind_speed_unit: km/h, pressure: 1016, supported_features: 3}
-night:
+modern:
   # A tap on the card shows the next days
   click: ['origami-weather']
   states:

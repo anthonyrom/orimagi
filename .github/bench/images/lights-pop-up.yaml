@@ -13,7 +13,7 @@ states:
   scene.living_room_night: {state: '2026-11-03T23:10:00+00:00', attributes: {friendly_name: Night}}
   scene.living_room_dinner: {state: '2026-11-02T19:00:00+00:00', attributes: {friendly_name: Dinner}}
   scene.living_room_movie: {state: '2026-11-01T20:30:00+00:00', attributes: {friendly_name: Movie}}
-day:
+original:
   templates:
     - {match: "' of '", result: '1 of 5 on'}
     - {match: "since", result: 'since 07:05'}
@@ -26,7 +26,7 @@ day:
     light.living_room_table_lamp: {state: 'on', attributes: {friendly_name: Table lamp, brightness: 115, supported_color_modes: [brightness], color_mode: brightness}}
     scene.living_room_morning: {state: '2026-11-04T07:05:00+00:00', attributes: {friendly_name: Morning}}
     scene.living_room_late: {state: '2026-11-03T21:40:00+00:00', attributes: {friendly_name: Late}}
-night:
+modern:
   templates:
     - {match: "' of '", result: '3 of 5 on'}
     - {match: "since", result: 'since 18:12'}

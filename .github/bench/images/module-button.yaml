@@ -38,7 +38,7 @@ states:
 templates:
   - {match: sensor.living_room_scene, result: evening}
 # In the evening, Late is the active scene and the string lights are on instead of the candles
-night:
+modern:
   states:
     sensor.living_room_scene: {state: late, attributes: {friendly_name: Living room scene}}
     switch.living_room_candles: {state: 'off', attributes: {friendly_name: Candles}}

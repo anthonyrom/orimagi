@@ -23,7 +23,7 @@ states:
   input_select.selected_speaker:
     state: media_player.living_room
     attributes: {friendly_name: Selected speaker, options: [media_player.living_room, media_player.bedroom, media_player.office, media_player.kitchen, media_player.bathroom, media_player.kids_room]}
-day:
+original:
   states:
     media_player.living_room:
       state: playing
@@ -38,7 +38,7 @@ day:
     media_player.bathroom: {state: idle, attributes: {friendly_name: Bathroom, volume_level: 0.15, group_members: [media_player.bathroom]}}
     media_player.kids_room: {state: idle, attributes: {friendly_name: Kids room, volume_level: 0.1, group_members: [media_player.kids_room]}}
     number.group_volume: {state: '23', attributes: {friendly_name: Group volume, unit_of_measurement: '%', min: 0, max: 100, step: 1, mode: slider}}
-night:
+modern:
   # The volume rows show for the speakers in the group
   templates:
     - {match: "'media_player.bedroom' in", result: 'True'}

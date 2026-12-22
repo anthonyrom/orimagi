@@ -1,6 +1,6 @@
 # A temperature, a humidity and a power reading, the power past its limit
 kind: panel
-moment: day
+theme: original
 cards:
   - type: grid
     columns: 3

@@ -86,7 +86,7 @@ messages:
       - {s: heat, lu: 1793793900, a: {hvac_action: heating}}
       - {s: heat, lu: 1793799000, a: {hvac_action: idle}}
       - {s: 'off', lu: 1793815200, a: {hvac_action: 'off'}}
-day:
+original:
   templates:
   - {match: All good, result: Too cool · Bed}
   - {match: All windows closed, result: Close Bedroom}
@@ -106,7 +106,7 @@ day:
     climate.bedroom: {state: heat, attributes: {friendly_name: Bedroom, hvac_action: idle, temperature: 18, current_temperature: 18.2}}
     climate.office: {state: heat, attributes: {friendly_name: Office, hvac_action: heating, temperature: 21, current_temperature: 20.1}}
     switch.bedroom_air_purifier: {state: 'on', attributes: {friendly_name: Bedroom air purifier}}
-night:
+modern:
   templates:
   - {match: All good, result: Too humid · Bed}
   - {match: All windows closed, result: Aired 2 hr ago}

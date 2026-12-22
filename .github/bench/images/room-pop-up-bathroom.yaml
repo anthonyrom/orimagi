@@ -44,7 +44,7 @@ messages:
       - {s: heat, lu: 1793771100, a: {hvac_action: heating}}
       - {s: heat, lu: 1793776500, a: {hvac_action: idle}}
       - {s: heat, lu: 1793825100, a: {hvac_action: heating}}
-day:
+original:
   open: '#popup_bathroom'
   cards:
   - file: room/bathroom.yaml
@@ -62,5 +62,5 @@ day:
     climate.bathroom:
       state: heat
       attributes: {friendly_name: Bathroom, hvac_action: idle, hvac_modes: ['off', heat], temperature: 21, current_temperature: 21.3, min_temp: 7, max_temp: 30, target_temp_step: 0.5}
-night:
+modern:
   scroll: end

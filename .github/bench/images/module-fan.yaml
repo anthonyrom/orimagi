@@ -38,7 +38,7 @@ states:
   fan.bedroom: {state: 'on', attributes: {friendly_name: Bedroom fan, percentage: 66, percentage_step: 33.33}}
   fan.office: {state: 'off', attributes: {friendly_name: Office fan, percentage: 0, percentage_step: 33.33}}
 # In the evening, the office fan runs at speed two and the bedroom fan is off
-night:
+modern:
   states:
     fan.bedroom: {state: 'off', attributes: {friendly_name: Bedroom fan, percentage: 0, percentage_step: 33.33}}
     fan.office: {state: 'on', attributes: {friendly_name: Office fan, percentage: 66, percentage_step: 33.33}}

@@ -2,5 +2,5 @@
 from: weather
 cards:
   - {file: weather/sky.yaml}
-night:
+modern:
   click: [origami-weather]

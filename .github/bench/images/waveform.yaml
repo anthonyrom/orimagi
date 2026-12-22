@@ -1,6 +1,6 @@
 # The wave alone, one with its heading and legend whose second wave is too far off, and one steady reference wave
 kind: panel
-moment: day
+theme: original
 cards:
   - {type: 'custom:orimagi-waveform-card'}
   - {file: waveform/card.yaml}

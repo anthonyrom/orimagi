@@ -4,11 +4,11 @@ kind: panel
 home: false
 open: ''
 from: room-pop-up-living-room
-day:
+original:
   cards:
   - {file: room/living-room.yaml, pick: Speaker}
   - {file: room/living-room.yaml, pick: Console}
-night:
+modern:
   cards:
   - {file: room/living-room.yaml, pick: TV}
   - {file: room/living-room.yaml, pick: Console}

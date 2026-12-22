@@ -70,7 +70,7 @@ words:
   sunny: Sunny
   returning: Returning
 # The day images: a gray midday, with the kitchen timer running, the washer on and the vacuum cleaning
-day:
+original:
   time: '2026-11-04T12:40:00'
   clock: '12:40'
   states:
@@ -391,7 +391,7 @@ day:
         - {s: '37.3', lu: 1793794500}
         - {s: '37.6', lu: 1793795400}
 # The night images: late in the evening, with music in the bedroom, the timer and the washer on and the vacuum back in its dock
-night:
+modern:
   time: '2026-11-04T22:40:00'
   clock: '22:40'
   # The moon is almost full over the diorama

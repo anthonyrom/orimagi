@@ -111,13 +111,13 @@ states:
     state: 'off'
     attributes:
       friendly_name: All rooms
-day:
+original:
   states:
     media_player.kitchen:
       state: playing
       attributes:
         friendly_name: Kitchen
-night:
+modern:
   states:
     light.kitchen:
       state: 'off'
