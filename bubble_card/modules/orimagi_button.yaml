@@ -1,6 +1,6 @@
 orimagi_button:
   name: "Orimagi • Button"
-  version: "3.16.2"
+  version: "3.17.0"
   supported:
     - sub-buttons
     - button
@@ -158,16 +158,12 @@ orimagi_button:
       const bars = bottom.filter((x) => x.group && segNames.includes(low(x.name))).map((x) => ({ name: low(x.name), n: x.n }));
       const inBar = bars.flatMap((g) => g.n);
       // A button is active when its name, its css_class or an entity its tap targets matches, when its tap sets what its entity shows now, or while its own entity is on. Its own on key decides before all of these.
-      const lamps = [];
       const subs = org.subs(env, this.config, "orimagi_button").filter(({ n }) => n > mains);
       // A button waits only while its look can change. A tap that only opens something never changes it, and segments show their choice at once. A button's own pending key decides for that button.
       const keyed = (opt, k) => !!opt && k in opt;
       const changes = (opt, item) => keyed(opt, "on") || !!item.entity || cfg.active !== undefined || org.matches(hass, item, item.entity ?? entity) !== null;
       const pendingOn = (opt, item, n) => !seg && !inBar.includes(n) && ![...org.links, "none"].includes(org.act(item).action) && (keyed(opt, "pending") ? org.yes(opt.pending) : !!cfg.pending && changes(opt, item));
       const active = subs.map(({ n, item, opt }) => {
-        const mine = item.entity ? org.look(hass, item.entity) : null;
-        // A button whose own entity is on takes that entity's state color as its lamp
-        if (mine?.lit) lamps.push([n, mine.color]);
         if (keyed(opt, "on") || org.yes(opt?.disabled)) return org.why(hass, item, item.entity ?? entity, opt) ? n : 0;
         const named = hit(item, want);
         // A tap that sets a value lights the button while its entity has that value. Otherwise, a button with an entity of its own and a background follows Base's rule for that entity.
@@ -200,7 +196,7 @@ orimagi_button:
       const field = sized || "var(--tile-size-lg)";
       const stacked = (item) => ["icon-top", "icon-bottom"].includes(item.content_layout);
       // Each button can have its own name, icon, color, name_color and background, with the same keys as a value in Header
-      const values = org.values(env, this.config, "orimagi_button", "ha-card .bubble-sub-button-bottom-container", opts.text || (seg ? (cfg.label_size !== "normal" ? "var(--ha-font-size-l)" : "var(--ha-font-size-m)") : "var(--ha-font-size-s)"), subs).join("\n    ");
+      const values = org.values(env, this.config, "orimagi_button", "ha-card .bubble-sub-button-bottom-container", opts.text || (seg ? (cfg.label_size !== "normal" ? "calc(var(--ha-font-size-l) - 2px)" : "calc(var(--ha-font-size-m) - 2px)") : "calc(var(--ha-font-size-s) - 1px)"), subs).join("\n    ");
       // A button's own color is also its lamp while it is active, and its own order moves it in the row, such as -1 to the front. On a stacked button or with labels below, its own field fills its icon field with a picture or colors instead of the icon, such as a recipe photo or a scene's gradient, and keeps them while the button is active, so the bold name shows that. Its own label is a second line under the name, such as a scene's brightness.
       const extra = subs.flatMap(({ n, item, opt }) => {
         if (!opt) return [];
@@ -216,20 +212,21 @@ orimagi_button:
           // A box with a picture or colors, such as a scene, is never off, so its name keeps the text color
           if (stack) out.push(at(n) + " .bubble-sub-button-name-container { color: var(--primary-text-color); }");
         }
-        // While a box whose field holds a picture or colors is active, the field keeps its colors and the box its fill, and a small dot stands before the line under the name, or before the name without such a line: a 10 px circle in a 12 px space, 6 px from the text, in the lamp color at 70 %, as the dot on a room card
+        // While a box whose field holds a picture or colors is active, the field keeps its colors and the box its fill, and a small dot stands before the line under the name, or before the name without such a line: a 9 px square in the lamp color, 8 px from the text
         const dotted = stack && org.has(opt.field) && active.includes(n);
-        const dot = "padding-inline-start: 18px; background: radial-gradient(circle at center, color-mix(in srgb, var(--org-btn-lamp) 70%, transparent) 4.5px, transparent 5px) left center / 12px 12px no-repeat;";
-        const rtl = (sel) => sel.replace(/^ha-card /, "ha-card:dir(rtl) ") + " { background-position: right center; }";
+        const dot = "padding-inline-start: 18px; background: linear-gradient(var(--org-btn-lamp), var(--org-btn-lamp)) left 1px center / 9px 9px no-repeat;";
+        const rtl = (sel) => sel.replace(/^ha-card /, "ha-card:dir(rtl) ") + " { background-position: right 1px center; }";
         // In a box, the line under the name stands closer than the box's gap, so its letters are 10 px below the name's, closer than the name to the field
         if (org.has(opt.label)) out.push(at(n) + "::after { content: " + org.str(opt.label) + "; position: static; max-width: 100%; margin-top: " + (stack ? "calc(2px - var(--ha-space-2))" : "var(--ha-space-1)") + "; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ha-font-size-s); font-weight: var(--ha-font-weight-medium); color: var(--secondary-text-color); opacity: var(--org-btn-opacity); " + (dotted ? dot : "") + "}", ...(dotted ? [rtl(at(n) + "::after")] : []));
         else if (dotted) out.push(at(n) + " .bubble-sub-button-name-container { " + dot + "}", rtl(at(n) + " .bubble-sub-button-name-container"));
         return out;
       }).join("\n    ");
-      // A small segmented switch is a track around its group, like a tray around its keys: the segments are as tall as a button, with 8 px of track around them, and the active one is filled like a segment of a whole bar
+      // A small segmented switch is one frame around its group with a divider between its segments, and the active one fills its cell like a segment of a whole bar
       const bar = (g) => "ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group:has(> :is(" + g.n.map((n) => ".bubble-sub-button-" + n).join(", ") + ")):not(.hidden)";
       // In a row that does not scroll, a switch fills the free width and its segments share it
-      const barCss = bars.map((g) => bar(g) + " { display: flex !important; flex: " + (scroll ? "0 0 auto" : "1 1 auto") + "; gap: 0 !important; box-sizing: border-box; height: calc(var(--org-btn-height) + var(--ha-space-2)); padding: var(--ha-space-2); border-radius: calc((var(--org-btn-height) + var(--ha-space-2)) * var(--radius-ratio)); background-color: var(--fill-subtle);}\n    "
-        + bar(g) + " > .bubble-sub-button { " + (scroll ? "" : "flex: 1 1 0 !important; ") + "height: 100% !important; justify-content: center !important; padding: 0 calc(var(--ha-space-4) - 2px) 0 calc(var(--ha-space-4) - 2px) !important; border-radius: calc((var(--org-btn-height) + var(--ha-space-2)) * var(--radius-ratio) - var(--ha-space-2)) !important; background: transparent !important; color: var(--secondary-text-color) !important; }").join("\n    ");
+      const barCss = bars.map((g) => bar(g) + " { display: flex !important; flex: " + (scroll ? "0 0 auto" : "1 1 auto") + "; gap: 0 !important; box-sizing: border-box; height: calc(var(--org-btn-height) + var(--ha-space-2)); padding: var(--frame-width); box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border); background-color: var(--fill-subtle);}\n    "
+        + bar(g) + " > .bubble-sub-button { " + (scroll ? "" : "flex: 1 1 0 !important; ") + "height: 100% !important; justify-content: center !important; padding: 0 calc(var(--ha-space-4) - 2px) 0 calc(var(--ha-space-4) - 2px) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--secondary-text-color) !important; }\n    "
+        + bar(g) + " > .bubble-sub-button ~ .bubble-sub-button { border-inline-start: var(--frame-width) solid var(--eu-border); }").join("\n    ");
       const barOn = bars.flatMap((g) => g.n.filter((n) => active.includes(n)).map((n) => bar(g) + " > .bubble-sub-button.bubble-sub-button-" + n));
       // A divider is a short line between two buttons, and it shows while its group shows
       const dividers = subs.filter(({ item }) => org.slug(item.css_class) === "divider").map(({ n }) => at(n));
@@ -260,9 +257,8 @@ orimagi_button:
         barOn,
         dividers,
         large: cfg.label_size !== "normal",
-        // The Lamp style tints active buttons in the lamp color, or in the state color of a button's own entity
-        lamp: lamp || "var(--lamp-color)",
-        lamps: lamps.filter(([n]) => active.includes(n)).map(([n, c]) => at(n) + " { --org-btn-lamp: " + c + "; }").join("\n    "),
+        // The Lamp style fills active buttons in the lamp color, which is the accent unless the card or the button sets its own
+        lamp: lamp || "var(--eu-accent)",
         cols,
         values,
         extra,
@@ -292,9 +288,9 @@ orimagi_button:
       --org-btn-field: ${card._orgB.field};
       --org-btn-stack: ${card._orgB.stack};
       --org-btn-lamp: ${card._orgB.lamp};
+      --org-btn-on: ${card._orgB.toggle ? "var(--fill-active)" : "var(--org-btn-lamp)"};
       --org-btn-radius: calc(${card._orgB.seg || card._orgB.bg ? "var(--org-btn-height)" : "var(--control-height-icon)"} * var(--radius-ratio));
     }
-    ${card._orgB.lamps}
     ${card._orgB.values}
     ${card._orgB.order}
     ${card._orgB.own ? card._org.unframe(card._orgB.pad) : ""}
@@ -314,8 +310,6 @@ orimagi_button:
       display: contents !important;
     }
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button {
-      /* A lit button tints what a key has on its card, and on the page, where a key is gray on gray, the card background, as the theme's tint does. Each button mixes its own tint, so a button whose entity has a state color is tinted in that color. */
-      --org-btn-lit: color-mix(in srgb, var(--org-btn-lamp) var(--tint-strength), var(--org-key-bg, var(--ha-card-background)));
       ${card._orgB.cols ? "" : `flex: ${card._orgB.seg ? "1 1 0" : "0 0 auto"} !important;`}
       ${card._orgB.below ? "flex-direction: column !important;" : ""}
       width: ${card._orgB.below && !card._orgB.cols ? "calc(var(--org-btn-field) + var(--ha-space-2))" : "auto"} !important;
@@ -326,7 +320,9 @@ orimagi_button:
       gap: 0 !important;
       border-radius: ${card._orgB.seg ? "0" : "var(--org-btn-radius)"} !important;
       background: ${card._orgB.below ? "none" : "var(--org-value-chip, var(--org-btn-bg))"} !important;
-      ${card._orgB.bg && !card._orgB.seg && !card._orgB.below ? "box-shadow: var(--org-key-shadow, none) !important;" : ""}
+      /* The frame lies inside the key, so it takes no room */
+      ${card._orgB.bg && !card._orgB.seg && !card._orgB.below ? "box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border) !important;" : ""}
+      ${card._orgB.seg ? "border-block: var(--frame-width) solid var(--eu-border) !important;" : ""}
       color: ${card._orgB.seg || card._orgB.chips || card._orgB.below ? "var(--primary-text-color)" : "var(--secondary-text-color)"} !important;
       font-size: var(--ha-font-size-m) !important;
       transition: var(--transition-interactive) !important;
@@ -390,8 +386,11 @@ orimagi_button:
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap !important;
-      font-size: ${card._orgB.text || (card._orgB.seg ? (card._orgB.large ? "var(--ha-font-size-l)" : "var(--ha-font-size-m)") : card._orgB.below ? "var(--ha-font-size-m)" : "var(--ha-font-size-s)")} !important;
+      /* Label type is wider than plain type, so it is a step smaller */
+      font-size: ${card._orgB.text || (card._orgB.seg ? (card._orgB.large ? "calc(var(--ha-font-size-l) - 2px)" : "calc(var(--ha-font-size-m) - 2px)") : card._orgB.below ? "calc(var(--ha-font-size-m) - 2px)" : "calc(var(--ha-font-size-s) - 1px)")} !important;
       font-weight: ${card._orgB.seg ? "var(--ha-font-weight-bold)" : "var(--ha-font-weight-medium)"} !important;
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
       ${card._orgB.seg ? "font-variant-numeric: tabular-nums;" : ""}
       ${card._orgB.below ? "max-width: 100%;\n      margin-top: var(--ha-space-3) !important;" : ""}
       opacity: var(--org-btn-opacity) !important;
@@ -410,7 +409,7 @@ orimagi_button:
       margin: 0 !important;
       border-radius: min(calc(var(--org-btn-field) * var(--radius-ratio)), var(--ha-card-border-radius));
       background: var(--org-value-chip, var(--org-btn-bg));
-      ${card._orgB.bg ? "box-shadow: var(--org-key-shadow, none);" : ""}` : "margin-inline: 0 var(--ha-space-2) !important;"}
+      ${card._orgB.bg ? "box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border);" : ""}` : "margin-inline: 0 var(--ha-space-2) !important;"}
       color: ${card._orgB.chips ? "var(--secondary-text-color)" : "inherit"} !important;
       opacity: ${card._orgB.seg ? "calc(var(--org-btn-opacity) * var(--opacity-strong))" : "var(--org-btn-opacity)"} !important;
       ${card._orgB.below ? "transition: var(--transition-interactive);" : ""}
@@ -427,12 +426,10 @@ orimagi_button:
       margin-inline: var(--ha-space-1) 0 !important;
     }` : ""}
     ${card._orgB.seg ? `ha-card .bubble-sub-button-bottom-container .bubble-sub-button:is(:first-child, :nth-child(1 of .bubble-sub-button:not(.hidden))) {
-      border-start-start-radius: var(--org-btn-radius) !important;
-      border-end-start-radius: var(--org-btn-radius) !important;
+      border-inline-start: var(--frame-width) solid var(--eu-border) !important;
     }
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button:is(:last-child, :nth-last-child(1 of .bubble-sub-button:not(.hidden))) {
-      border-start-end-radius: var(--org-btn-radius) !important;
-      border-end-end-radius: var(--org-btn-radius) !important;
+      border-inline-end: var(--frame-width) solid var(--eu-border) !important;
     }
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group:not(:is(:last-child, :nth-last-child(1 of .bubble-sub-button-group:not(.hidden)))) > .bubble-sub-button:is(:last-child, :nth-last-child(1 of .bubble-sub-button:not(.hidden))) {
       margin-inline-end: var(--ha-space-3);
@@ -440,23 +437,19 @@ orimagi_button:
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button:not(.hidden) ~ .bubble-sub-button::after {
       content: "";
       position: absolute;
-      inset-block: 25%;
+      inset-block: 0;
       inset-inline-start: 0;
-      width: var(--org-line-width);
-      background-color: var(--org-line-color);
+      width: var(--frame-width);
+      background-color: var(--eu-border);
     }
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button::before {
-      --org-btn-inset: calc((var(--org-btn-height) - var(--control-height-row)) / 2);
       content: "";
       position: absolute;
-      inset: var(--org-btn-inset);
+      inset: 0;
       z-index: -1;
-      border-radius: calc(var(--org-btn-radius) - var(--org-btn-inset));
       background-color: var(--fill-active);
-      /* The bar is a gray fill, so the active segment in it has the chip shadow, as a key in a tray */
-      box-shadow: var(--tile-chip-shadow);
       opacity: 0;
-      transition: opacity var(--duration-normal) ease;
+      transition: opacity var(--duration-normal) var(--ease-standard);
     }
     ${card._orgB.on("::before")} {
       opacity: 1;
@@ -483,12 +476,12 @@ orimagi_button:
     }` : ""}
     ${card._orgB.rings.length ? card._org.each(card._orgB.rings, "") + ` {
       background: transparent !important;
-      box-shadow: inset 0 0 0 var(--org-line-width) var(--org-line-color) !important;
+      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-accent) !important;
     }` : ""}
     ${card._orgB.bars}
     ${card._orgB.barOn.length ? card._org.each(card._orgB.barOn, "") + ` {
       background: var(--fill-active) !important;
-      box-shadow: var(--tile-chip-shadow) !important;
+      box-shadow: none !important;
       color: var(--text-color-active) !important;
     }
     ` + card._org.each(card._orgB.barOn, " .bubble-sub-button-name-container") + ` {
@@ -529,23 +522,24 @@ orimagi_button:
     }
     ${card._org.fade(".bubble-sub-button-bottom-container", "var(--ha-space-4)")}` : ""}
     ${card._orgB.on("")} {
-      ${card._orgB.seg || card._orgB.below ? "" : card._orgB.toggle ? "background: var(--fill-active) !important;" : card._orgB.bg ? "background: var(--org-btn-lit) !important;" : ""}
-      color: ${card._orgB.toggle && !card._orgB.below ? "var(--text-color-active)" : "var(--primary-text-color)"} !important;
+      ${card._orgB.seg || card._orgB.below || !(card._orgB.toggle || card._orgB.bg) ? "" : "background: var(--org-btn-on) !important;\n      box-shadow: inset 0 0 0 var(--frame-width) var(--org-btn-on) !important;"}
+      color: ${!card._orgB.below && (card._orgB.toggle || card._orgB.bg) ? "var(--text-color-active)" : "var(--primary-text-color)"} !important;
     }
     ${card._orgB.on(" .bubble-sub-button-icon:not(.hidden)")} {
-      ${!card._orgB.below ? "" : card._orgB.toggle ? "background: var(--fill-active) !important;" : "background: var(--org-btn-lit) !important;"}
-      color: ${card._orgB.toggle ? "var(--text-color-active)" : "var(--org-btn-lamp)"} !important;
+      ${!card._orgB.below ? "" : "background: var(--org-btn-on) !important;\n      box-shadow: inset 0 0 0 var(--frame-width) var(--org-btn-on) !important;"}
+      color: ${card._orgB.below || card._orgB.toggle || card._orgB.bg ? "var(--text-color-active)" : "var(--org-btn-lamp)"} !important;
       opacity: 1 !important;
     }
     ${card._orgB.on(" .bubble-sub-button-name-container")} {
       opacity: 1 !important;
       ${card._orgB.toggle && !card._orgB.chips ? "" : "font-weight: var(--ha-font-weight-bold) !important;"}
     }
-    ${card._orgB.bg && !card._orgB.toggle && !card._orgB.seg ? `/* A lit box keeps its fill and tints its field in its own color, as a lit tile tints its icon's chip. A field with a picture or colors keeps them, and a dot before the line under the name marks it instead. */
+    ${card._orgB.bg && !card._orgB.toggle && !card._orgB.seg ? `/* A lit box keeps its fill, takes a frame in its own color and fills its field with it. A field with a picture or colors keeps them, and a square before the line under the name marks it too. */
     ${card._orgB.on(":is(.content-icon-top, .content-icon-bottom)")} {
       background: var(--org-value-chip, var(--org-btn-bg)) !important;
+      color: var(--primary-text-color) !important;
     }
     ${card._orgB.on(":is(.content-icon-top, .content-icon-bottom) .bubble-sub-button-icon:not(.hidden)")} {
-      background: color-mix(in srgb, var(--org-btn-lamp) var(--tint-strength), var(--tile-chip-background)) !important;
+      background: var(--org-btn-lamp) !important;
     }` : ""}
     ${card._orgB.extra}

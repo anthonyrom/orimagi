@@ -826,8 +826,8 @@ The Button module creates rows and grids of buttons on a sub-buttons card and st
 | `columns` | `0` | `0` sizes the buttons to their text, and `1` to `6` make an even grid. |
 | `align` | `start` | Places the buttons at the `start`, `center` or `end` of the row. |
 | `active` | | Highlights the buttons whose name, `css_class` or tap target matches. Accepts text, a map from the card entity's state, Jinja or JavaScript in `${ }`. Commas separate several values. |
-| `active_style` | `lamp` | `lamp` tints the active button in the lamp color, and `toggle` fills it. |
-| `color` | `var(--lamp-color)` | The lamp color. A button whose `entity` is on uses that entity's state color. |
+| `active_style` | `lamp` | `lamp` fills the active button with the lamp color, and `toggle` with `fill-active`, always. |
+| `color` | `var(--eu-accent)` | The lamp color. A button's own `color` wins over it. |
 | `muted` | `false` | Dims the text and icons. |
 | `icon_size` | `var(--icon-size-2xs)` | The icon size. |
 | `padding` | `0` | The space around the buttons. |
@@ -937,7 +937,7 @@ Each button can have an `orimagi_button` key with `name`, `icon`, `color`, `name
     background: var(--tint)
 ```
 
-With `content_layout: icon-top` or `icon-bottom`, a button is a box like a tile, with its icon in a field above or below its name, as for the scenes in the [lights pop-up](../dashboard/lights/README.md) and the [favorites](../dashboard/favorites/README.md). The field has 12 px of the box around it. The name is 14 px below the field, and the last line ends 18 px above the box's edge. The boxes in a row share one width. A box's name is bold, as on a tile. When a box is highlighted, its fill doesn't change. Its field is tinted in the button's lamp color instead, as a lit tile's icon is. A field with a picture or colors doesn't change either. In that case, a small dot in the lamp color before the line under the name marks the box, as on a room card. With `background: false`, the box and the field have no fill.
+With `content_layout: icon-top` or `icon-bottom`, a button is a box like a tile, with its icon in a field above or below its name, as for the scenes in the [lights pop-up](../dashboard/lights/README.md) and the [favorites](../dashboard/favorites/README.md). The field has 12 px of the box around it. The name is 14 px below the field, and the last line ends 18 px above the box's edge. The boxes in a row share one width. A box's name is bold, as on a tile. When a box is highlighted, its fill doesn't change. It takes a frame in the lamp color, and its field is filled with that color. A field with a picture or colors doesn't change. In that case, a small square in the lamp color before the line under the name marks the box too. With `background: false`, the box and the field have no fill.
 
 A button's `order` key moves it in the row, and `-1` moves it to the front. A map from its state moves it only in those states. Two more keys work in a box or with `labels: below`. `field` shows a picture or colors in the field instead of the icon, e.g. a recipe photo. `label` adds a second line under the name. A gradient needs quotes, because YAML reads `#` as the start of a comment:
 

@@ -9,6 +9,7 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 - Each theme has its own fonts. Add the stylesheet under **Add the font** in the README.
 - Cards have a 2px frame and keys no longer cast shadows. Base is now 14.0.0.
 - Home Assistant 2025.9 or newer is needed.
+- Buttons have a 2px frame and labels in the theme's label type. An active button is a solid fill in the accent, or in its own `color`, and no longer takes its entity's state color.
 - Pop-ups have square frames and an accent title. The backdrop only dims the page, without blur.
 - Slider fills are the accent color, switches are square, trays and tracks have an edge, and measured values use each theme's readout type.
 
