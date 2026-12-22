@@ -4,6 +4,7 @@
 
 Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https://github.com/hazymorning/origami/blob/main/CHANGELOG.md).
 
+- New Waveform card: a moving wave that's only for looks. Update the theme with it.
 - New Phase plot card: several readings of one kind on one scale, such as temperatures. Update the theme with it.
 - New Stat tile card: one reading in large type that changes color past a limit. Update the theme with it.
 - New Collapsible card: a framed section that hides any cards until a tap, without a helper.

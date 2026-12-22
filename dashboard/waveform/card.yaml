@@ -1,0 +1,8 @@
+type: custom:orimagi-waveform-card
+title: KESTREL-04
+subtitle: Phase alignment, out of tolerance
+phase: 31
+readout:
+  label: OFFSET
+  unit: °
+legend: true

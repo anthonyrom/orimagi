@@ -72,7 +72,7 @@ A new custom card is often the easiest path for an agent, but it is rarely the r
 - Grouping speakers always uses the link icon, `mdi:link-variant`, as the badge of a group member does. Speaker icons stand for choosing a speaker, so a control that groups never uses one.
 - A badge on an icon or a key stands in a gap that it cuts into what lies under it, as the navigation bar's badges and Media's group badge do. A ring in a color of its own never matches a cover or a tinted card behind it. The bench checks the group badge.
 - Every pop-up has `popup_mode: adaptive-dialog` and `with_bottom_offset: true`. It's a sheet on a phone, with room for the navigation bar below its content, and opens in the middle of a wider screen without that room. Pop-ups leave `margin_top_desktop` empty, because Bubble Card uses it on every screen from 768 px wide, tablets and phones on their side too, and takes it twice from a pop-up in the middle of the screen. `check_rules.py` checks both.
-- Custom cards like Origami Weather, Origami Notifications and the Collapsible, Phase plot and Stat tile cards exist only for specific gaps that nothing else can fill. Before building a new one, explain to the user why the existing cards cannot do the job. Never use card-mod.
+- Custom cards like Origami Weather, Origami Notifications and the Collapsible, Phase plot, Stat tile and Waveform cards exist only for specific gaps that nothing else can fill. Before building a new one, explain to the user why the existing cards cannot do the job. Never use card-mod.
 - Before changing a part, read its README section and, for Bubble cards, `bubble_card/README.md`. Do not guess options or entity IDs.
 
 ## Checks

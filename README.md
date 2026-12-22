@@ -148,6 +148,12 @@ Every room's temperature on one scale, so the odd one out stands out. [More](htt
 
 One reading in large type, with a warning when it's out of line. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/stat-tile)
 
+### Waveform
+
+<img width="800" alt="A moving waveform on its own, one with a title, a reading past its limit and a legend, and one with a single reference wave" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/waveform.webp">
+
+A moving wave, only for the look. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/waveform)
+
 ## Pop-ups
 
 ### Room
