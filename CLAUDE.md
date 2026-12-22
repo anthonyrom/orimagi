@@ -30,9 +30,11 @@ The files stay in this folder, so they load on every branch, and `.git/info/excl
   export GIT_INDEX_FILE=.git/docs-index
   git read-tree --empty
   git add -f CLAUDE.md GLOSSARY.md plan.md docs
-  git update-ref refs/heads/docs "$(git commit-tree "$(git write-tree)" -p docs -m 'What changed')"
+  git update-ref refs/heads/docs "$(git commit-tree "$(git write-tree)" -p refs/heads/docs -m 'What changed')"
 )
 ```
+
+The branch and the folder share a name, so write `refs/heads/docs` for the branch, as in `git log refs/heads/docs`.
 
 What Orimagi ships stays on `main`: the READMEs, `AGENTS.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE.md` and `.github/MAINTAINING.md`. Those files never link to a working doc, because it doesn't exist on `main`.
 
