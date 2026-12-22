@@ -9,6 +9,7 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 - Each theme has its own fonts. Add the stylesheet under **Add the font** in the README.
 - Cards have a 2px frame and keys no longer cast shadows. Base is now 14.0.0.
 - Home Assistant 2025.9 or newer is needed.
+- Table values use the theme's readout type.
 - Tiles have a frame, and list signs are square.
 - Headers, their switches and tabs use the theme's label type, and chips have a frame. Base is now 14.1.0.
 - Slider tracks have an edge, and values stand 8px or more from their ends. The Slider module needs Base 14.0.

@@ -1385,6 +1385,8 @@ To leave a column empty, give the cells after the gap the `css_class` of their c
 
 A cell whose entity is on shows its icon in the state color on a tint. An icon next to a value is muted, unless its cell has a gray fill, a tint or a `color`. A cell whose entity is unavailable is dimmed. A cell without a tap action opens its entity's more-info dialog. With `action: more-info` and an `entity`, it opens that entity's dialog instead.
 
+The cells after the first column are in the theme's readout type.
+
 A table wider than its card scrolls sideways with all its columns. Until the last column is in view, the table fades out at its end. With `anchor`, the first column has the card background and shadow, and the other columns pass under it.
 
 ```yaml

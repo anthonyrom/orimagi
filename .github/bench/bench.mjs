@@ -384,7 +384,7 @@ try {
       failed ||= !r.ok;
     }
     // Each font has its own text widths, so the shapes are compared with the first theme's type in every theme
-    const type = Object.entries(tokens(themes[0])).filter(([k]) => /^(eu-(telop|mono|display|serif|wide|type|mincho)|label-spacing|readout-weight)$/.test(k));
+    const type = Object.entries(tokens(themes[0])).filter(([k]) => /^(eu-(telop|mono|display|serif|wide|type|mincho)|label-spacing|readout-font|readout-weight)$/.test(k));
     await p.evaluate(async (type) => {
       for (const [k, v] of type) document.documentElement.style.setProperty('--' + k, v);
       await document.fonts.ready;
