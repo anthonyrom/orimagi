@@ -154,6 +154,12 @@ One reading in large type, with a warning when it's out of line. [More](https://
 
 A moving wave, only for the look. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/waveform)
 
+### Thermostat
+
+<img width="800" alt="A thermostat dial with a heating and a cooling setpoint, and one with a single setpoint, each a horseshoe of small pills" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/thermostat.webp">
+
+One thermostat or heat pump on a dial, with its mode, fan and vane. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/thermostat)
+
 ## Pop-ups
 
 ### Room

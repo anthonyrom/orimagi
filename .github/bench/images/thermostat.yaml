@@ -1,0 +1,35 @@
+# A heat pump between its two setpoints while it heats, and a thermostat with one
+kind: panel
+cards:
+  - {file: thermostat/card.yaml}
+states:
+  climate.bedroom:
+    state: heat_cool
+    attributes:
+      hvac_modes: [heat_cool, heat, cool, dry, fan_only, 'off']
+      fan_modes: [auto, low, medium, high]
+      swing_modes: [auto, low, medium, high]
+      fan_mode: auto
+      swing_mode: medium
+      hvac_action: heating
+      current_temperature: 18
+      current_humidity: 44
+      target_temp_low: 20
+      target_temp_high: 24
+      min_temp: 10
+      max_temp: 30
+      target_temp_step: 0.5
+modern:
+  states:
+    climate.bedroom:
+      state: cool
+      attributes:
+        hvac_modes: [heat, cool, 'off']
+        fan_modes: [Auto low, Low, Circulation]
+        fan_mode: Auto low
+        hvac_action: cooling
+        current_temperature: 26
+        current_humidity: 41
+        temperature: 22
+        min_temp: 10
+        max_temp: 30

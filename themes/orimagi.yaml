@@ -402,6 +402,10 @@ Orimagi Original:
   phase-out: '#e31c18'
   readout-key: 'var(--eu-accent)'
 
+  # Thermostat: how much its lit pills glow, and the fill of the pills for cooling, which are hollow without color
+  dial-glow: '70%'
+  dial-cool-fill: 'var(--water-color)'
+
   # Table, as in EVA-UI: its frame, and the header row's fill, line, text and weight
   table-frame: 'var(--eu-border)'
   table-head-fill: 'var(--eu-surface-2)'
@@ -610,6 +614,10 @@ Orimagi Modern:
   phase-out: '#e0361c'
   readout-key: 'var(--eu-muted)'
 
+  # Thermostat: how much its lit pills glow, and the fill of the pills for cooling, which are hollow without color
+  dial-glow: '0%'
+  dial-cool-fill: 'var(--water-color)'
+
   table-frame: 'transparent'
   table-head-fill: 'transparent'
   table-head-line: 'var(--eu-border-soft)'
@@ -814,6 +822,10 @@ Orimagi Mono:
   phase-drift: '#b4b4b4'
   phase-out: '#ffffff'
   readout-key: 'var(--eu-muted)'
+
+  # Thermostat: how much its lit pills glow, and the fill of the pills for cooling, which are hollow without color
+  dial-glow: '0%'
+  dial-cool-fill: 'transparent'
 
   table-frame: 'transparent'
   table-head-fill: 'transparent'
