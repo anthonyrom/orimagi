@@ -34,6 +34,29 @@ states:
 sections:
   - id: sheet
     cards:
+      # Button's variants, and its three cards, lit and not
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules: [orimagi_base, orimagi_button]
+        orimagi_button: {columns: 3, variant: secondary}
+        sub_button:
+          main: []
+          bottom:
+            - {name: Evening, show_name: true, orimagi_button: {variant: primary}}
+            - {name: Dinner, show_name: true}
+            - {name: Clean, show_name: true, orimagi_button: {variant: nominal}}
+            - {name: All off, show_name: true, orimagi_button: {variant: emergency}}
+            - {name: Movie, show_name: true, orimagi_button: {variant: monolith}}
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules: [orimagi_base, orimagi_button]
+        orimagi_button: {columns: 3}
+        sub_button:
+          main: []
+          bottom:
+            - {name: Evening, show_name: true, orimagi_button: {card: episode, kicker: Scene, label: Living room, 'on': true}}
+            - {name: Movie, show_name: true, orimagi_button: {card: monolith, kicker: Scene}}
+            - {entity: light.kitchen, name: Kitchen, show_name: true, tap_action: {action: toggle}, orimagi_button: {card: chamber, kicker: Zone, label: 'On'}}
       # A speaker with a tray of three keys and a volume row
       - type: custom:bubble-card
         card_type: media-player

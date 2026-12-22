@@ -5,6 +5,7 @@
 Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https://github.com/hazymorning/origami/blob/main/CHANGELOG.md).
 
 - The modules are `orimagi_base`, `orimagi_button` and so on.
+- Button has EVA-UI's button variants and cards, with its `variant` and `card` options. Update the theme with it.
 - Three dark themes, Orimagi Original, Orimagi Modern and Orimagi Mono, with square corners. There is no light mode.
 - Each theme has its own fonts. Add the stylesheet under **Add the font** in the README.
 - Cards have a 2px frame and keys no longer cast shadows.

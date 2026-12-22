@@ -1,10 +1,10 @@
 orimagi_button:
   name: "Orimagi • Button"
-  version: "3.17.0"
+  version: "3.18.0"
   supported:
     - sub-buttons
     - button
-  description: "Button turns the bottom sub-buttons of a sub-buttons or button card into rows, grids, chips, segmented bars, boxes, labeled tiles or a scrolling row. A button lights up while its entity has the value its tap sets, while its own entity is on, or when it matches the active option."
+  description: "Button turns the bottom sub-buttons of a card into rows, grids, chips, segmented bars, tiles, scrolling rows, or EVA-UI variants and cards. A button lights up while its entity has the value its tap sets, while its own entity is on, or when it matches the active option."
   editor:
     - name: background
       label: "Background"
@@ -24,6 +24,40 @@ orimagi_button:
             - label: End
               value: end
       default: start
+    - name: variant
+      label: "Variant"
+      selector:
+        select:
+          mode: dropdown
+          options:
+            - label: None
+              value: none
+            - label: Primary
+              value: primary
+            - label: Secondary
+              value: secondary
+            - label: Nominal
+              value: nominal
+            - label: Emergency
+              value: emergency
+            - label: Monolith
+              value: monolith
+      default: none
+    - name: card
+      label: "Card"
+      selector:
+        select:
+          mode: dropdown
+          options:
+            - label: None
+              value: none
+            - label: Episode
+              value: episode
+            - label: Monolith
+              value: monolith
+            - label: Chamber
+              value: chamber
+      default: none
     - name: columns
       label: "Columns (0 = sized to text)"
       selector:
@@ -178,8 +212,16 @@ orimagi_button:
       const at = (n) => base + ".bubble-sub-button-" + n;
       // Base's sub_button_height and sub_button_text_size set the buttons' height and the size of their text, as on Base's own cards
       const opts = org.opts ?? {};
+      // A button's own variant and card decide before the card's. Segments and labels below keep their own look, and a card has no variant.
+      const oneOf = (own, all, list) => {
+        const v = low(org.has(own) ? own : org.value(env, all, ctx));
+        return list.includes(v) ? v : "";
+      };
+      const plain = (n, item) => !seg && cfg.labels !== "below" && !inBar.includes(n) && org.slug(item.css_class) !== "divider";
+      const cardOf = ({ n, item, opt }) => (plain(n, item) ? oneOf(opt?.card, cfg.card, ["episode", "monolith", "chamber"]) : "");
+      const variantOf = (x) => (plain(x.n, x.item) && !cardOf(x) ? oneOf(x.opt?.variant, cfg.variant, ["primary", "secondary", "nominal", "emergency", "monolith"]) : "");
       // A button without a name or a state of its own shows only its icon, and it is a square
-      const bare = subs.filter(({ n, item, opt }) => !org.shows(item) && !org.has(opt?.name) && org.slug(item.css_class) !== "divider" && !inBar.includes(n)).map(({ n }) => at(n));
+      const bare = subs.filter((x) => !org.shows(x.item) && !org.has(x.opt?.name) && org.slug(x.item.css_class) !== "divider" && !inBar.includes(x.n) && !cardOf(x)).map(({ n }) => at(n));
       const sel = [...active.filter((n) => !inBar.includes(n)).map((n) => at(n) + (waiting.length ? ":not(.org-pending-off)" : "")), ...(waiting.length ? [base + ".org-pending-on"] : [])];
       // A chip is as tall as a header chip, and a larger icon makes it taller by as much, so the room around its icon stays the same. Base's sub_button_height can make chips taller, never lower.
       const chips = !!cfg.chips;
@@ -195,16 +237,96 @@ orimagi_button:
       const sized = String(cfg.field_size ?? "").replace(/[;{}]/g, "").trim();
       const field = sized || "var(--tile-size-lg)";
       const stacked = (item) => ["icon-top", "icon-bottom"].includes(item.content_layout);
+      // outline rings the matching buttons that are not active, such as the scene for the time of day
+      const ring = pick(cfg.outline);
+      const rings = subs.filter(({ n, item }) => !active.includes(n) && hit(item, ring)).map(({ n }) => at(n) + (below ? " .bubble-sub-button-icon:not(.hidden)" : ""));
       // Each button can have its own name, icon, color, name_color and background, with the same keys as a value in Header
       const values = org.values(env, this.config, "orimagi_button", "ha-card .bubble-sub-button-bottom-container", opts.text || (seg ? (cfg.label_size !== "normal" ? "calc(var(--ha-font-size-l) - 2px)" : "calc(var(--ha-font-size-m) - 2px)") : "calc(var(--ha-font-size-s) - 1px)"), subs).join("\n    ");
       // A button's own color is also its lamp while it is active, and its own order moves it in the row, such as -1 to the front. On a stacked button or with labels below, its own field fills its icon field with a picture or colors instead of the icon, such as a recipe photo or a scene's gradient, and keeps them while the button is active, so the bold name shows that. Its own label is a second line under the name, such as a scene's brightness.
-      const extra = subs.flatMap(({ n, item, opt }) => {
-        if (!opt) return [];
+      // The selectors of a button while it is lit, or none
+      const lit = (n) => [...(active.includes(n) ? [at(n) + ":not(#org-none)" + (waiting.length ? ":not(.org-pending-off)" : "")] : []), ...(waiting.includes(n) ? [at(n) + ":not(#org-none).org-pending-on"] : [])];
+      const solid = "0 0 0 var(--frame-width)";
+      // The five variants are EVA-UI's buttons: frame, fill, text, glow and the color that fills a lit one. A filled variant is lit with a second frame inside, because its fill is there already.
+      const looks = {
+        primary: ["var(--eu-accent)", "var(--eu-accent)", "var(--eu-accent-ink)", "var(--eu-glow)", ""],
+        secondary: ["var(--btn-frame)", "var(--btn-fill)", "var(--btn-ink)", "", "var(--eu-accent)"],
+        nominal: ["var(--btn-nominal-frame)", "var(--btn-nominal-fill)", "var(--btn-nominal-ink)", "", "var(--btn-nominal-ink)"],
+        emergency: ["var(--btn-alert-frame)", "var(--btn-alert-fill)", "var(--btn-alert-ink)", "var(--eu-alert-glow)", "", "var(--eu-alert)"],
+        monolith: ["var(--title-frame)", "var(--btn-mono-fill)", "var(--title-ink)", "", "var(--title-ink)"]
+      };
+      const variantCss = (x, kind) => {
+        const [frame, fill, ink, glow, on, litFrame = frame] = looks[kind];
+        const v = at(x.n) + ":not(#org-none)";
+        const shadow = (rings) => rings + (glow ? ", " + glow : "") + " !important";
+        const sel = lit(x.n);
+        const parts = (end) => v + " .bubble-sub-button-" + end;
+        return [
+          v + " { background: " + fill + " !important; box-shadow: " + shadow("inset " + solid + " " + frame) + "; color: " + ink + " !important; }",
+          parts("name-container") + " { color: inherit !important; opacity: 1 !important; font-weight: var(--ha-font-weight-bold) !important; letter-spacing: var(--btn-spacing); " + (kind === "monolith" ? "font-family: var(--eu-serif); " : "") + "}",
+          parts("icon:not(.hidden)") + " { color: inherit !important; opacity: 1 !important; background: none !important; box-shadow: none !important; }",
+          ...(sel.length ? [sel.join(", ") + " { " + (on
+            ? "background: " + on + " !important; box-shadow: " + shadow("inset " + solid + " " + on) + "; color: var(--eu-accent-ink) !important; }"
+            : "box-shadow: " + shadow("inset " + solid + " " + litFrame + ", inset 0 0 0 calc(2 * var(--frame-width)) var(--eu-accent-ink)") + "; }")] : []),
+          ...(org.yes(x.opt?.disabled) ? [v + " { opacity: .36 !important; pointer-events: none !important; }"] : []),
+          "@media (hover: hover) and (pointer: fine) { " + v + ".bubble-action-enabled:hover { filter: brightness(1.12); } }"
+        ];
+      };
+      // The three cards are EVA-UI's. Each shows a kicker at the top, the button's name and, on an episode or chamber card, its label at the bottom. A monolith shows a large outlined number above its name, its place in the row unless number sets one.
+      const cardCss = (x, kind, place) => {
+        const opt = x.opt ?? {};
+        const v = at(x.n) + ":not(#org-none)";
+        const name = v + " .bubble-sub-button-name-container";
+        const chamber = kind === "chamber";
+        const on = active.includes(x.n);
+        const marked = on || rings.some((r) => r.startsWith(at(x.n)));
+        const text = (v) => org.str(String(v));
+        const line = "max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: var(--label-transform); ";
+        const out = [
+          v + " { display: flex !important; flex-direction: column !important; align-items: " + (kind === "episode" ? "flex-start" : "center") + " !important; justify-content: space-between !important; gap: var(--ha-space-3) !important; box-sizing: border-box; height: auto !important; min-height: 196px !important; " + (cols ? "" : "flex: " + (scroll ? "0 0 140px" : "1 1 120px") + " !important; ") + "padding: 20px 12px 20px 12px !important; container-type: inline-size; border-radius: 0 !important; text-align: " + (kind === "episode" ? "start" : "center") + "; }",
+          v + " .bubble-sub-button-icon { display: none !important; }",
+          name + " { order: 2 !important; margin: 0 !important; max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; opacity: 1 !important; color: inherit !important; }",
+          name + "::before { font-size: inherit !important; }"
+        ];
+        if (org.has(opt.kicker)) out.push(v + "::before { content: " + text(opt.kicker) + "; position: static !important; order: 1; " + line + (kind === "episode"
+          ? "font: 700 16px/1.2 var(--eu-serif); white-space: normal; width: 119%; max-width: 119%; transform: scaleX(.84); transform-origin: left center; }"
+          : "font: 400 11px/1.2 var(--eu-mono); letter-spacing: var(--label-spacing); white-space: normal; opacity: .7; }"));
+        if (kind === "episode") {
+          out.push(v + " { background: var(--title-fill) !important; color: var(--title-ink) !important; box-shadow: inset " + solid + " " + (marked ? "var(--eu-accent)" : "var(--title-frame)") + " !important; }");
+          out.push(name + " { font: 800 min(40px, 36cqi)/.95 var(--eu-mincho) !important; text-transform: none; letter-spacing: 0; transform: scaleX(.76); transform-origin: left center; width: 130%; max-width: 130%; }");
+          if (org.has(opt.label)) out.push(v + "::after { content: " + text(opt.label) + "; position: static !important; order: 3; align-self: stretch; " + line + "padding: 8px 0 0 0; border-top: 1px solid color-mix(in srgb, var(--title-ink) 35%, transparent); font: 700 11px/1.2 var(--eu-telop); letter-spacing: var(--label-spacing); opacity: .7; }");
+        }
+        if (kind === "monolith") {
+          out.push(v + " { background: var(--title-fill) !important; color: var(--title-ink) !important; box-shadow: inset " + solid + " " + (marked ? "var(--eu-accent)" : "var(--monolith-frame)") + " !important; }");
+          out.push(v + "::after { content: " + text(org.has(opt.number) ? opt.number : String(place).padStart(2, "0")) + "; position: static !important; order: 2; font: 400 min(84px, 80cqi)/.85 var(--eu-display); color: transparent; -webkit-text-stroke: 2px var(--title-ink); letter-spacing: 0.04em; }");
+          out.push(name + " { order: 3 !important; align-self: stretch; justify-content: center; padding: 8px 0 0 0; border-top: 2px solid var(--eu-alert); font: 700 17px/1.1 var(--eu-telop) !important; text-transform: var(--label-transform); letter-spacing: var(--title-spacing); }");
+        }
+        if (chamber) {
+          // The card is the outline, and its hidden icon is the plate inside it, so the outline follows the cut corners
+          const vote = oneOf(opt.vote, null, ["approved", "rejected", "deliberating"]) || (on ? "approved" : "deliberating");
+          const cut = "clip-path: polygon(0 0, 100% 0, 100% 80%, 84% 100%, 16% 100%, 0 80%);";
+          out.push(v + " { isolation: isolate; background: var(--chamber-" + vote + "-frame) !important; color: var(--chamber-" + vote + "-ink) !important; box-shadow: none !important; " + cut + " }");
+          out.push(v + " .bubble-sub-button-icon { display: block !important; position: absolute !important; inset: var(--frame-width) !important; z-index: -1; width: auto !important; height: auto !important; margin: 0 !important; --mdc-icon-size: 0px !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; background: var(--chamber-" + vote + "-fill) !important; " + cut + " }");
+          out.push(name + " { font: 700 32px/1 var(--eu-telop) !important; text-transform: var(--label-transform); letter-spacing: 0.04em; }");
+          if (org.has(opt.label)) out.push(v + "::after { content: " + text(opt.label) + "; position: static !important; order: 3; " + line + "font: 700 13px/1.2 var(--eu-mono); }");
+        }
+        // Mono has no color, so a lit card also has a square before its last line
+        const mark = org.has(opt.label) && kind !== "monolith" ? v + "::after" : name;
+        if (on) out.push(mark + " { padding-inline-start: 18px; background-image: linear-gradient(currentColor, currentColor); background-position: left 1px bottom 2px; background-size: 9px 9px; background-repeat: no-repeat; }", mark.replace(/^ha-card /, "ha-card:dir(rtl) ") + " { background-position: right 1px bottom 2px; }");
+        return out;
+      };
+      const extra = subs.flatMap((x, i) => {
+        const { n, item } = x;
+        const kind = cardOf(x);
+        if (kind) return [...(org.has(x.opt?.order) && Number.isFinite(Number(x.opt.order)) ? [at(n) + " { order: " + Number(x.opt.order) + " !important; }"] : []), ...(org.has(x.opt?.color) ? [at(n) + " { --org-btn-lamp: " + String(x.opt.color).replace(/[;{}]/g, "") + "; }"] : []), ...cardCss(x, kind, i + 1)];
+        const variant = variantOf(x);
+        const opt = x.opt;
+        const look = variant ? variantCss(x, variant) : [];
+        if (!opt) return look;
         const out = [];
         if (org.has(opt.color)) out.push(at(n) + " { --org-btn-lamp: " + String(opt.color).replace(/[;{}]/g, "") + "; }");
         if (org.has(opt.order) && Number.isFinite(Number(opt.order))) out.push(at(n) + " { order: " + Number(opt.order) + " !important; }");
         const stack = stacked(item);
-        if (!below && !stack) return out;
+        if (!below && !stack) return [...out, ...look];
         if (org.has(opt.field)) {
           const pic = org.picture(String(opt.field));
           // The :not() with an ID gives the field more weight than the rules for a lit button
@@ -219,7 +341,7 @@ orimagi_button:
         // In a box, the line under the name stands closer than the box's gap, so its letters are 10 px below the name's, closer than the name to the field
         if (org.has(opt.label)) out.push(at(n) + "::after { content: " + org.str(opt.label) + "; position: static; max-width: 100%; margin-top: " + (stack ? "calc(2px - var(--ha-space-2))" : "var(--ha-space-1)") + "; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ha-font-size-s); font-weight: var(--ha-font-weight-medium); color: var(--secondary-text-color); opacity: var(--org-btn-opacity); " + (dotted ? dot : "") + "}", ...(dotted ? [rtl(at(n) + "::after")] : []));
         else if (dotted) out.push(at(n) + " .bubble-sub-button-name-container { " + dot + "}", rtl(at(n) + " .bubble-sub-button-name-container"));
-        return out;
+        return [...out, ...look];
       }).join("\n    ");
       // A small segmented switch is one frame around its group with a divider between its segments, and the active one fills its cell like a segment of a whole bar
       const bar = (g) => "ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group:has(> :is(" + g.n.map((n) => ".bubble-sub-button-" + n).join(", ") + ")):not(.hidden)";
@@ -230,9 +352,6 @@ orimagi_button:
       const barOn = bars.flatMap((g) => g.n.filter((n) => active.includes(n)).map((n) => bar(g) + " > .bubble-sub-button.bubble-sub-button-" + n));
       // A divider is a short line between two buttons, and it shows while its group shows
       const dividers = subs.filter(({ item }) => org.slug(item.css_class) === "divider").map(({ n }) => at(n));
-      // outline rings the matching buttons that are not active, such as the scene for the time of day
-      const ring = pick(cfg.outline);
-      const rings = subs.filter(({ n, item }) => !active.includes(n) && hit(item, ring)).map(({ n }) => at(n) + (below ? " .bubble-sub-button-icon:not(.hidden)" : ""));
       // start lets the row begin at the matching button, and the buttons before it follow at the end, as in a cycle of scenes for the times of day
       const seq = bottom.flatMap((x) => x.n);
       const first = pick(cfg.start);

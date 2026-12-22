@@ -24,7 +24,7 @@ Base draws the frame of button and media player cards and has the helpers that t
 | [Climate](#climate) | `orimagi_climate` | button | Shows what a thermostat does. |
 | [Media](#media) | `orimagi_media` | media player | Cards for speakers and TVs. |
 | [Slider](#slider) | `orimagi_slider` | button with a slider, sub-buttons | Turns a card into a standalone slider, or sub-buttons into rows with names, tracks and values. |
-| [Button](#button) | `orimagi_button` | sub-buttons, button | Rows and grids of buttons, segmented bars, tiles with labels and rows that scroll sideways. |
+| [Button](#button) | `orimagi_button` | sub-buttons, button | Rows and grids of buttons, segmented bars, tiles with labels, rows that scroll sideways, button variants and cards. |
 | [Header](#header) | `orimagi_header` | separator | A section header with values or a small switch. |
 | [Tiles](#tiles) | `orimagi_tiles` | sub-buttons | Grids and lists of tiles. |
 | [Table](#table) | `orimagi_table` | sub-buttons | Rows of cells that share their columns, like the climate table. |
@@ -63,7 +63,7 @@ Keys are quiet until they turn on. An active control is filled with `fill-active
 - Keys and fields are flat. When one turns on, its color changes.
 - A tray of keys has a 2px edge inside it.
 - A slider is a thin line with a fill and a thumb, and a switch is a small frame with a square thumb.
-- A slider's fill and an open dropdown glow, as does what floats above the page, like a pop-up. Only the Orimagi Original theme glows.
+- A slider's fill, an open dropdown and Button's `primary` and `emergency` variants glow, as does what floats above the page, like a pop-up. Only the Orimagi Original theme glows.
 - With `cover_background`, a media card's frame lies above the card, so the cover's blur doesn't reach it.
 
 </details>
@@ -841,6 +841,8 @@ The Button module creates rows and grids of buttons on a sub-buttons card and st
 | `field_size` | `var(--tile-size-lg)` | The size of the icon fields with `labels: below`, e.g. `76px`. It also sets the field of a stacked button, which is 64 px by default. |
 | `outline` | | Accepts the same values as `active`. Matching buttons that aren't active get an accent frame, like a suggested scene. |
 | `start` | | Same values as `active`. The row starts with the matching button, and the buttons before it move to the end. |
+| `variant` | `none` | `primary`, `secondary`, `nominal`, `emergency` or `monolith`. See [Variants](#variants). |
+| `card` | `none` | `episode`, `monolith` or `chamber`. See [Cards](#cards). |
 
 ```yaml
 type: custom:bubble-card
@@ -962,6 +964,64 @@ orimagi_button:
   chips: true
   scroll: true
   icon_size: var(--icon-size-s)
+```
+
+<a name="variants"></a>**Variants** are the buttons of [EVA-UI](https://www.ff.bio/ui/evangelion/components/button). A button's own `variant` wins over the card's. They work on keys and boxes, not in bars or with `labels: below`.
+
+| Variant | For |
+| --- | --- |
+| `primary` | The main action, filled with the accent |
+| `secondary` | Any other action, such as a scene |
+| `nominal` | Something that's fine, such as arming the night mode |
+| `emergency` | All off and other actions to think about first |
+| `monolith` | A quiet black and white key |
+
+A lit `primary` or `emergency` button gets a second frame, and the others are filled. A confirmation before all lights go off is Home Assistant's own:
+
+```yaml
+- name: All off
+  icon: mdi:power
+  show_name: true
+  orimagi_button:
+    variant: emergency
+  tap_action:
+    action: perform-action
+    perform_action: light.turn_off
+    target:
+      entity_id: light.living_room
+    confirmation:
+      text: Turn all lights off?
+```
+
+<a name="cards"></a>**Cards** are the tall buttons of [EVA-UI](https://www.ff.bio/ui/evangelion/components/card), for scenes and zones. Each needs `show_name: true` and takes these keys under the button's `orimagi_button`. All of them accept templates.
+
+| Card | Top | Middle | Bottom |
+| --- | --- | --- | --- |
+| `episode` | `kicker` | The name, large | `label` |
+| `monolith` | `kicker` | `number`, outlined. Without one, the button's place in the row | The name |
+| `chamber` | `kicker` | The name | `label` |
+
+A chamber card's color is its `vote`: `approved`, `rejected` or `deliberating`. Without one, it's `approved` while lit and `deliberating` otherwise. A lit card has a square before its last line, so give it a `label` that says the state. Icons don't show on cards. `columns: 3` fits three on a phone.
+
+```yaml
+type: custom:bubble-card
+card_type: sub-buttons
+modules:
+  - orimagi_button
+orimagi_button:
+  columns: 3
+  card: chamber
+sub_button:
+  main: []
+  bottom:
+    - entity: light.living_room
+      name: 1F
+      show_name: true
+      tap_action:
+        action: toggle
+      orimagi_button:
+        kicker: Zone 1
+        label: "${states('light.living_room') === 'on' ? 'Lit' : 'Dark'}"
 ```
 
 With `segmented: true`, each group under `sub_button: bottom` is one bar. Buttons outside a group form one bar each when the card also has groups, and a shared bar when it has none.

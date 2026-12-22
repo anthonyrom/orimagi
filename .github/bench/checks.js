@@ -99,7 +99,7 @@ window.__check = async () => {
     report('live sliders', fails, `${count} sliders have an accent fill and the theme\'s mark, also for lights, and their values stand above or after the line`);
   }
 
-  // Frames: a card has a 2px frame on the layer above its background, soft on a tile, and joined cards leave out the edges where they meet. Keys cast no shadow, because only what floats above the page may glow or cast one.
+  // Frames: a card has a 2px frame on the layer above its background, soft on a tile, and joined cards leave out the edges where they meet. Keys cast no shadow, because only what floats above the page may glow or cast one. Button's primary and emergency variants are the exception, which glow as EVA-UI's do.
   {
     const fails = [];
     let framed = 0, keys = 0;
@@ -118,6 +118,9 @@ window.__check = async () => {
       for (const c of haCard.querySelectorAll('.bubble-container, .bubble-icon-container, .bubble-sub-button-container, .bubble-sub-button-group, .bubble-sub-button, .bubble-sub-button-icon, [class*="bubble-sub-button-slider-"], .org-graph-tabs, .org-graph-tab')) {
         if (!visible(c)) continue;
         keys++;
+        const n = [...c.classList].map((k) => k.match(/^bubble-sub-button-(\d+)$/)?.[1]).find(Boolean);
+        const variant = n && (el.config.sub_button?.bottom?.[n - 1]?.orimagi_button?.variant ?? el.config.orimagi_button?.variant);
+        if (variant === 'primary' || variant === 'emergency') continue;
         for (const pseudo of [undefined, '::before']) {
           const shadow = outer(getComputedStyle(c, pseudo).boxShadow);
           if (shadow) fails.push(`${card} ${label(c)}${pseudo ?? ''} casts ${shadow}`);
