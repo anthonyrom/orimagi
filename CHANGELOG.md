@@ -4,6 +4,7 @@
 
 Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https://github.com/hazymorning/origami/blob/main/CHANGELOG.md).
 
+- New Collapsible card: a framed section that hides any cards until a tap, without a helper.
 - The modules are `orimagi_base`, `orimagi_button` and so on.
 - Button has EVA-UI's button variants and cards, with its `variant` and `card` options. Update the theme with it.
 - Three dark themes, Orimagi Original, Orimagi Modern and Orimagi Mono, with square corners. There is no light mode.

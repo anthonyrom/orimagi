@@ -1,0 +1,19 @@
+type: custom:orimagi-collapsible-card
+supertitle: Living room
+title: Lights
+cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: slider
+    entity: light.living_room_ceiling
+    name: Ceiling
+    show_name: true
+    modules:
+      - orimagi_slider
+  - type: custom:bubble-card
+    card_type: button
+    button_type: switch
+    entity: light.living_room_floor_lamp
+    name: Floor lamp
+    modules:
+      - orimagi_button

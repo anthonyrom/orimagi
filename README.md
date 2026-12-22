@@ -130,6 +130,12 @@ From top to bottom:
 
 Hides Home Assistant's header, with a menu in its place if wanted. This needs the Origami Header card, since Home Assistant has no proper way to do it yet. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/menu)
 
+### Collapsible
+
+<img width="800" alt="A closed section and the same section open on its sliders and buttons" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/collapsible.webp">
+
+Lights and other cards under one title, out of sight until needed. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/collapsible)
+
 ## Pop-ups
 
 ### Room
