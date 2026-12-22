@@ -5,7 +5,7 @@ This folder holds eleven modules for [Bubble Card](https://github.com/Clooos/Bub
 > [!NOTE]
 > Long-time Bubble Card users may wonder why many cards don't use the card types made for them, like the media player card. Everything here is built to be easy to use. People at home who aren't very technical didn't get ideas like a card that doubles as a slider when it's held. They're good ideas, but they didn't work out in daily use. A card that explains itself is almost always the choice here.
 
-<img width="800" alt="A pop-up built from the modules, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-popup.webp">
+<img width="800" alt="A pop-up built from the modules" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-popup.webp">
 
 ## Installation
 
@@ -128,7 +128,7 @@ sub_button:
 
 The Base module is the frame for button and media player cards. It sets the height and the styles of the icon and the text, and it makes the sub-buttons neutral.
 
-<img width="800" alt="A regular card, a tile and two compact rows with the switch, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-base.webp">
+<img width="800" alt="A regular card, a tile and two compact rows with the switch" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-base.webp">
 
 <details>
 <summary>Options and example</summary>
@@ -257,7 +257,7 @@ On a key with an icon and a name, like Pause, the icon is 20 px, so it never out
 
 With `vertical: true`, the icon is at the top left with the name below it. The main sub-buttons are at the top right, at the icon's size. A single one is a square as large as the icon's tile. The bottom sub-buttons form a line of small icons and values under the name. The state line is hidden. Only sub-buttons with `css_class: accent` are filled, and `toggle` and `group` are off. The room cards use this layout with `tile: true`.
 
-<img width="800" alt="The rooms header and four room cards, and with all rooms shown, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/rooms.webp">
+<img width="800" alt="The rooms header and four room cards, and with all rooms shown" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/rooms.webp">
 
 A tap anywhere on the card runs the button action, and a hold runs the hold action. With `button_type: name` and no `tap_action`, this includes the icon. A sub-button with no tap, hold or double tap action passes the tap to the card. Dropdowns and sliders still work.
 
@@ -323,7 +323,7 @@ orimagi_base:
 
 The Fan module spins a fan card's icon at the fan's speed, backwards when the fan runs in reverse. The icon doesn't move when the device is set to reduce motion. Base fills the power button when the fan runs. It also fills the button for the current speed. With `state_content: percentage`, the state line shows the speed, or Home Assistant's word for off when the fan is off and reports a speed of 0.
 
-<img width="800" alt="Two fan cards, one at speed two and one that is off, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-fan.webp">
+<img width="800" alt="Two fan cards, one at speed two and one that is off" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-fan.webp">
 
 <details>
 <summary>Example</summary>
@@ -376,7 +376,7 @@ rows: 1.375
 
 The Climate module shows what a thermostat is doing. When it heats, cools, dries or runs its fan, the state line names that action. The card then gets the color of the matching mode. Otherwise, the state line shows the action, like Idle, or the mode. The icon is muted when the thermostat is off. Thermostats without `hvac_action` count as on in every mode except off.
 
-<img width="800" alt="Three thermostats that are heating, idle and off, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-climate.webp">
+<img width="800" alt="Three thermostats that are heating, idle and off" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-climate.webp">
 
 <details>
 <summary>Example</summary>
@@ -428,7 +428,7 @@ The plus and minus buttons still need actions, like a script that moves the targ
 
 The Media module styles media player cards. With the speaker layout, the card shows the title and artist when music plays, the source when the speaker uses an input, and the cover in the icon. With the TV layout, the state line shows what's playing, the running app or the TV's state.
 
-<img width="800" alt="A speaker with a volume slider, a TV in TV mode and a compact speaker, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-media.webp">
+<img width="800" alt="A speaker with a volume slider, a TV in TV mode and a compact speaker" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-media.webp">
 
 <details>
 <summary>Options and example</summary>
@@ -682,7 +682,7 @@ living_room_repeat:
 
 The Slider module turns a slider button card into a standalone slider without icon or state, and it works with Base. On a sub-buttons card, slider sub-buttons become rows with a name, a track and a value. The name fills the first half of a row and the track the second. A row's track is 28 px tall, lower than a key, and rows are 12 px apart. A row's name has the size and weight of a name in a list. Row tracks have no grip that could run into the value. Every track has the subtle fill of a Button row's tiles and a 2px edge inside it. Values are inside their tracks, in the theme's readout type, 8 px or more from the ends. A lit switch row's word is in the accent's ink.
 
-<img width="800" alt="A subwoofer level slider and a fan speed slider, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-slider.webp">
+<img width="800" alt="A subwoofer level slider and a fan speed slider" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-slider.webp">
 
 <details>
 <summary>Example</summary>
@@ -814,7 +814,7 @@ sub_button:
 
 The Button module creates rows and grids of buttons on a sub-buttons card and styles the bottom sub-buttons of a button card the same way. Put every button under `sub_button: bottom`, with `show_name: true` where the name should show. Buttons can also form segmented bars or a row that scrolls sideways, as in the [TV pop-up](../dashboard/tv/README.md).
 
-<img width="800" alt="Scenes with the active scene highlighted, two toggles and a plain text button, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-button.webp">
+<img width="800" alt="Scenes with the active scene highlighted, two toggles and a plain text button" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-button.webp">
 
 <details>
 <summary>Options and example</summary>
@@ -1083,7 +1083,7 @@ sub_button:
 
 The Header module turns a separator card into a section header. The card's name is the title, and its sub-buttons are values beside or above it. It's not related to the Origami Header card from the dashboard setup. The title, a switch and tabs are in the theme's label type, and chips and the switch have a soft 2px frame.
 
-<img width="800" alt="Headers with text, a colored dot and chips, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-header.webp">
+<img width="800" alt="Headers with text, a colored dot and chips" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-header.webp">
 
 <details>
 <summary>Options and example</summary>
@@ -1205,7 +1205,7 @@ The header sets its height itself and needs no `grid_options`. In a pop-up, Popu
 
 The Tiles module turns a sub-buttons card into a grid of tiles, a row of tiles that scrolls sideways, or a list. Each tile has an icon, a name and a state line. A tile and a list's panel have a soft 2px frame, and a tile that is on has an accent frame. Bubble Card's visibility conditions decide when a tile shows.
 
-<img width="800" alt="A grid of tiles with the timer and the vacuum sorted to the front, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-tiles.webp">
+<img width="800" alt="A grid of tiles with the timer and the vacuum sorted to the front" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-tiles.webp">
 
 <details>
 <summary>Options and example</summary>
@@ -1415,7 +1415,7 @@ sub_button:
 
 The Table module turns a sub-buttons card into a table. Each group of sub-buttons is a row, and each sub-button is a cell. The cells fill the columns in order, and all rows share the columns. A cell hidden by its visibility conditions leaves its column empty. A row whose cells are all hidden is hidden too.
 
-<img width="800" alt="The rooms header with the climate table open, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/climate-table.webp">
+<img width="800" alt="The rooms header with the climate table open" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/climate-table.webp">
 
 <details>
 <summary>Options and example</summary>
@@ -1498,7 +1498,7 @@ The office has no thermostat, so its temperature cell names its column. The [cli
 
 The Graph module draws the history of one or more entities on a button card. Numbers show as an area chart, a line chart with `fill: none` or a bar chart with `type: bars`, after EVA-UI's charts. States show as faint blocks. The graph goes in a strip below the card's content, which makes the card taller. It can also go behind the content, as a faint area. Graphs of 120 px and more get axes with their values and times. A color, colors by value or state or a fixed scale each need one option. The history comes from Home Assistant and updates with each new value. The line goes through every value and never past it, so a peak is drawn at its true height. A graph only appears once its data and its place haven't changed for a moment, so it doesn't move while the page builds. Then it fades in. If the history takes longer to load, a small ring spins in its place.
 
-<img width="800" alt="A living room's last day in the temperature colors of the room cards, with the heating as blocks behind it and guide lines, and the energy of the last week as a bar for each day, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-graph.webp">
+<img width="800" alt="A living room's last day in the temperature colors of the room cards, with the heating as blocks behind it and guide lines, and the energy of the last week as a bar for each day" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-graph.webp">
 
 <details>
 <summary>Options and examples</summary>

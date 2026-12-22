@@ -1,6 +1,6 @@
 # Lights pop-up
 
-<img width="800" alt="The lights pop-up with how many lamps are on, the slider for all lamps and the scenes with their colors and brightness, at midday and late in the evening, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/lights-pop-up.webp">
+<img width="800" alt="The lights pop-up with how many lamps are on, the slider for all lamps and the scenes with their colors and brightness, at midday and late in the evening" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/lights-pop-up.webp">
 
 The home's main light control. With all lamps off, the power key turns on the scene for the time of day. Once a lamp is on, the key turns off every light in the home. Below it are a slider for all lamps, one for each lamp, and the scenes.
 

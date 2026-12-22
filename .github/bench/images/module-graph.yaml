@@ -2,7 +2,7 @@
 # with the heating as soft blocks behind it and guide lines with their values. Dark: the energy of the last week, a bar for
 # each day, with guide lines.
 kind: panel
-light:
+day:
   states:
     sensor.living_room_temperature: {state: '21.4', attributes: {friendly_name: Living room, unit_of_measurement: °C, device_class: temperature}}
     climate.living_room: {state: heat, attributes: {friendly_name: Living room, hvac_action: idle, current_temperature: 21.4, temperature: 21}}
@@ -83,7 +83,7 @@ light:
       color: temperature
       grid: true
       points: last
-dark:
+night:
   states:
     sensor.energy_today: {state: '10.3', attributes: {friendly_name: Energy today, unit_of_measurement: kWh, device_class: energy, state_class: total_increasing}}
   messages:

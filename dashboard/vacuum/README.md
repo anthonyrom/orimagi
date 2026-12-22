@@ -1,6 +1,6 @@
 # Vacuum pop-up
 
-<img width="800" alt="The vacuum pop-up while it cleans, and docked with a full bin, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/vacuum-pop-up.webp">
+<img width="800" alt="The vacuum pop-up while it cleans, and docked with a full bin" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/vacuum-pop-up.webp">
 
 Starts the vacuum for the whole home or single rooms and sets its suction. Passes and no-go zones can be set too, with some extra work. The pop-up also shows the battery, the bin, the map and the parts that need care.
 

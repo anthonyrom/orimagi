@@ -1,8 +1,8 @@
 # Music pop-up
 
-<img width="800" alt="The music pop-up with the cover, the play row and the volume, and with its group open, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/music-pop-up.webp">
+<img width="800" alt="The music pop-up with the cover, the play row and the volume, and with its group open" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/music-pop-up.webp">
 
-<img width="800" alt="The music pop-up's speaker dropdown open, and the volume of each speaker in a group, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/music-speakers.webp">
+<img width="800" alt="The music pop-up's speaker dropdown open, and the volume of each speaker in a group" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/music-speakers.webp">
 
 Music on any speaker at home, picked in the title. The cover, keys and volume change with the speaker. Speakers that can play together get a group. To open fast, the pop-up has one music card, with the rest in small pop-ups on top.
 

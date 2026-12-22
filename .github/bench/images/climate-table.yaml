@@ -97,7 +97,7 @@ states:
     state: 'off'
     attributes:
       device_class: window
-dark:
+night:
   states:
     climate.hallway: {state: heat, attributes: {friendly_name: Hall, hvac_action: idle, temperature: 18, current_temperature: 19.4}}
     climate.office: {state: heat, attributes: {friendly_name: Office, hvac_action: idle, temperature: 18, current_temperature: 18.9}}

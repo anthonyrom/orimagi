@@ -1,0 +1,14 @@
+# A temperature, a humidity and a power reading, the power past its limit
+kind: panel
+moment: day
+cards:
+  - type: grid
+    columns: 3
+    cards:
+      - {file: stat-tile/card.yaml, with: {label: Living}}
+      - {file: stat-tile/card.yaml, with: {entity: sensor.bathroom_humidity, label: Bathroom, caption: Humidity, warn: {above: 70}, alert: {above: 85}}}
+      - {file: stat-tile/card.yaml, with: {entity: sensor.home_power, label: Power, caption: Right now, warn: {above: 2000}, alert: {above: 3000}}}
+states:
+  sensor.living_room_temperature: {state: '21', attributes: {friendly_name: Living room, unit_of_measurement: °C}}
+  sensor.bathroom_humidity: {state: '58', attributes: {friendly_name: Bathroom, unit_of_measurement: '%'}}
+  sensor.home_power: {state: '3200', attributes: {friendly_name: Power, unit_of_measurement: W}}

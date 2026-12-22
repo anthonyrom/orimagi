@@ -222,7 +222,7 @@ server.close();
 // above, on one left edge and centered on the phones. Montserrat's capitals start 0.1585 em below the top of a line that is
 // 1 em high, and its letters reach 0.251 em below the baseline.
 const LOGO = 96, HEAD = 42, SUB = 26, SUB_LINE = 1.5, LEFT = 10;
-const s = 0.7 * LOGO, t = s * 0.16, r = s * 0.11;
+const s = 0.7 * LOGO, t = s * 0.16, r = 0;
 const icon = `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><path fill="${ink}" fill-rule="evenodd" d="M${r},0 H${s - r} A${r},${r} 0 0 1 ${s},${r} V${s - r} A${r},${r} 0 0 1 ${s - r},${s} H${r} A${r},${r} 0 0 1 0,${s - r} V${r} A${r},${r} 0 0 1 ${r},0 Z M${t},${t} H${s - t} L${t},${s - t} Z"/></svg>`;
 const top = look.cy - (0.1585 * LOGO - ((SUB_LINE - 1.219) / 2 + 0.251) * SUB) / 2;
 const font = (weight) => `@font-face { font-family: 'Montserrat'; src: url(data:font/woff2;base64,${fs.readFileSync(path.join(spec.fonts, `montserrat-latin-${weight}.woff2`)).toString('base64')}) format('woff2'); font-weight: ${weight}; }`;
@@ -239,7 +239,7 @@ html, body { margin: 0; background: transparent; }
 .line { margin: 26px 0px 0px 0px; font-weight: 500; font-size: ${SUB}px; line-height: ${SUB_LINE}; color: ${soft}; }
 </style></head><body><div class="canvas">
 <img class="phones" src="${phones}">
-<div class="intro"><div class="logo">${icon}<span>Origami</span></div>
+<div class="intro"><div class="logo">${icon}<span>Orimagi</span></div>
 <div class="head">${spec.headline.join('<br>')}</div><div class="line">${spec.line.join('<br>')}</div></div>
 </div></body></html>`;
 const shot = await browser.newPage({ deviceScaleFactor: DPR, viewport: { width: W, height: H } });

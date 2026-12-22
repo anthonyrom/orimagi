@@ -331,7 +331,8 @@ try {
       return route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file)] || 'application/octet-stream' });
     });
     const p = await context.newPage();
-    if (shot && scenario.time) await p.clock.setFixedTime(new Date(scenario.time));
+    // The page's time zone is UTC, so a time without a zone is one in UTC, not in this machine's
+    if (shot && scenario.time) await p.clock.setFixedTime(new Date(String(scenario.time).replace(/T[\d:.]+$/, '$&Z')));
     p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(`http://127.0.0.1:${port}/?theme=${theme}`);

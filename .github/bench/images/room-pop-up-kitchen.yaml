@@ -24,7 +24,7 @@ states:
     state: heat
     attributes: {friendly_name: Kitchen, hvac_action: idle, hvac_modes: ['off', heat], temperature: 21, current_temperature: 22.3, min_temp: 7, max_temp: 30, target_temp_step: 0.5}
   switch.kitchen_air_purifier: {state: 'on', attributes: {friendly_name: Air purifier}}
-dark:
+night:
   scroll: end
   states:
     media_player.kitchen: {state: 'off', attributes: {friendly_name: Kitchen}}

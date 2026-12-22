@@ -54,7 +54,7 @@ states:
     state: paused
     attributes: {friendly_name: Kitchen, volume_level: 0.2, media_title: Harbour Lights, media_artist: The Folds, entity_picture: /local/cover-2.jpg, group_members: [media_player.kitchen]}
 # In the evening, another song plays, the TV shows Netflix and the kitchen plays another album
-dark:
+night:
   states:
     media_player.living_room:
       state: playing

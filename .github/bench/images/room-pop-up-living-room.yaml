@@ -37,7 +37,7 @@ messages:
       - {s: heat, lu: 1793777400, a: {hvac_action: idle}}
       - {s: heat, lu: 1793815200, a: {hvac_action: heating}}
       - {s: heat, lu: 1793820600, a: {hvac_action: idle}}
-dark:
+night:
   open: '#popup_living_room'
   cards:
   - file: room/living-room.yaml

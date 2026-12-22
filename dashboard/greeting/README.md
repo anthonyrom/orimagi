@@ -1,6 +1,6 @@
 # Greeting and notifications
 
-<img width="800" alt="The greeting with the next event above it and the notifications beside it, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/greeting.webp">
+<img width="800" alt="The greeting with the next event above it and the notifications beside it" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/greeting.webp">
 
 A greeting for the time of day and the next event, with notifications, repairs and updates beside it. Entries in the notifications only show up when they matter, like a running timer.
 

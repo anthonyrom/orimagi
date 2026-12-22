@@ -1,0 +1,10 @@
+# Four rooms, with the kitchen past the limit
+kind: panel
+moment: day
+cards:
+  - {file: phase-plot/card.yaml}
+states:
+  sensor.living_room_temperature: {state: '21', attributes: {friendly_name: Living room, unit_of_measurement: °C, device_class: temperature}}
+  sensor.bedroom_temperature: {state: '20', attributes: {friendly_name: Bedroom, unit_of_measurement: °C, device_class: temperature}}
+  sensor.kitchen_temperature: {state: '25', attributes: {friendly_name: Kitchen, unit_of_measurement: °C, device_class: temperature}}
+  sensor.office_temperature: {state: '20', attributes: {friendly_name: Office, unit_of_measurement: °C, device_class: temperature}}

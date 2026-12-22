@@ -1,0 +1,16 @@
+# The Home layout: the house in the afternoon sun, and on a snowy night with lit windows
+from: weather
+cards:
+  - {file: weather/house.yaml}
+states:
+  sensor.bathroom_temperature: {state: '23', attributes: {friendly_name: Bathroom, unit_of_measurement: °C, device_class: temperature}}
+day:
+  time: '2026-11-04T14:30:00'
+  states:
+    sun.sun: {state: above_horizon, attributes: {friendly_name: Sun, next_rising: '2026-11-05T06:20:00+00:00', next_setting: '2026-11-04T15:35:00+00:00', elevation: 14}}
+    weather.home: {state: sunny, attributes: {friendly_name: Home, temperature: 14, temperature_unit: °C, humidity: 62, wind_speed: 11, wind_speed_unit: km/h, wind_bearing: 270, pressure: 1018, supported_features: 3}}
+night:
+  click: []
+  states:
+    sun.sun: {state: below_horizon, attributes: {friendly_name: Sun, next_rising: '2026-11-05T06:20:00+00:00', next_setting: '2026-11-05T15:33:00+00:00', elevation: -30}}
+    weather.home: {state: snowy, attributes: {friendly_name: Home, temperature: -2, temperature_unit: °C, humidity: 90, wind_speed: 11, wind_speed_unit: km/h, wind_bearing: 270, pressure: 1006, supported_features: 3}}

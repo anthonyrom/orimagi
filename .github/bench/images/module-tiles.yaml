@@ -5,10 +5,10 @@ cards:
   - file: favorites/tiles.yaml
     with:
       orimagi_tiles: null
-light:
+day:
   states:
     media_player.bedroom: {state: playing, attributes: {friendly_name: Bedroom, media_title: Daybreak, media_artist: Lumen Fields, entity_picture: /local/cover-1.jpg}}
     media_player.living_room_tv: {state: 'on', attributes: {friendly_name: TV}}
-dark:
+night:
   states:
     media_player.living_room_tv: {state: 'on', attributes: {friendly_name: TV}}

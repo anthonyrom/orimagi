@@ -1,5 +1,5 @@
-# The example home on a day in November, shared by every image. The light images show it at midday,
-# the dark ones late in the evening, under light and dark below.
+# The example home on a day in November, shared by every image. The day images show it at midday,
+# the night ones late in the evening, under day and night below.
 # The pictures in files are photos from Wikimedia Commons under CC0: cover-1 "Nature-forest-trees-fog", cover-2
 # "Calm-sea-haleiwa (Unsplash)", tv-1 "Misty forest on a green slope", tv-2 "Moonlight over the Red Sea (53255278929)" and dinner
 # "Vegetable Miso Ramen - Shogun Ramen 2023-10-11".
@@ -69,8 +69,8 @@ words:
   rainy: Rainy
   sunny: Sunny
   returning: Returning
-# The light images: a gray midday, with the kitchen timer running, the washer on and the vacuum cleaning
-light:
+# The day images: a gray midday, with the kitchen timer running, the washer on and the vacuum cleaning
+day:
   time: '2026-11-04T12:40:00'
   clock: '12:40'
   states:
@@ -390,8 +390,8 @@ light:
         - {s: '38.1', lu: 1793793600}
         - {s: '37.3', lu: 1793794500}
         - {s: '37.6', lu: 1793795400}
-# The dark images: late in the evening, with music in the bedroom, the timer and the washer on and the vacuum back in its dock
-dark:
+# The night images: late in the evening, with music in the bedroom, the timer and the washer on and the vacuum back in its dock
+night:
   time: '2026-11-04T22:40:00'
   clock: '22:40'
   # The moon is almost full over the diorama

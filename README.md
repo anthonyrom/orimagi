@@ -8,7 +8,7 @@ Orimagi is a Home Assistant dashboard built around the wonderful [Bubble Card](h
 </picture>
 
 > [!IMPORTANT]
-> **The new look isn't here yet.** For now, Orimagi looks like Origami, and so do the images. Every home differs in the details, so treat everything here as an example to change, extend and combine.
+> Every home differs in the details, so treat everything here as an example to change, extend and combine.
 > [!NOTE]
 > **Setting this up takes a while.** Most parts need a module, a helper or a script next to the card, and each part's README lists them. [How Orimagi is built](#how-orimagi-is-built)
 
@@ -113,7 +113,7 @@ On a tablet or computer, a **Sections** view puts its sections side by side, as 
 
 ## Home view
 
-<img width="800" alt="The home view with the greeting, the weather, favorites, rooms and the navigation bar, and at night with the next days on the weather card, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/home-view.webp">
+<img width="800" alt="The home view with the greeting, the weather, favorites, rooms and the navigation bar, and at night with the next days on the weather card" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/home-view.webp">
 
 From top to bottom:
 
@@ -126,7 +126,7 @@ From top to bottom:
 
 ### Menu
 
-<img width="800" alt="The menu sliding in from the top, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/menu.webp">
+<img width="800" alt="The menu sliding in from the top" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/menu.webp">
 
 Hides Home Assistant's header, with a menu in its place if wanted. This needs the Origami Header card, since Home Assistant has no proper way to do it yet. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/menu)
 
@@ -158,55 +158,55 @@ A moving wave, only for the look. [More](https://github.com/anthonyrom/orimagi/t
 
 ### Room
 
-<img width="800" alt="The living room pop-up at midday and the bathroom pop-up late in the evening, each with its media, lights, the last day's temperature and the heating, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/room-pop-up.webp">
+<img width="800" alt="The living room pop-up at midday and the bathroom pop-up late in the evening, each with its media, lights, the last day's temperature and the heating" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/room-pop-up.webp">
 
 A pop-up for each room, built from blocks for its media, lights, climate and plugs. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/room)
 
 ### Climate
 
-<img width="800" alt="The climate pop-up with the home's climate in a word, the windows and the heating, the last day inside and outside and a table of every room, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/climate-pop-up.webp">
+<img width="800" alt="The climate pop-up with the home's climate in a word, the windows and the heating, the last day inside and outside and a table of every room" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/climate-pop-up.webp">
 
 Every room's climate in one place, with the windows, the heating and the last day. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/climate)
 
 ### Lights
 
-<img width="800" alt="The lights pop-up with the slider for all lamps and the scenes, at midday and late in the evening, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/lights-pop-up.webp">
+<img width="800" alt="The lights pop-up with the slider for all lamps and the scenes, at midday and late in the evening" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/lights-pop-up.webp">
 
 Every lamp and scene in the home, and one key that turns on the scene for the time of day or turns everything off. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/lights)
 
 ### Music
 
-<img width="800" alt="The music pop-up with the cover, the play row and the volume, and with its group open, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/music-pop-up.webp">
+<img width="800" alt="The music pop-up with the cover, the play row and the volume, and with its group open" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/music-pop-up.webp">
 
 One music card for all speakers, playing alone or as a group. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/music)
 
 ### TV
 
-<img width="800" alt="The TV pop-up, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/tv-pop-up.webp">
+<img width="800" alt="The TV pop-up" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/tv-pop-up.webp">
 
 The TV's remote on the phone. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/tv)
 
 ### Fan
 
-<img width="800" alt="The fan pop-up at medium speed, and at low speed with the Nature preset, oscillation and its timer running, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/fan-pop-up.webp">
+<img width="800" alt="The fan pop-up at medium speed, and at low speed with the Nature preset, oscillation and its timer running" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/fan-pop-up.webp">
 
 A fan's controls, with a timer that turns it off later. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/fan)
 
 ### Favorites list
 
-<img width="800" alt="The favorites pop-up, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/favorites-pop-up.webp">
+<img width="800" alt="The favorites pop-up" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/favorites-pop-up.webp">
 
 Quick access to favorites: other pop-ups, devices, anything really. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/favorites-list)
 
 ### Server
 
-<img width="800" alt="The server pop-up with its status, the load and the updates, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/server-pop-up.webp">
+<img width="800" alt="The server pop-up with its status, the load and the updates" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/server-pop-up.webp">
 
 A look at the server's health, backups and updates. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/server)
 
 ### Vacuum
 
-<img width="800" alt="The vacuum pop-up while it cleans, and docked with a full bin, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/vacuum-pop-up.webp">
+<img width="800" alt="The vacuum pop-up while it cleans, and docked with a full bin" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/vacuum-pop-up.webp">
 
 Cleaning for the whole home or a single room. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/vacuum)
 

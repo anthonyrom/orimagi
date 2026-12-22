@@ -1,8 +1,8 @@
-// Frames the bench's shots for the README, as make.py asks. Each image has rounded corners on a transparent background.
+// Frames the bench's shots for the README, as make.py asks. Each image has square corners.
 //   node frame.mjs <frame.json>
 // frame.json has kind and out, and:
-//   phone: a phone for a pop-up or the menu, on a plain background a little lighter than the light page or darker than the dark one.
-//     mode, shot, font, time, battery, wifi (1 to 3), cell (1 to 4), bg, and cut to show only its top or bottom to show only
+//   phone: a phone for a pop-up or the menu, on a plain background a little lighter than the page.
+//     shot, font, time, battery, wifi (1 to 3), cell (1 to 4), bg, and cut to show only its top or bottom to show only
 //     its bottom, flush with the image's edge.
 //   panel: a card on its page, as in 2.0. shot and width.
 //   screen: a phone's screen alone with its status bar, for the hero's phones. The same keys as a phone, without cut and bottom.
@@ -19,14 +19,14 @@ const spec = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const data = (f, type) => `data:${type};base64,` + fs.readFileSync(f).toString('base64');
 
 // A phone with a 412 × 915 screen and a 52 px status bar
-const W = 412, H = 915, BAR = 52, RADIUS = 22;
+const W = 412, H = 915, BAR = 52;
 const wifi = 'M12,21L15.6,16.2C14.6,15.45 13.35,15 12,15C10.65,15 9.4,15.45 8.4,16.2L12,21M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C14.03,12 15.9,12.67 17.4,13.8L19.2,11.4C17.19,9.89 14.7,9 12,9Z';
 
 // A signal's parts that it doesn't reach are faint, as on a phone
 const part = (on) => on ? '' : ' class="off"';
 const wifiParts = wifi.split('M').filter(Boolean).map((d) => 'M' + d);
-const phone = (mode, p, cut) => `
-  <div class="phone ${mode}" style="--bg:${p.bg || (mode === 'dark' ? '#181715' : '#f6f4f1')}">
+const phone = (p, cut) => `
+  <div class="phone" style="--bg:${p.bg}">
     <div class="screen">
       <div class="bar">
         <span class="time">${p.time || '19:30'}</span>
@@ -45,13 +45,12 @@ const phone = (mode, p, cut) => `
 const phoneStyle = `
 @font-face { font-family: 'Status'; src: url(${spec.font ? data(spec.font, 'font/woff2') : ''}) format('woff2'); font-weight: 100 900; }
 html, body { margin: 0; background: transparent; }
-.canvas { position: relative; overflow: hidden; border-radius: ${RADIUS}px; }
+.canvas { position: relative; overflow: hidden; }
 .row { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
 .phone { position: relative; width: ${W}px; height: ${H}px; border-radius: 50px; background: var(--bg); }
 /* The phone lies a little above the background, lit from above: a fine edge, a contact shadow and soft layers that fall
    straight down and fade out inside the margin, so no edge of the image cuts them */
-.light { --fg: #1d1c1a; box-shadow: 0 0 0 .5px rgba(60,50,40,.09), 0 1px 2px rgba(60,50,40,.05), 0 3px 6px -1px rgba(60,50,40,.05), 0 10px 20px -6px rgba(60,50,40,.07), 0 24px 48px -12px rgba(60,50,40,.10), 0 40px 72px -24px rgba(60,50,40,.08); }
-.dark { --fg: #f4f2ee; box-shadow: 0 0 0 .5px rgba(0,0,0,.7), inset 0 .5px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.3), 0 3px 6px -1px rgba(0,0,0,.25), 0 10px 20px -6px rgba(0,0,0,.35), 0 24px 48px -12px rgba(0,0,0,.45), 0 40px 72px -24px rgba(0,0,0,.4); }
+.phone { --fg: #f4f2ee; box-shadow: 0 0 0 .5px rgba(0,0,0,.7), inset 0 .5px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.3), 0 3px 6px -1px rgba(0,0,0,.25), 0 10px 20px -6px rgba(0,0,0,.35), 0 24px 48px -12px rgba(0,0,0,.45), 0 40px 72px -24px rgba(0,0,0,.4); }
 .screen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: var(--bg); }
 .shot { position: absolute; left: 0; top: ${BAR}px; width: ${W}px; display: block; }
 .bar { position: absolute; left: 0; right: 0; top: 0; height: ${BAR}px; z-index: 2; color: var(--fg); font: 400 15px/1 'Status'; }
@@ -67,8 +66,8 @@ html, body { margin: 0; background: transparent; }
 .tip { position: absolute; right: -2.5px; top: 4px; width: 1.6px; height: 5px; border-radius: 0 1px 1px 0; background: currentColor; opacity: .5; }
 .handle { position: absolute; left: 50%; bottom: 8px; z-index: 2; width: 108px; height: 4px; margin-left: -54px; border-radius: 2px; background: var(--fg); opacity: .35; }
 `;
-// The background behind the phone: a little lighter than the light page, #F6F4F1, or a little darker than the dark one, #181715
-const ground = { light: '#FBFAF8', dark: '#111010' };
+// The background behind the phone, a little lighter than the Original theme's page, #060405
+const ground = '#151213';
 
 let width, height, html;
 if (spec.kind === 'panel') {
@@ -76,15 +75,15 @@ if (spec.kind === 'panel') {
   height = 400;
   html = `<!doctype html><html><head><style>
 html, body { margin: 0; background: transparent; }
-img { display: block; width: ${width}px; border-radius: ${RADIUS}px; }
+img { display: block; width: ${width}px; }
 </style></head><body><img class="canvas" src="${data(spec.shot, 'image/png')}"></body></html>`;
 } else if (spec.kind === 'screen') {
   // The hero's phones round the screen's corners themselves
   width = W;
   height = H;
   html = `<!doctype html><html><head><style>${phoneStyle}
-.canvas, .phone { border-radius: 0; box-shadow: none; }
-</style></head><body><div class="canvas" style="width:${W}px;height:${H}px">${phone(spec.mode, spec, false)}</div></body></html>`;
+.phone { border-radius: 0; box-shadow: none; }
+</style></head><body><div class="canvas" style="width:${W}px;height:${H}px">${phone(spec, false)}</div></body></html>`;
 } else {
   const SIDE = 100, TOP = 100;
   width = W + 2 * SIDE;
@@ -92,8 +91,8 @@ img { display: block; width: ${width}px; border-radius: ${RADIUS}px; }
   height = spec.cut ? TOP + spec.cut : spec.bottom ? spec.bottom + TOP : TOP + H + TOP;
   const top = spec.bottom ? spec.bottom - H : TOP;
   html = `<!doctype html><html><head><style>${phoneStyle}</style></head><body>
-<div class="canvas" style="width:${width}px;height:${height}px;background:${ground[spec.mode]}">
-<div class="row" style="top:${top}px">${phone(spec.mode, spec, spec.cut)}</div></div></body></html>`;
+<div class="canvas" style="width:${width}px;height:${height}px;background:${ground}">
+<div class="row" style="top:${top}px">${phone(spec, spec.cut)}</div></div></body></html>`;
 }
 
 const browser = await chromium.launch();

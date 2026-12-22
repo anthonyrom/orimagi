@@ -1,0 +1,6 @@
+# The Sky layout: a partly cloudy day with birds, and at night the next days, as a tap shows them
+from: weather
+cards:
+  - {file: weather/sky.yaml}
+night:
+  click: [origami-weather]

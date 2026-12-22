@@ -33,13 +33,13 @@ states:
   update.music_assistant_update:
     state: 'off'
     attributes: {friendly_name: Music Assistant Update}
-light:
+day:
   tools:
     orimagi_popup.yaml: 4.17.0
     orimagi_tiles.yaml: 3.8.0
   templates:
   - {match: Disk almost full, result: 1 update}
-dark:
+night:
   tools: true
   templates:
   - {match: Disk almost full, result: Backup due}

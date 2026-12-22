@@ -111,7 +111,7 @@ messages:
       - {s: '8.40', lu: 1793797200}
       - {s: '8.41', lu: 1793815200}
       - {s: '8.41', lu: 1793829600}
-dark:
+night:
   scroll: end
   states:
     media_player.office: {state: 'off', attributes: {friendly_name: Office}}

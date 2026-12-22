@@ -1,18 +1,15 @@
-# Broken until the image phase: this script makes pairs of light and dark images, and the bench only renders the three dark themes.
-#
 """Makes the README images in images/v3 with the bench, from the example home's states.
 
   python3 .github/bench/images/make.py [<name> ...]
 
 Without names, it makes every image that has a file here. It needs Python with PyYAML and Pillow,
-and the bench set up as .github/bench/bench.mjs says. The other cards and the status bar's font are
+and the bench set up as .github/bench/bench.mjs says. Every shot is in the Original theme. The other cards and the status bar's font are
 downloaded once into .github/bench/.cache, and again when their address changes, such as for a new version.
-The sky's and the house's images are Origami Weather's own, from its README, so no file here makes them. weather.yaml
-makes the diorama's, with the next days open at night.
+Origami Weather's cards load it the same way.
 
 home.yaml has the example home: its states, the answers to templates and messages, and the home view,
-which stands behind every pop-up. Each <name>.yaml makes images/v3/<name>.webp, with its light and dark mode
-side by side, and has:
+which stands behind every pop-up. Each <name>.yaml makes images/v3/<name>.webp, with two moments of the
+home side by side, day and night, and has:
 
   kind: panel for a card on its page, card for a card alone, cut at its edges like Origami Weather's own images,
     or phone for a pop-up or the menu on a phone
@@ -34,17 +31,19 @@ side by side, and has:
   width: the width of a panel. trim: space in px to cut from a panel's top, such as above a heading
   bottom: a panel shows only this many px from the bottom of a phone-sized page, for a bar at its edge
   cut: a phone shows only this many px from its top, and bottom only this many px from its bottom, flush with the image's edge
-  light and dark: any of these keys for one mode only, so the dark image can show another moment than the light one.
-    home.yaml has them too, for the whole home.
-  mode: light or dark makes an image of that mode alone, such as one room in the room pop-up's README
+  day and night: any of these keys for one moment only, so the two halves show different things. home.yaml has them too,
+    for the whole home.
+  moment: day or night makes an image of that moment alone, such as one room in the room pop-up's README
   from: another image's file, whose keys come first, such as the room pop-up's for one of its rooms. That file can take
     another one with from too. The last file that sets home decides, and open: '' opens no pop-up, such as for one block.
 
+A custom card of this repository, such as the waveform, loads by itself.
+
 hero.yaml makes images/v3/hero-light.webp and hero-dark.webp, the README's first image. Each of its phones takes another
 image's file with from and changes its keys in the same way, and hero.mjs puts the screens on phones in 3D beside the
-headline and the line. three.js is downloaded once into .github/bench/.cache too.
+headline and the line, in text for GitHub's light and dark theme. three.js is downloaded once into .github/bench/.cache too.
 """
-import json, os, random, re, shutil, subprocess, sys, urllib.request
+import glob, json, os, random, re, shutil, subprocess, sys, urllib.request
 import yaml
 from PIL import Image, ImageDraw
 
@@ -52,6 +51,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '../../..'))
 CACHE = os.path.join(HERE, '../.cache')
 OUT = os.path.join(REPO, 'images/v3')
+# This repository's own cards
+OWN = glob.glob(os.path.join(REPO, 'dashboard/*/*-card.js'))
 # The other cards that the parts use, in the versions the dashboard was built with
 CARDS = {
     'origami-notifications.js': 'https://raw.githubusercontent.com/hazymorning/origami_notifications/v1.6.0/dist/origami-notifications.js',
@@ -81,7 +82,7 @@ PHONE = {'width': 412, 'height': 915 - 52}
 
 
 def load(path):
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         return yaml.safe_load(f)
 
 
@@ -90,16 +91,16 @@ def fetch():
         path = os.path.join(CACHE, name)
         # Next to each file lies its address, so a file whose address changed is downloaded again
         source = path + '.url'
-        if not os.path.exists(path) or not os.path.exists(source) or open(source).read() != url:
+        if not os.path.exists(path) or not os.path.exists(source) or open(source, encoding='utf-8').read() != url:
             os.makedirs(os.path.dirname(path), exist_ok=True)
             urllib.request.urlretrieve(url, path)
-            with open(source, 'w') as f:
+            with open(source, 'w', encoding='utf-8') as f:
                 f.write(url)
 
 
 def card(c):
     if isinstance(c, dict) and 'file' in c:
-        with open(os.path.join(REPO, 'dashboard', c['file'])) as f:
+        with open(os.path.join(REPO, 'dashboard', c['file']), encoding='utf-8') as f:
             text = f.read()
         for a, b in (c.get('replace') or {}).items():
             text = text.replace(a, b)
@@ -162,12 +163,12 @@ def copies(node, copy):
 DICTS = ('states', 'entities', 'words', 'messages')
 
 
-def layer(mode, *files):
-    """The keys for one mode: home.yaml, then its mode, then the image's file, then its mode, and so on for each file"""
+def layer(moment, *files):
+    """The keys for one moment: home.yaml, then its moment, then the image's file, then its moment, and so on for each file"""
     out = {}
-    for src in (s for f in files for s in (f, f.get(mode) or {})):
+    for src in (s for f in files for s in (f, f.get(moment) or {})):
         for k, v in src.items():
-            if k in ('light', 'dark', 'home'):
+            if k in ('day', 'night', 'home'):
                 continue
             if k in DICTS:
                 out[k] = {**out.get(k, {}), **(v or {})}
@@ -184,15 +185,15 @@ def save(im, dest, rgb):
     print(f'{os.path.basename(dest)}: {im.width} × {im.height}, {os.path.getsize(dest) // 1024} KB')
 
 
-def status(name, mode, spec, keys):
-    """The status bar of one image in one mode: the example home's clock a few minutes off, and a battery and a signal of its own"""
-    own = {**spec, **(spec.get(mode) or {})}
-    r = random.Random(f'{name}-{mode}')
+def status(name, moment, spec, keys):
+    """The status bar of one image at one moment: the example home's clock a few minutes off, and a battery and a signal of its own"""
+    own = {**spec, **(spec.get(moment) or {})}
+    r = random.Random(f'{name}-{moment}')
     h, m = map(int, keys.get('clock', '19:30').split(':'))
     t = (h * 60 + m + r.randint(-24, 24)) % 1440
     out = {
         'time': f'{t // 60}:{t % 60:02d}',
-        'battery': r.randint(46, 97) if mode == 'light' else r.randint(17, 64),
+        'battery': r.randint(46, 97) if moment == 'day' else r.randint(17, 64),
         'wifi': r.choice([3, 3, 2, 2, 1]),
         'cell': r.choice([4, 3, 3, 2]),
     }
@@ -203,39 +204,33 @@ def status(name, mode, spec, keys):
 
 
 def alone(im, scale):
-    """A card alone, cut at its edges with the theme's round corners, as Origami Weather's own images show its cards.
-    The bench's section pads the card by 16 px, and the theme's cards have a radius of 22 px."""
-    pad, radius = 16 * scale, 22 * scale
-    im = im.crop((pad, pad, im.width - pad, im.height - pad)).convert('RGBA')
-    # The corners are drawn four times as large and scaled down, so their edge is smooth
-    mask = Image.new('L', (im.width * 4, im.height * 4), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, mask.width - 1, mask.height - 1), radius * 4, fill=255)
-    im.putalpha(mask.resize(im.size, Image.LANCZOS))
-    return im
+    """A card alone, cut at its edges. The bench's section pads the card by 16 px."""
+    pad = 16 * scale
+    return im.crop((pad, pad, im.width - pad, im.height - pad)).convert('RGBA')
 
 
 def frame(spec, work):
-    with open(os.path.join(work, 'frame.json'), 'w') as f:
+    with open(os.path.join(work, 'frame.json'), 'w', encoding='utf-8') as f:
         json.dump(spec, f)
     subprocess.run(['node', os.path.join(HERE, 'frame.mjs'), os.path.join(work, 'frame.json')], check=True)
-    # Corners outside the rounded canvas stay transparent
     return Image.open(spec['out'])
 
 
 def folder(work):
-    """A fresh folder for a scenario, from which the bench serves the cards and the pictures"""
+    """A fresh folder for a scenario, from which the bench serves the cards and the pictures. They are copies, because
+    Windows only links for an administrator."""
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
     for n in CARDS:
         os.makedirs(os.path.dirname(os.path.join(work, n)), exist_ok=True)
-        os.symlink(os.path.join(CACHE, n), os.path.join(work, n))
-    for n in os.listdir(os.path.join(HERE, 'files')):
-        os.symlink(os.path.join(HERE, 'files', n), os.path.join(work, n))
+        shutil.copyfile(os.path.join(CACHE, n), os.path.join(work, n))
+    for path in OWN + glob.glob(os.path.join(HERE, 'files/*')):
+        shutil.copyfile(path, os.path.join(work, os.path.basename(path)))
 
 
-def shoot(mode, home, files, work, phone_page):
-    """Takes the bench's shot of one mode, with the keys of home.yaml and then of each file, and returns the keys and the shot"""
-    keys = layer(mode, home, *files)
+def shoot(moment, home, files, work, phone_page):
+    """Takes the bench's shot of one moment, with the keys of home.yaml and then of each file, and returns the keys and the shot"""
+    keys = layer(moment, home, *files)
     drop = keys.get('drop') or []
     cards = [card(c) for c in keys.get('cards', []) if not (isinstance(c, dict) and c.get('file') in drop)]
     if next((f['home'] for f in reversed(files) if 'home' in f), False):
@@ -244,7 +239,7 @@ def shoot(mode, home, files, work, phone_page):
         'time': keys['time'],
         **{k: keys.get(k, {}) for k in DICTS},
         'templates': keys.get('templates', []),
-        'resources': [n for n in CARDS if n.endswith('.js') and n not in CHUNKS],
+        'resources': [n for n in CARDS if n.endswith('.js') and n not in CHUNKS] + [os.path.basename(p) for p in OWN],
         'viewport': PHONE if phone_page else {'width': 1200, 'height': 2400},
         # A phone page is a sections view on a phone, which pads its sides as Home Assistant does
         'sections': [{'id': 'shot', 'width': PHONE['width'] if phone_page else keys.get('width', 396), 'cards': cards, **({'phone': True} if phone_page else {})}],
@@ -252,11 +247,13 @@ def shoot(mode, home, files, work, phone_page):
     for k in ('open', 'click', 'scroll', 'preview', 'admin', 'scale', 'seed', 'advance', 'moon', 'tools'):
         if k in keys:
             scenario[k] = keys[k]
-    path = os.path.join(work, f'scenario-{mode}.yaml')
-    with open(path, 'w') as f:
+    path = os.path.join(work, f'scenario-{moment}.yaml')
+    with open(path, 'w', encoding='utf-8') as f:
         yaml.safe_dump(scenario, f, allow_unicode=True, sort_keys=False, width=1000)
-    subprocess.run(['node', os.path.join(HERE, '../bench.mjs'), 'shot', path, work, '--modes', mode], check=True)
-    return keys, os.path.join(work, f'{"page" if phone_page else "shot"}-{mode}.png')
+    # Both moments are shot in one theme, so each has a folder of its own
+    out = os.path.join(work, moment)
+    subprocess.run(['node', os.path.join(HERE, '../bench.mjs'), 'shot', path, out, '--themes', 'original'], check=True)
+    return keys, os.path.join(out, f'{"page" if phone_page else "shot"}-original.png')
 
 
 def screen(im, out):
@@ -266,27 +263,26 @@ def screen(im, out):
 
 
 def hero(name, spec):
-    """Each phone's screen in both modes, then hero.mjs puts them on phones in 3D beside the headline"""
+    """Each phone's screen, then hero.mjs puts them on phones in 3D beside the headline, once for each of GitHub's themes"""
     home = load(os.path.join(HERE, 'home.yaml'))
     work = os.path.join(CACHE, 'images', name)
-    screens = {'light': [], 'dark': []}
+    screens = []
     for i, p in enumerate(spec['phones']):
         files = [load(os.path.join(HERE, p['from'] + '.yaml')), p]
         phone_work = os.path.join(work, str(i))
         folder(phone_work)
-        for mode in screens:
-            keys, shot = shoot(mode, home, files, phone_work, True)
-            im = Image.open(shot).convert('RGB')
-            out = {'kind': 'screen', 'mode': mode, 'shot': shot, 'font': os.path.join(CACHE, 'status-font.woff2'), 'out': os.path.join(phone_work, f'screen-{mode}.png')}
-            screen(im, out)
-            im.save(shot)
-            out.update(status(f'{name}-{p["from"]}', mode, p, keys))
-            frame(out, phone_work)
-            screens[mode].append(out['out'])
-    for mode in screens:
-        job = {'mode': mode, 'screens': screens[mode], 'headline': spec['headline'], 'line': spec['line'],
+        keys, shot = shoot('day', home, files, phone_work, True)
+        im = Image.open(shot).convert('RGB')
+        out = {'kind': 'screen', 'shot': shot, 'font': os.path.join(CACHE, 'status-font.woff2'), 'out': os.path.join(phone_work, 'screen.png')}
+        screen(im, out)
+        im.save(shot)
+        out.update(status(f'{name}-{p["from"]}', 'day', p, keys))
+        frame(out, phone_work)
+        screens.append(out['out'])
+    for mode in ('light', 'dark'):
+        job = {'mode': mode, 'screens': screens, 'headline': spec['headline'], 'line': spec['line'],
                'three': os.path.join(CACHE, 'three'), 'fonts': os.path.join(REPO, 'www/fonts'), 'out': os.path.join(work, f'{name}-{mode}.png')}
-        with open(os.path.join(work, f'{name}-{mode}.json'), 'w') as f:
+        with open(os.path.join(work, f'{name}-{mode}.json'), 'w', encoding='utf-8') as f:
             json.dump(job, f)
         subprocess.run(['node', os.path.join(HERE, 'hero.mjs'), os.path.join(work, f'{name}-{mode}.json')], check=True)
         save(Image.open(job['out']), os.path.join(OUT, f'{name}-{mode}.webp'), False)
@@ -311,16 +307,16 @@ def make(name):
     phone = spec['kind'] == 'phone'
     phone_page = phone or 'bottom' in spec
     framed = {}
-    for mode in [spec['mode']] if 'mode' in spec else ['light', 'dark']:
-        keys, shot = shoot(mode, home, files, work, phone_page)
+    for moment in [spec['moment']] if 'moment' in spec else ['day', 'night']:
+        keys, shot = shoot(moment, home, files, work, phone_page)
         im = Image.open(shot).convert('RGB')
         if spec['kind'] == 'card':
-            framed[mode] = alone(im, keys.get('scale', 2))
+            framed[moment] = alone(im, keys.get('scale', 2))
             continue
-        out = {'kind': spec['kind'], 'mode': mode, 'shot': shot, 'font': font, 'out': os.path.join(work, f'framed-{mode}.png')}
+        out = {'kind': spec['kind'], 'shot': shot, 'font': font, 'out': os.path.join(work, f'framed-{moment}.png')}
         if phone:
             screen(im, out)
-            out.update(status(name, mode, spec, keys))
+            out.update(status(name, moment, spec, keys))
             for k in ('cut', 'bottom'):
                 if k in keys:
                     out[k] = keys[k]
@@ -331,8 +327,8 @@ def make(name):
                 im = im.crop((0, keys['trim'] * 2, im.width, im.height))
             out['width'] = PHONE['width'] if 'bottom' in keys else keys.get('width', 396)
         im.save(shot)
-        framed[mode] = frame(out, work).convert('RGBA')
-    # Light and dark side by side, with a transparent gap between them, or one mode alone
+        framed[moment] = frame(out, work).convert('RGBA')
+    # Day and night side by side, with a transparent gap between them, or one moment alone
     gap = 40
     shots = list(framed.values())
     both = Image.new('RGBA', (sum(s.width for s in shots) + gap * (len(shots) - 1), max(s.height for s in shots)), (0, 0, 0, 0))
