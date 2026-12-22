@@ -1,8 +1,8 @@
 # Favorites
 
-<img width="800" alt="Favorites as tiles in one row that scrolls sideways, in light and dark mode" src="https://raw.githubusercontent.com/hazymorning/origami/main/images/v3/favorites.webp">
+<img width="800" alt="Favorites as tiles in one row that scrolls sideways, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/favorites.webp">
 
-<img width="800" alt="Favorites as a grid of tiles, in light and dark mode" src="https://raw.githubusercontent.com/hazymorning/origami/main/images/v3/favorites-grid.webp">
+<img width="800" alt="Favorites as a grid of tiles, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/favorites-grid.webp">
 
 Favorites like a kitchen timer or the vacuum while it cleans. Most of them only show up when they're needed. On a phone, one row that scrolls sideways saves room. A grid shows every tile and suits a bigger screen, like a tablet on the wall.
 

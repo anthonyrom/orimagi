@@ -318,7 +318,7 @@ try {
       };
     }, scenario.seed);
     // Files of this repository that a card loads from jsDelivr come from the working tree
-    await context.route(/^https:\/\/cdn\.jsdelivr\.net\/gh\/hazymorning\/origami@[^/]+\/([^?#]+)/, (route) => {
+    await context.route(/^https:\/\/cdn\.jsdelivr\.net\/gh\/anthonyrom\/orimagi@[^/]+\/([^?#]+)/, (route) => {
       const file = path.join(repo, decodeURIComponent(route.request().url().match(/@[^/]+\/([^?#]+)/)[1]));
       if (!file.startsWith(repo + path.sep) || !fs.existsSync(file)) return route.fulfill({ status: 404 });
       return route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file)] || 'application/octet-stream' });

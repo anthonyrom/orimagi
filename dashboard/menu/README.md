@@ -1,6 +1,6 @@
 # Menu
 
-<img width="800" alt="The menu sliding in from the top, in light and dark mode" src="https://raw.githubusercontent.com/hazymorning/origami/main/images/v3/menu.webp">
+<img width="800" alt="The menu sliding in from the top, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/menu.webp">
 
 Hides Home Assistant's header without a flash when a dashboard loads. If wanted, it adds a menu that slides down, with shortcuts for the admin and a card for the server.
 
