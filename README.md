@@ -254,3 +254,7 @@ Many details look like they could be simpler, but most of them came from a lot o
 - Keep a copy of the configuration before pasting anything.
 
 </details>
+
+## Credits
+
+Orimagi is a fork of [Origami](https://github.com/hazymorning/origami) by hazymorning, and its new look follows [Evangelion UI](https://www.ff.bio/ui/evangelion). Licenses are in [NOTICE.md](NOTICE.md).
