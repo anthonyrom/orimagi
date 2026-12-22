@@ -282,7 +282,7 @@ orimagi_button:
         const text = (v) => org.str(String(v));
         const line = "max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: var(--label-transform); ";
         const out = [
-          v + " { display: flex !important; flex-direction: column !important; align-items: " + (kind === "episode" ? "flex-start" : "center") + " !important; justify-content: space-between !important; gap: var(--ha-space-3) !important; box-sizing: border-box; height: auto !important; min-height: 196px !important; " + (cols ? "" : "flex: " + (scroll ? "0 0 140px" : "1 1 120px") + " !important; ") + "padding: 20px 12px 20px 12px !important; container-type: inline-size; border-radius: 0 !important; text-align: " + (kind === "episode" ? "start" : "center") + "; }",
+          v + " { display: flex !important; flex-direction: column !important; align-items: " + (kind === "episode" ? "flex-start" : "center") + " !important; justify-content: space-between !important; gap: var(--ha-space-3) !important; box-sizing: border-box; height: auto !important; min-height: 168px !important; " + (cols ? "" : "flex: " + (scroll ? "0 0 140px" : "1 1 120px") + " !important; ") + "padding: 14px 12px 14px 12px !important; container-type: inline-size; border-radius: 0 !important; text-align: " + (kind === "episode" ? "start" : "center") + "; }",
           v + " .bubble-sub-button-icon { display: none !important; }",
           name + " { order: 2 !important; margin: 0 !important; max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; opacity: 1 !important; color: inherit !important; }",
           name + "::before { font-size: inherit !important; }"
@@ -292,12 +292,12 @@ orimagi_button:
           : "font: 400 11px/1.2 var(--eu-mono); letter-spacing: var(--label-spacing); white-space: normal; opacity: .7; }"));
         if (kind === "episode") {
           out.push(v + " { background: var(--title-fill) !important; color: var(--title-ink) !important; box-shadow: inset " + solid + " " + (marked ? "var(--eu-accent)" : "var(--title-frame)") + " !important; }");
-          out.push(name + " { font: 800 min(40px, 36cqi)/.95 var(--eu-mincho) !important; text-transform: none; letter-spacing: 0; transform: scaleX(.76); transform-origin: left center; width: 130%; max-width: 130%; }");
+          out.push(name + " { font: 800 min(34px, 32cqi)/.95 var(--eu-mincho) !important; text-transform: none; letter-spacing: 0; transform: scaleX(.76); transform-origin: left center; width: 130%; max-width: 130%; }");
           if (org.has(opt.label)) out.push(v + "::after { content: " + text(opt.label) + "; position: static !important; order: 3; align-self: stretch; " + line + "padding: 8px 0 0 0; border-top: 1px solid color-mix(in srgb, var(--title-ink) 35%, transparent); font: 700 11px/1.2 var(--eu-telop); letter-spacing: var(--label-spacing); opacity: .7; }");
         }
         if (kind === "monolith") {
           out.push(v + " { background: var(--title-fill) !important; color: var(--title-ink) !important; box-shadow: inset " + solid + " " + (marked ? "var(--eu-accent)" : "var(--monolith-frame)") + " !important; }");
-          out.push(v + "::after { content: " + text(org.has(opt.number) ? opt.number : String(place).padStart(2, "0")) + "; position: static !important; order: 2; font: 400 min(84px, 80cqi)/.85 var(--eu-display); color: transparent; -webkit-text-stroke: 2px var(--title-ink); letter-spacing: 0.04em; }");
+          out.push(v + "::after { content: " + text(org.has(opt.number) ? opt.number : String(place).padStart(2, "0")) + "; position: static !important; order: 2; font: 400 min(72px, 70cqi)/.85 var(--eu-display); color: transparent; -webkit-text-stroke: 2px var(--title-ink); letter-spacing: 0.04em; }");
           out.push(name + " { order: 3 !important; align-self: stretch; justify-content: center; padding: 8px 0 0 0; border-top: 2px solid var(--eu-alert); font: 700 17px/1.1 var(--eu-telop) !important; text-transform: var(--label-transform); letter-spacing: var(--title-spacing); }");
         }
         if (chamber) {
@@ -306,7 +306,7 @@ orimagi_button:
           const cut = "clip-path: polygon(0 0, 100% 0, 100% 80%, 84% 100%, 16% 100%, 0 80%);";
           out.push(v + " { isolation: isolate; background: var(--chamber-" + vote + "-frame) !important; color: var(--chamber-" + vote + "-ink) !important; box-shadow: none !important; " + cut + " }");
           out.push(v + " .bubble-sub-button-icon { display: block !important; position: absolute !important; inset: var(--frame-width) !important; z-index: -1; width: auto !important; height: auto !important; margin: 0 !important; --mdc-icon-size: 0px !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; background: var(--chamber-" + vote + "-fill) !important; " + cut + " }");
-          out.push(name + " { font: 700 32px/1 var(--eu-telop) !important; text-transform: var(--label-transform); letter-spacing: 0.04em; }");
+          out.push(name + " { font: 700 28px/1 var(--eu-telop) !important; text-transform: var(--label-transform); letter-spacing: 0.04em; }");
           if (org.has(opt.label)) out.push(v + "::after { content: " + text(opt.label) + "; position: static !important; order: 3; " + line + "font: 700 13px/1.2 var(--eu-mono); }");
         }
         // Mono has no color, so a lit card also has a square before its last line
