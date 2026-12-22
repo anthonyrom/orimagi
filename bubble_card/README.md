@@ -1142,7 +1142,7 @@ The header sets its height itself and needs no `grid_options`. In a pop-up, Popu
 
 ### Tiles
 
-The Tiles module turns a sub-buttons card into a grid of tiles, a row of tiles that scrolls sideways, or a list. Each tile has an icon, a name and a state line. Bubble Card's visibility conditions decide when a tile shows.
+The Tiles module turns a sub-buttons card into a grid of tiles, a row of tiles that scrolls sideways, or a list. Each tile has an icon, a name and a state line. A tile and a list's panel have a soft 2px frame, and a tile that is on has an accent frame. Bubble Card's visibility conditions decide when a tile shows.
 
 <img width="800" alt="A grid of tiles with the timer and the vacuum sorted to the front, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-tiles.webp">
 
@@ -1212,7 +1212,7 @@ A tile whose entity is unavailable is dimmed. More tile examples are in the [fav
 With `layout: list`, each sub-button is a row in one list, as in a settings app. The whole row is the tap target. A sign at its end shows what a tap does:
 
 - A row that opens something, like a pop-up or the more-info dialog, shows a chevron.
-- A row that toggles its entity, e.g. with `action: toggle` or `input_boolean.toggle`, shows a switch. It's filled when the entity is on.
+- A row that toggles its entity, e.g. with `action: toggle` or `input_boolean.toggle`, shows a square switch. It's filled, with its knob at the end, when the entity is on.
 - A row that runs a script, a scene or another action shows a play sign. With `script.toggle`, it shows a stop sign while the script runs. So does a row with `action: toggle` and `sign: run` when its entity is on.
 
 A row's `sign` key sets a different sign, e.g. `open` for a script that opens a pop-up. Two rows with opposite visibility conditions can share one place, as the two TV rows below do. One turns the TV on, and the other opens the TV pop-up.
@@ -1316,7 +1316,7 @@ sub_button:
 
 #### Checklist
 
-With `sign: check`, each row of a list has a circle at its end. It shows a check when the row is chosen, as in a list of rooms to clean or speakers to group. A row is chosen when its entity is on, or when its `on` key is true. A row with a check never shows its entity's state. Its `state` key can show a hint instead.
+With `sign: check`, each row of a list has a square box at its end. It shows a check when the row is chosen, as in a list of rooms to clean or speakers to group. A row is chosen when its entity is on, or when its `on` key is true. A row with a check never shows its entity's state. Its `state` key can show a hint instead.
 
 With `sign: add`, each row shows a plus in the icon's place, and a check once it's chosen, as for the speakers that can join a group. The sign is as big as an icon, so the rows need no icon. Like a row with a check, a row with a plus shows only its `state` key.
 

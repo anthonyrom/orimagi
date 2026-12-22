@@ -1,6 +1,6 @@
 orimagi_tiles:
   name: "Orimagi • Tiles"
-  version: "3.9.1"
+  version: "3.10.0"
   supported:
     - sub-buttons
   description: "Tiles turns a sub-buttons card into a grid of tiles, a scrolling row of tiles or a list of rows, each with an icon, a name and a state. A sign at a list row's end shows what a tap does, and rows can be slim or have dividers."
@@ -169,6 +169,8 @@ orimagi_tiles:
             if (![...org.links, "none"].includes(tap.action) && (o && "pending" in o ? org.yes(o.pending) : org.yes(cfg.pending))) wait.push(n);
           }
         }
+        // A tile has an accent frame while it is on, by its on key or else while its entity has a state color
+        if (!list && ("on" in o ? on : look.lit)) rules.push("ha-card " + sel + " { box-shadow: inset 0 0 0 var(--frame-width) var(--eu-accent) !important; }");
         if (org.has(o.name_color)) rules.push(sel + " .bubble-sub-button-name-container { color: " + o.name_color + "; }");
         if (org.has(o.state_color)) rules.push(sel + " .bubble-sub-button-name-container::after { color: " + o.state_color + "; }");
         if (org.has(o.image)) rules.push(sel + " .bubble-sub-button-icon { --mdc-icon-size: 0px !important; background-image: url(" + org.str(o.image) + "); background-size: " + (org.has(o.image_size) ? o.image_size : "cover") + "; background-position: center; }");
@@ -193,15 +195,16 @@ orimagi_tiles:
       const at = (keys, end = "", start = "") => keys.split(" ").flatMap((k) => signs[k]).map((c) => start + ".bubble-sub-button" + c + end).join(", ") || ".org-none";
       // The signs are icons from Material Design Icons, drawn as masks in the text color. Only the list builds them.
       const mask = (d) => "url(" + org.str("data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='" + d + "'/></svg>")) + ")";
-      const masks = globalThis.__orimagiSigns?.plus ? globalThis.__orimagiSigns : (globalThis.__orimagiSigns = {
-        circle: mask("M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"),
-        tick: mask("M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"),
-        plus: mask("M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M13,7H11V11H7V13H11V17H13V13H17V11H13V7Z"),
+      const masks = globalThis.__orimagiSigns?.square ? globalThis.__orimagiSigns : (globalThis.__orimagiSigns = {
+        square: true,
+        circle: mask("M3,3H21V21H3ZM5,5V19H19V5Z"),
+        tick: mask("M3,3V21H21V3ZM10,17L5,12L6.41,10.59L10,14.17L17.59,6.58L19,8L10,17Z"),
+        plus: mask("M3,3H21V21H3ZM5,5V19H19V5ZM11,7H13V11H17V13H13V17H11V13H7V11H11Z"),
         chevron: mask("M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"),
         play: mask("M8,5.14V19.14L19,12.14L8,5.14Z"),
         stop: mask("M18,18H6V6H18V18Z"),
-        off: mask("M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"),
-        on: mask("M17,7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H17A5,5 0 0,0 22,12A5,5 0 0,0 17,7M17,15A3,3 0 0,1 14,12A3,3 0 0,1 17,9A3,3 0 0,1 20,12A3,3 0 0,1 17,15Z")
+        off: mask("M2,6H22V18H2ZM4,8V16H20V8ZM6,10H10V14H6Z"),
+        on: mask("M2,6H22V18H2ZM14,9V15H19V9Z")
       });
       // rule() returns a rule for the rows with these signs, or nothing when no row shows one of them
       const rule = (keys, end, start, body) => keys.split(" ").some((k) => signs[k].length) ? at(keys, end, start) + " { " + body + " }" : "";
@@ -242,7 +245,8 @@ orimagi_tiles:
       box-sizing: border-box;
       padding: var(--org-list-pad);
       border-radius: var(--ha-card-border-radius);
-      background-color: ${card._orgTi.panel ? "var(--tile-background)" : "transparent"};` : ""}
+      background-color: ${card._orgTi.panel ? "var(--tile-background)" : "transparent"};
+      ${card._orgTi.panel ? "box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border-soft);" : ""}` : ""}
     }
     ${card._orgTi.free ? `
     /* A tile without an icon shows its name and state, and its lane stays with it */
@@ -264,6 +268,7 @@ orimagi_tiles:
       border-radius: ${!card._orgTi.list ? "var(--ha-card-border-radius)" : card._orgTi.panel ? "calc(var(--ha-card-border-radius) - var(--ha-space-2))" : "calc(var(--org-row-min) * var(--radius-ratio))"} !important;
       background-color: ${card._orgTi.list ? "transparent" : "var(--tile-background)"} !important;
       color: var(--primary-text-color) !important;
+      ${card._orgTi.list ? "" : "box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border-soft);"}
       transition: var(--transition-interactive) !important;
     }
     .bubble-sub-button-icon,
@@ -348,7 +353,7 @@ orimagi_tiles:
       background-color: var(--secondary-text-color);
       opacity: var(--opacity-muted);
       pointer-events: none;
-      transition: background-color var(--duration-normal) ease, opacity var(--duration-normal) ease;
+      transition: background-color var(--duration-normal) var(--ease-standard), opacity var(--duration-normal) var(--ease-standard);
     }
     ${card._orgTi.sign.rule("open", "::after", "", `--org-sign-icon: ${card._orgTi.sign.chevron};`)}
     ${card._orgTi.sign.rule("open", "::after", "ha-card:dir(rtl) ", `scale: -1 1;`)}
@@ -373,7 +378,7 @@ orimagi_tiles:
       mask: var(--org-sign-icon) center / contain no-repeat;
       background-color: var(--secondary-text-color);
       pointer-events: none;
-      transition: background-color var(--duration-normal) ease;`)}
+      transition: background-color var(--duration-normal) var(--ease-standard);`)}
     ${card._orgTi.sign.rule("add", "::after", "", `--org-sign-icon: ${card._orgTi.sign.plus};`)}
     ${card._orgTi.sign.rule("added", "::after", "", `--org-sign-icon: ${card._orgTi.sign.tick}; background-color: var(--primary-text-color);`)}
     /* A row with a check or a plus is a choice, and its state is a quiet hint next to its name */
@@ -404,6 +409,6 @@ orimagi_tiles:
       top: 0;
       inset-inline: var(--org-list-pad);
       height: var(--org-line-width);
-      background-color: var(--org-line-color);
+      background-color: var(--eu-border-soft);
       pointer-events: none;
     }` : ""}` : ""}
