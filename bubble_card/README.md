@@ -61,7 +61,8 @@ Keys are quiet until they turn on. An active control is filled with `fill-active
 
 - Every card has a 2px frame. A tile's frame is soft, joined cards have none where they meet, and a frameless card has none.
 - Keys and fields are flat. When one turns on, its color changes.
-- A tray of keys, a slider's track and a switch have a 2px edge inside them.
+- A tray of keys has a 2px edge inside it.
+- A slider is a thin line with a fill and a thumb, and a switch is a small frame with a square thumb.
 - A slider's fill and an open dropdown glow, as does what floats above the page, like a pop-up. Only the Orimagi Original theme glows.
 - With `cover_background`, a media card's frame lies above the card, so the cover's blur doesn't reach it.
 
@@ -137,7 +138,7 @@ The Base module is the frame for button and media player cards. It sets the heig
 | Option | Default | Description |
 | --- | --- | --- |
 | `compact` | `false` | A slim row with no state line and no background behind the icon. |
-| `toggle` | `false` | Turns each sub-button into a square switch for its entity, or the card's entity. Give each one a tap action with `action: toggle`. The square thumb stands in for the sub-button's icon, and it moves to the end and takes the `eu-on` color while on. |
+| `toggle` | `false` | Turns each sub-button into a square switch for its entity, or the card's entity. Give each one a tap action with `action: toggle`. The square thumb stands in for the sub-button's icon, and it moves to the end while on, and the switch takes the theme's colors for on. |
 | `group` | `false` | Shows the sub-buttons as small keys in a tray. No effect with `toggle`. |
 | `tile` | `false` | A tinted card with a soft frame. The icon and the sub-buttons get a stronger tint. |
 | `frameless` | `false` | A card with no background, shadow or padding, e.g. for a large cover in a pop-up. Its content reaches the card's edges, with the same gap between all rows. The icon, the keys and the sliders have the subtle fill of a Button row's tiles. |
@@ -154,7 +155,7 @@ The Base module is the frame for button and media player cards. It sets the heig
 
 `css_class: plain` makes a sub-button neutral in every state. `css_class: accent` fills it when its entity is on, even if it navigates. Dropdowns, sliders and readouts are always neutral.
 
-A slider shows a live value, so its fill is the theme's accent, also for a light. The light's color stays on the icon. A value on the track stands on a small plate, so the fill never hides it. A slider sub-button shows Home Assistant's word for off instead of 0 % when its entity is off, and a dash when it's unavailable. A slider that only shows a value, like a sensor or a `read_only_slider`, has no mark at the end of its fill. Color sliders, e.g. `light_slider_type: hue` or `white_temp`, still have Bubble Card's colored track.
+A slider shows a live value, so its fill is the theme's accent, also for a light. The light's color stays on the icon. A value stands above the line or after it. A slider card without the Slider module keeps a tinted fill under its icon and text. A slider sub-button shows Home Assistant's word for off instead of 0 % when its entity is off, and a dash when it's unavailable. A slider that only shows a value, like a sensor or a `read_only_slider`, has no mark at the end of its fill. Color sliders, e.g. `light_slider_type: hue` or `white_temp`, still have Bubble Card's colored track.
 
 Each sub-button can have an `orimagi_base` key with these entries. They accept maps and templates. Base ignores the key on separator, sub-buttons and pop-up cards.
 
@@ -739,7 +740,7 @@ sub_button:
           option: Volume
 ```
 
-`master: true` under `orimagi_slider` is for a slider that sets a whole group, like one for all lamps above a row for each lamp. It's one step taller, with the name at the start of the track and the value at the end. It has no grip that could run into either of them:
+`master: true` under `orimagi_slider` is for a slider that sets a whole group, like one for all lamps above a row for each lamp. It's one step taller, with the name above the start of the line and the value above its end:
 
 ```yaml
 type: custom:bubble-card
@@ -779,7 +780,7 @@ sub_button:
       always_visible: true
 ```
 
-A regular sub-button with an entity is a row whose track is filled when the entity is on. Give it `tap_action` with `action: toggle` to switch it with a tap. A slider with `light_slider_type: white_temp` or `hue` shows no value.
+A regular sub-button with an entity is a row with its state and a switch. Give it `tap_action` with `action: toggle` to switch it with a tap. A slider with `light_slider_type: white_temp` or `hue` shows no value.
 
 The tracks of cards with the same width line up, as in a pop-up with one card per room. This card lists the lamps of a living room, like the mini pop-up of a room pop-up:
 

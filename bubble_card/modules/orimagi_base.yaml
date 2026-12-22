@@ -1,6 +1,6 @@
 orimagi_base:
   name: "Orimagi • Base"
-  version: "14.1.2"
+  version: "14.2.0"
   is_global: true
   supported:
     - button
@@ -1129,15 +1129,15 @@ orimagi_base:
     ${this.config.card_type === "pop-up" ? "" : `ha-card {
       /* A slider in a row with a name before it, as in Slider's rows and a list of compact cards, is a little lower than a key, so the name keeps its weight and two rows' sliders stand 12 px apart */
       --org-row-slider-h: var(--ha-space-7, 28px);
-      --org-toggle-w: calc(var(--tile-size) + var(--ha-space-2));
+      --org-toggle-w: 44px;
       --org-toggle-h: var(--control-height-mini);
-      --org-toggle-knob: var(--icon-size-m);
+      --org-toggle-knob: 16px;
       --org-inset: var(--fill-subtle);
       --org-inset-shadow: 0 0 #0000;
       /* Every line that divides, such as between the rows of a list or the segments of a bar, has this width and color */
       --org-line-width: 2px;
       --org-line-color: var(--fill-strong);
-      /* A slider's track has a soft edge inside it, so it keeps its size */
+      /* A lit key beside a slider has a soft edge inside it, so it keeps its size */
       --org-track-edge: inset 0 0 0 var(--frame-width) var(--eu-border-soft);
     }`}
     ${card._org.fills === null ? "" : `
@@ -1148,12 +1148,9 @@ orimagi_base:
       --org-slider-fill: var(--eu-accent) !important;
       --org-slider-mark: var(--slider-mark) !important;
     }
-    /* A slider's corners follow its height, which Bubble Card's custom_height can set for one slider */
     ha-card [class*="bubble-sub-button-slider-"] {
-      --org-slider-r: calc(var(--bubble-sub-slider-height, var(--control-height-mini)) * var(--radius-ratio));
-      border-radius: var(--org-slider-r) !important;
-      background-color: var(--org-inset) !important;
-      box-shadow: var(--org-track-edge);
+      background: none !important;
+      box-shadow: none !important;
     }
     ${card._org.fills} :not(.is-color-slider) > .bubble-range-fill {
       position: relative;
@@ -1161,57 +1158,121 @@ orimagi_base:
       background-color: var(--org-slider-fill) !important;
       opacity: 1 !important;
     }
-    /* A color slider, such as one for the hue or the color temperature of a light, keeps Bubble Card's own track and cursor without a fill or a mark */
-    ${card._org.fills} :not(.is-color-slider) > .bubble-range-fill::after {
+    ${(() => {
+      // A slider is EVA-UI's: a 5 px line with an 11 by 18 px thumb on the end of its fill. A value or name of its own stands above the line, and a value beside the slider stands after it, so neither ever lies on the line. A slider card without the Slider module keeps a tinted fill, because its icon and text lie on it.
+      const under = this.config.button_type === "slider" && ![].concat(this.config.modules ?? []).includes("orimagi_slider");
+      const at = under ? 'ha-card [class*="bubble-sub-button-slider-"]' : card._org.fills;
+      const track = at + " .bubble-range-slider";
+      const flat = track + ":not(.is-color-slider)";
+      const fill = flat + " > .bubble-range-fill";
+      const vertical = ":is(.fill-orientation-top, .fill-orientation-bottom)";
+      return `
+    ${track}:not(${vertical}) {
+      --org-line-y: 50%;
+      /* Half the thumb reaches past each end of the line */
+      width: calc(100% - 12px) !important;
+      margin-inline: 6px !important;
+      overflow: visible !important;
+      clip-path: inset(-12px -6px);
+      background: none !important;
+      box-shadow: none !important;
+    }
+    ${flat}:has(> .bubble-range-value.is-visible:not(.in-info-wrapper):not(:empty)) {
+      --org-line-y: calc(100% - 9px);
+    }
+    ${flat} > .bubble-range-value:not(.in-info-wrapper) {
+      top: 0 !important;
+      inset-inline-end: 0 !important;
+      transform: none !important;
+      height: auto !important;
+    }
+    /* A value beside its slider stands after the line */
+    ${at.includes("bubble-sub-button-slider-") ? at : at + ' [class*="bubble-sub-button-slider-"]'}:has(.bubble-sub-button-info-wrapper .bubble-range-value) .bubble-range-slider:not(${vertical}) {
+      width: calc(100% - 12px - var(--org-value-w, 56px)) !important;
+      margin-inline-end: calc(6px + var(--org-value-w, 56px)) !important;
+    }
+    ${flat}::before {
       content: "";
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      right: var(--ha-space-2);
-      width: 5px;
-      height: var(--icon-size-xs);
-      border-radius: var(--radius-inner);
-      background-color: var(--org-slider-mark);
-      opacity: var(--opacity-strong);
-    }
-    ${card._org.fills} :not(.is-color-slider) > .bubble-range-fill.fill-orientation-right::after {
-      right: auto;
-      left: var(--ha-space-2);
-    }
-    ${card._org.fills} :not(.is-color-slider) > .bubble-range-fill:is(.fill-orientation-top, .fill-orientation-bottom)::after {
-      top: auto;
-      right: auto;
-      left: 50%;
-      transform: translateX(-50%);
-      width: var(--icon-size-xs);
+      inset-inline: 0;
+      top: calc(var(--org-line-y) - 2.5px);
       height: 5px;
+      background-color: var(--eu-border-soft);
     }
-    ${card._org.fills} :not(.is-color-slider) > .bubble-range-fill.fill-orientation-top::after {
-      bottom: var(--ha-space-2);
+    ${flat}${vertical}::before {
+      inset-inline: auto;
+      top: 0;
+      bottom: 0;
+      left: calc(50% - 2.5px);
+      width: 5px;
+      height: auto;
     }
-    ${card._org.fills} :not(.is-color-slider) > .bubble-range-fill.fill-orientation-bottom::after {
-      top: var(--ha-space-2);
+    ${fill} {
+      position: absolute !important;
     }
+    ${fill}:is(.fill-orientation-left, .fill-orientation-right) {
+      top: calc(var(--org-line-y, 50%) - 2.5px) !important;
+      bottom: auto !important;
+      height: 5px !important;
+    }
+    ${fill}${vertical} {
+      left: calc(50% - 2.5px) !important;
+      right: auto !important;
+      width: 5px !important;
+    }
+    ${fill}::after {
+      content: "";
+      position: absolute;
+      box-sizing: border-box;
+      top: 50%;
+      right: 0;
+      width: 11px;
+      height: 18px;
+      translate: 50% -50%;
+      border: var(--frame-width) solid var(--eu-accent);
+      background-color: var(--org-slider-mark);
+    }
+    ${fill}.fill-orientation-right::after {
+      right: auto;
+      left: 0;
+      translate: -50% -50%;
+    }
+    ${fill}${vertical}::after {
+      left: 50%;
+      right: auto;
+      width: 18px;
+      height: 11px;
+    }
+    ${fill}.fill-orientation-top::after {
+      top: auto;
+      bottom: 0;
+      translate: -50% 50%;
+    }
+    ${fill}.fill-orientation-bottom::after {
+      top: 0;
+      translate: -50% -50%;
+    }`;
+    })()}
     ${card._org.fills} .is-color-slider .bubble-color-track {
       opacity: var(--opacity-strong);
     }
     ${card._org.fills} .is-color-slider .bubble-color-cursor {
       --bubble-color-cursor-indicator-opacity: 0;
       --bubble-color-cursor-indicator-active-opacity: 0;
-      width: 5px !important;
-      height: var(--icon-size-xs) !important;
-      border-radius: var(--radius-inner);
-      box-shadow: 0 0 0 var(--frame-width) var(--eu-bg);
+      box-sizing: border-box;
+      width: 11px !important;
+      height: 18px !important;
+      border-radius: 0;
+      border: var(--frame-width) solid var(--eu-accent);
+      background-color: var(--org-slider-mark) !important;
     }
     :is(ha-card [class*="bubble-sub-button-slider-"], ha-card[data-org-track]) .bubble-range-fill {
       border-radius: 0 !important;
     }
-    /* A value lies on the track, where the fill passes under it, so it stands on a plate of the card's color and stays readable */
     ha-card .bubble-range-value:not(:empty) {
       height: auto !important;
       line-height: var(--ha-line-height-normal) !important;
-      padding-inline: var(--ha-space-1) !important;
-      background-color: var(--ha-card-background);
+      padding: 0 !important;
       font-family: var(--readout-font);
       font-weight: var(--readout-weight) !important;
       font-variant-numeric: tabular-nums;
@@ -1227,17 +1288,25 @@ orimagi_base:
       // Bubble Card's sliders move only these entities. A slider for any other entity, such as a sensor, or one with read_only_slider only shows a value, so it has no mark.
       const moves = ["light", "media_player", "cover", "input_number", "number", "fan", "climate"];
       const fixed = (cfg, id) => cfg.read_only_slider === true || !moves.includes(String(id ?? "").split(".")[0]);
-      const rules = this.config.button_type === "slider" && fixed(this.config, entity) ? ["ha-card .bubble-button-card-container > .bubble-range-slider > .bubble-range-fill::after { display: none; }"] : [];
+      const rules = this.config.button_type === "slider" && fixed(this.config, entity) ? ["ha-card .bubble-button-card-container > .bubble-range-slider > .bubble-range-fill::after { display: none !important; }"] : [];
       org.items(this.config).forEach((item, i) => {
         if (item.sub_button_type !== "slider") return;
         const st = hass.states[item.entity ?? entity];
         const on = org.power(st);
-        if (fixed(item, item.entity ?? entity)) rules.push("ha-card .bubble-sub-button-slider-" + (i + 1) + " .bubble-range-fill::after { display: none; }");
+        if (fixed(item, item.entity ?? entity)) rules.push("ha-card .bubble-sub-button-slider-" + (i + 1) + " .bubble-range-fill::after { display: none !important; }");
         if (on === true) return;
         const sel = "ha-card .bubble-sub-button-slider-" + (i + 1) + " .bubble-range-value";
         rules.push(sel + " { font-size: 0 !important; }", sel + "::before { font-size: var(--org-sub-text, var(--ha-font-size-s)); }", sel + "::after { content: " + org.str(on === null ? "–" : org.word(hass, st)) + "; font-size: var(--org-sub-text, var(--ha-font-size-s)); }");
       });
       // A slider card without the Slider module has its icon and text on the track, so its fill is a tint under them, with the ink as its mark
+      if (this.config.button_type === "slider" && ![].concat(this.config.modules ?? []).includes("orimagi_slider")) {
+        const mark = "ha-card .bubble-button-card-container > .bubble-range-slider > .bubble-range-fill";
+        rules.push(mark + "::after { content: \"\"; position: absolute; top: calc(50% - 9px); right: var(--ha-space-2); width: 5px; height: 18px; background-color: var(--org-slider-mark); }",
+          mark + ".fill-orientation-right::after { right: auto; left: var(--ha-space-2); }",
+          mark + ":is(.fill-orientation-top, .fill-orientation-bottom)::after { top: auto; right: auto; left: calc(50% - 9px); width: 18px; height: 5px; }",
+          mark + ".fill-orientation-top::after { bottom: var(--ha-space-2); }",
+          mark + ".fill-orientation-bottom::after { top: var(--ha-space-2); }");
+      }
       if (this.config.button_type === "slider" && ![].concat(this.config.modules ?? []).includes("orimagi_slider")) rules.push("ha-card .bubble-button-card-container > .bubble-range-slider { --org-slider-fill: color-mix(in srgb, var(--eu-accent) var(--tint-strength), transparent); --org-slider-mark: var(--eu-ink); }");
       return rules.join("\n    ");
     })()}
@@ -1301,9 +1370,7 @@ orimagi_base:
       /* A compact card's icon has no background, so the icon itself starts at the padding and the name starts 12 px after it, as in a slim list */
       --org-tile-inset: calc(var(--org-pad) - (var(--org-tile-size) - var(--org-icon-size)) / 2);
       --org-text-gap: calc(var(--ha-space-3) - (var(--org-tile-size) - var(--org-icon-size)) / 2 - var(--ha-space-1));
-      --org-toggle-w: var(--tile-size);
-      --org-toggle-h: var(--icon-size-l);
-      --org-toggle-knob: var(--icon-size-s);` : ""}
+      --org-toggle-h: var(--icon-size-l);` : ""}
       ${card._org.opts.vertical ? "--org-row-height: auto; --org-tile-inset: 0px;" : ""}
     }
     .bubble-sub-button-icon {
@@ -1520,6 +1587,11 @@ orimagi_base:
     }
     ha-card .bubble-sub-button-container .bubble-sub-slider-wrapper.inline .bubble-sub-button-info-wrapper {
       display: none !important;
+    }
+    /* Without a value, the line runs to the end */
+    ha-card .bubble-sub-button-container .bubble-sub-slider-wrapper.inline .bubble-range-slider {
+      width: calc(100% - 12px) !important;
+      margin-inline: 6px !important;
     }` : ""}
     ${card._org.opts.vertical ? `
     ha-card .bubble-container {
@@ -1651,39 +1723,55 @@ orimagi_base:
       margin-inline-end: var(--org-toggle-gap) !important;
       inset-inline-end: 0 !important;
     }
+    /* A switch is EVA-UI's, 44 by 24 px: a frame and a square thumb. The sub-button around it keeps the row's height for a tap. */
     ha-card .bubble-sub-button${card._org.key} {
-      justify-content: flex-end;
+      position: relative;
+      flex-direction: row !important;
+      justify-content: flex-start !important;
       min-width: unset !important;
       width: var(--org-toggle-w) !important;
       height: var(--org-toggle-h) !important;
-      padding: var(--ha-space-1);
+      padding: 0 4px !important;
       border-radius: 0 !important;
-      background-color: transparent !important;
-      box-shadow: inset 0 0 0 var(--frame-width) var(--border-color);
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    ha-card .bubble-sub-button${card._org.key}::before {
+      content: "";
+      position: absolute;
+      box-sizing: border-box;
+      inset-inline: 0;
+      top: calc(50% - 12px);
+      height: 24px;
+      border: var(--frame-width) solid var(--switch-frame);
+      background-color: var(--eu-bg);
       transition: var(--transition-interactive);
     }
-    /* The thumb is a square in place of the sub-button's icon. Its side and its color both show the state. */
+    /* The thumb stands in for the sub-button's icon. Its side and its color both show the state. */
     ha-card .bubble-sub-button${card._org.key} .bubble-sub-button-icon {
       --mdc-icon-size: 0px !important;
+      position: relative;
       display: block !important;
       flex: none;
-      box-sizing: border-box;
       width: var(--org-toggle-knob) !important;
       height: var(--org-toggle-knob) !important;
-      padding: 2px;
       margin-inline-start: 0px !important;
-      background: currentColor content-box !important;
+      background: var(--switch-thumb) !important;
       opacity: 1 !important;
-      color: var(--secondary-text-color) !important;
       transition: all var(--duration-normal) var(--ease-standard);
     }
-    ${card._org.pills.length ? card._org.each(card._org.pills, "") + ` {
-      background-color: color-mix(in srgb, var(--eu-on) var(--tint-strength), transparent) !important;
-      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-on) !important;
+    @media (prefers-reduced-motion: reduce) {
+      ha-card .bubble-sub-button${card._org.key} .bubble-sub-button-icon {
+        transition: none;
+      }
+    }
+    ${card._org.pills.length ? card._org.each(card._org.pills, "::before") + ` {
+      border-color: var(--eu-on);
+      background-color: var(--switch-on-fill);
     }
     ` + card._org.each(card._org.pills, " .bubble-sub-button-icon") + ` {
-      margin-inline-start: calc(var(--org-toggle-w) - 2 * var(--ha-space-1) - var(--org-toggle-knob)) !important;
-      color: var(--eu-on) !important;
+      margin-inline-start: calc(var(--org-toggle-w) - 8px - var(--org-toggle-knob)) !important;
+      background: var(--switch-on-thumb) !important;
     }` : ""}` : `
     ${card._org.opts.frame ? `
     ha-card .bubble-sub-button-container {

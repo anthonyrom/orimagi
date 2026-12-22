@@ -49,7 +49,7 @@ window.__check = async () => {
     window.dispatchEvent(new Event('location-changed'));
   };
 
-  // Live sliders: every slider's fill is the theme's accent, also for a light, and its mark the theme's slider-mark. On a slider card without the Slider module, the icon and text lie on the track, so its fill is a tint of the accent and its mark the ink. Its track has a 2px edge inside it, and a value on it stands on a plate.
+  // Live sliders: every slider's fill is the theme's accent, also for a light, and its mark the theme's slider-mark. On a slider card without the Slider module, the icon and text lie on the track, so its fill is a tint of the accent and its mark the ink. A value and a master slider's name stand clear of the 5 px line.
   {
     const fails = [];
     let count = 0;
@@ -73,27 +73,30 @@ window.__check = async () => {
         if (fillColor !== live) fails.push(`${name}: the fill is ${fillColor}, expected the accent ${live}`);
         const mark = getComputedStyle(fill, '::after'), ink = resolve(fill, under ? 'var(--eu-ink)' : 'var(--slider-mark)');
         if (mark.display !== 'none' && mark.content !== 'none' && mark.backgroundColor !== ink) fails.push(`${name}: the mark is ${mark.backgroundColor}, expected the slider mark ${ink}`);
-        const value = fill.closest('[class*="bubble-sub-button-slider-"], .bubble-range-slider')?.parentElement?.querySelector('.bubble-range-value');
-        if (value?.textContent && visible(value) && /^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(value).backgroundColor)) fails.push(`${name}: its value lies on the fill without a plate`);
       }
     }
-    // A value, and a master slider's name, stay 8px clear of both ends of their track
+    // A value never lies on its line or its thumb: it stands above the line or after it
     for (const el of document.querySelectorAll('.shot bubble-card')) {
       for (const value of el.shadowRoot?.querySelectorAll('.bubble-range-value') ?? []) {
         if (!value.textContent.trim() || !visible(value)) continue;
         const row = value.closest('.bubble-sub-slider-wrapper, .bubble-container');
-        const track = row?.querySelector('.bubble-range-slider, [class*="bubble-sub-button-slider-"] .bubble-range-fill')?.closest('.bubble-range-slider, [class*="bubble-sub-button-slider-"]');
-        if (!track || !visible(track)) continue;
+        const track = value.closest('.bubble-range-slider') ?? row?.querySelector('.bubble-range-slider');
+        const fill = track?.querySelector('.bubble-range-fill');
+        if (!fill || !visible(track) || !el.config.modules?.length || track.matches('.is-color-slider')) continue;
+        if (track.matches('.bubble-button-card-container > *') && !el.config.modules.includes('orimagi_slider')) continue;
         const range = document.createRange();
         range.selectNodeContents(value);
         const text = range.getBoundingClientRect(), box = track.getBoundingClientRect();
         if (!text.width) continue;
-        const gap = Math.min(text.left - box.left, box.right - text.right);
-        if (gap < 7.5) fails.push(`${el.config.entity ?? el.config.card_type}: its value is ${r1(gap)} px from the end of its track, expected at least 8`);
+        const line = fill.getBoundingClientRect();
+        // The thumb is 18 px tall around the line's middle
+        const top = (line.top + line.bottom) / 2 - 9;
+        const after = text.left >= box.right + 5.5 || text.right <= box.left - 5.5;
+        if (!after && text.bottom > top + 2) fails.push(`${el.config.entity ?? el.config.card_type}: its value reaches ${r1(text.bottom - top)} px into its line`);
       }
     }
     if (!count) fails.push('no slider found on the sheet');
-    report('live sliders', fails, `${count} sliders have an accent fill and the theme\'s mark, also for lights, and their values stand on a plate, 8 px or more from the track\'s ends`);
+    report('live sliders', fails, `${count} sliders have an accent fill and the theme\'s mark, also for lights, and their values stand above or after the line`);
   }
 
   // Frames: a card has a 2px frame on the layer above its background, soft on a tile, and joined cards leave out the edges where they meet. Keys cast no shadow, because only what floats above the page may glow or cast one.
@@ -371,7 +374,7 @@ window.__check = async () => {
     report('frameless', fails, `${frameless.length} frameless card draws nothing behind its content, which reaches its edges, with one gap between its rows`);
   }
 
-  // Slider keys: on a standalone slider, the keys stand after the track, as tall as it and with its background, and the name stands before the value
+  // Slider keys: on a standalone slider, the keys stand after the track, as tall as it, with the subtle fill, and the name stands before the value
   {
     const fails = [];
     const sliders = origami.filter((c) => c.cfg.button_type === 'slider' && (c.cfg.modules || []).includes('orimagi_slider') && c.cfg.sub_button?.main?.length);
@@ -382,19 +385,20 @@ window.__check = async () => {
       if (!track || !keys.length) { fails.push(`card ${card.i}: no track or no key`); continue; }
       const t = track.getBoundingClientRect();
       const gap = length(card, 'var(--ha-space-2)');
-      if (!near(t.left, cb.left)) fails.push(`card ${card.i}: the track starts ${r1(t.left - cb.left)} px from the edge, expected 0`);
-      if (!near(keys[0].getBoundingClientRect().left - t.right, gap)) fails.push(`card ${card.i}: ${r1(keys[0].getBoundingClientRect().left - t.right)} px between the track and its key, expected ${r1(gap)}`);
+      // The track leaves 6 px at each end for half the thumb
+      if (!near(t.left - cb.left, 6)) fails.push(`card ${card.i}: the track starts ${r1(t.left - cb.left)} px from the edge, expected 6`);
+      if (!near(keys[0].getBoundingClientRect().left - t.right, gap + 6)) fails.push(`card ${card.i}: ${r1(keys[0].getBoundingClientRect().left - t.right)} px between the track and its key, expected ${r1(gap + 6)}`);
       if (!near(keys.at(-1).getBoundingClientRect().right, cb.right)) fails.push(`card ${card.i}: the last key ends ${r1(cb.right - keys.at(-1).getBoundingClientRect().right)} px from the edge, expected 0`);
       for (const key of keys) {
         const k = key.getBoundingClientRect();
         if (!near(k.height, t.height) || !near(k.width, t.height)) fails.push(`card ${card.i}: a key is ${r1(k.width)} × ${r1(k.height)} px, expected ${r1(t.height)} px square like the track`);
-        if (getComputedStyle(key).backgroundColor !== getComputedStyle(track).backgroundColor) fails.push(`card ${card.i}: a key's background ${getComputedStyle(key).backgroundColor} differs from the track's ${getComputedStyle(track).backgroundColor}`);
+        if (/^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(key).backgroundColor)) fails.push(`card ${card.i}: a key has no background`);
       }
       const before = getComputedStyle(card.root.querySelector('.bubble-range-value'), '::before').content;
       if (card.cfg.show_name === true && card.cfg.name && !before.includes(card.cfg.name)) fails.push(`card ${card.i}: the value does not start with the name ${card.cfg.name}`);
     }
     if (!sliders.length) fails.push('the sheet has no standalone slider with a key');
-    report('slider keys', fails, `${sliders.length} standalone slider has its keys after the track, as tall as it and with its background`);
+    report('slider keys', fails, `${sliders.length} standalone slider has its keys after the track, as tall as it and with its fill`);
   }
 
   // Scroll taps: a scrolling row reaches past its card only at its sides, so the card above keeps the taps on its own edge
@@ -650,14 +654,16 @@ window.__check = async () => {
     };
     const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     const look = (el) => {
-      const cs = getComputedStyle(el), after = getComputedStyle(el, '::after');
+      const cs = getComputedStyle(el), after = getComputedStyle(el, '::after'), before = getComputedStyle(el, '::before');
+      // A switch draws its frame and fill on ::before
+      const boxed = before.content !== 'none' && before.borderTopWidth !== '0px';
       const icon = el.querySelector('.bubble-sub-button-icon');
       return {
         at: icon ? icon.getBoundingClientRect().left - el.getBoundingClientRect().left : 0,
-        sign: after.content === 'none' ? '' : after.maskImage + after.webkitMaskImage,
+        sign: after.content === 'none' ? '' : after.maskImage + after.webkitMaskImage + after.backgroundPosition,
         text: el.textContent.replace(/\s+/g, ' ').trim(),
-        fill: light(cs.backgroundColor),
-        frame: light(cs.boxShadow.match(/(rgba?|color)\([^)]*\)/)?.[0] ?? 'transparent')
+        fill: light(boxed ? before.backgroundColor : cs.backgroundColor),
+        frame: light(boxed ? before.borderTopColor : cs.boxShadow.match(/(rgba?|color)\([^)]*\)/)?.[0] ?? 'transparent')
       };
     };
     for (const [kind, el] of made) {

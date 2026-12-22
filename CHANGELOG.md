@@ -9,16 +9,17 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 - Each theme has its own fonts. Add the stylesheet under **Add the font** in the README.
 - Cards have a 2px frame and keys no longer cast shadows.
 - Home Assistant 2025.9 or newer is needed.
-- In Mono, the mark at the end of a slider is dark. A slider card without the Slider module has a tinted fill, so its icon and text stay readable. Base is now 14.1.2.
+- A slider card without the Slider module has a tinted fill, so its icon and text stay readable.
 - Graph lines have colors by default, marks are square and `temperature` uses five theme colors.
 - Table values use the theme's readout type.
 - Tiles have a frame, and list signs are square.
 - Headers, their switches and tabs use the theme's label type, and chips have a frame.
-- Slider tracks have an edge, and values stand 8px or more from their ends. The Slider module needs Base 14.0.
+- The Slider module needs Base 14.0.
 - The play key and its progress ring are square, and a cover has a frame.
 - Buttons have a 2px frame and labels in the theme's label type. An active button is a solid fill in the accent, or in its own `color`, and no longer takes its entity's state color.
 - Pop-ups have square frames and an accent title. The backdrop only dims the page, without blur.
-- Slider fills are the accent color, switches are square, trays and tracks have an edge, and measured values use each theme's readout type.
+- Sliders are a thin line with a thumb, as in EVA-UI, with their value above or after the line. Switches are a square frame and thumb, also in a Slider row and a Tiles list. Slider is 1.17.0, Tiles 3.11.0 and Base 14.2.0.
+- Slider fills are the accent color, switches are square, trays have an edge, and measured values use each theme's readout type.
 
 ### Updating from Origami
 

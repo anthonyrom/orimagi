@@ -1,6 +1,6 @@
 orimagi_tiles:
   name: "Orimagi • Tiles"
-  version: "3.10.0"
+  version: "3.11.0"
   supported:
     - sub-buttons
   description: "Tiles turns a sub-buttons card into a grid of tiles, a scrolling row of tiles or a list of rows, each with an icon, a name and a state. A sign at a list row's end shows what a tap does, and rows can be slim or have dividers."
@@ -203,8 +203,6 @@ orimagi_tiles:
         chevron: mask("M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"),
         play: mask("M8,5.14V19.14L19,12.14L8,5.14Z"),
         stop: mask("M18,18H6V6H18V18Z"),
-        off: mask("M2,6H22V18H2ZM4,8V16H20V8ZM6,10H10V14H6Z"),
-        on: mask("M2,6H22V18H2ZM14,9V15H19V9Z")
       });
       // rule() returns a rule for the rows with these signs, or nothing when no row shows one of them
       const rule = (keys, end, start, body) => keys.split(" ").some((k) => signs[k].length) ? at(keys, end, start) + " { " + body + " }" : "";
@@ -359,11 +357,24 @@ orimagi_tiles:
     ${card._orgTi.sign.rule("open", "::after", "ha-card:dir(rtl) ", `scale: -1 1;`)}
     ${card._orgTi.sign.rule("run running", "::after", "", `--org-sign-icon: ${card._orgTi.sign.play};`)}
     ${card._orgTi.sign.rule("stop", "::after", "", `--org-sign-icon: ${card._orgTi.sign.stop};`)}
-    ${card._orgTi.sign.rule("switch", "::after", "", `--org-sign-icon: ${card._orgTi.sign.off};`)}
-    ${card._orgTi.sign.rule("on", "::after", "", `--org-sign-icon: ${card._orgTi.sign.on};`)}
+    /* A switch is EVA-UI's, as in Base: a 44 by 24 px frame and a square thumb, whose side and color show the state */
+    ${card._orgTi.sign.rule("switch on", "", "", `padding-inline-end: calc(var(--org-list-pad) + 44px + var(--org-sign-gap)) !important;`)}
+    ${card._orgTi.sign.rule("switch on", "::after", "", `--org-thumb: var(--switch-thumb); --org-thumb-x: 2px;
+      box-sizing: border-box;
+      inset-inline-end: var(--org-list-pad);
+      width: 44px;
+      height: 24px;
+      -webkit-mask: none;
+      mask: none;
+      border: var(--frame-width) solid var(--switch-frame);
+      background: linear-gradient(var(--org-thumb) 0 0) no-repeat var(--org-thumb-x) 50% / 16px 16px var(--eu-bg);
+      opacity: 1;`)}
+    ${card._orgTi.sign.rule("switch on", ":dir(rtl)::after", "", `--org-thumb-x: calc(100% - 2px);`)}
+    ${card._orgTi.sign.rule("on", "::after", "", `--org-thumb: var(--switch-on-thumb); --org-thumb-x: calc(100% - 2px); border-color: var(--eu-on); background-color: var(--switch-on-fill);`)}
+    ${card._orgTi.sign.rule("on", ":dir(rtl)::after", "", `--org-thumb-x: 2px;`)}
     ${card._orgTi.sign.rule("check", "::after", "", `--org-sign-icon: ${card._orgTi.sign.circle};`)}
     ${card._orgTi.sign.rule("checked", "::after", "", `--org-sign-icon: ${card._orgTi.sign.tick};`)}
-    ${card._orgTi.sign.rule("running stop on checked", "::after", "", `background-color: var(--primary-text-color); opacity: 1;`)}
+    ${card._orgTi.sign.rule("running stop checked", "::after", "", `background-color: var(--primary-text-color); opacity: 1;`)}
     /* A plus stands in the icon's place, at the same size, and turns into a check once the row is chosen */
     ${card._orgTi.sign.rule("add added", "", "", `padding-inline-start: calc(var(--org-list-pad) + var(--org-sign-col) + var(--ha-space-3)) !important;`)}
     ${card._orgTi.sign.rule("add added", " :is(.bubble-sub-button-icon, .bubble-sub-button-image)", "", `display: none !important;`)}
@@ -390,10 +401,10 @@ orimagi_tiles:
     }
     ${card._orgTi.sign.rule("check", ".org-pending-on::after", "", `--org-sign-icon: ${card._orgTi.sign.tick};`)}
     ${card._orgTi.sign.rule("checked", ".org-pending-off::after", "", `--org-sign-icon: ${card._orgTi.sign.circle};`)}
-    ${card._orgTi.sign.rule("switch", ".org-pending-on::after", "", `--org-sign-icon: ${card._orgTi.sign.on};`)}
-    ${card._orgTi.sign.rule("on", ".org-pending-off::after", "", `--org-sign-icon: ${card._orgTi.sign.off};`)}
-    ${card._orgTi.sign.rule("check switch", ".org-pending-on::after", "", `background-color: var(--primary-text-color); opacity: 1;`)}
-    ${card._orgTi.sign.rule("checked on", ".org-pending-off::after", "", `background-color: var(--secondary-text-color); opacity: var(--opacity-muted);`)}
+    ${card._orgTi.sign.rule("switch", ".org-pending-on::after", "", `--org-thumb-x: calc(100% - 2px); opacity: var(--opacity-muted);`)}
+    ${card._orgTi.sign.rule("on", ".org-pending-off::after", "", `--org-thumb-x: 2px; opacity: var(--opacity-muted);`)}
+    ${card._orgTi.sign.rule("check", ".org-pending-on::after", "", `background-color: var(--primary-text-color); opacity: 1;`)}
+    ${card._orgTi.sign.rule("checked", ".org-pending-off::after", "", `background-color: var(--secondary-text-color); opacity: var(--opacity-muted);`)}
     ${card._orgTi.sign.rule("add", ".org-pending-on::after", "", `--org-sign-icon: ${card._orgTi.sign.tick}; background-color: var(--primary-text-color);`)}
     ${card._orgTi.sign.rule("added", ".org-pending-off::after", "", `--org-sign-icon: ${card._orgTi.sign.plus}; background-color: var(--secondary-text-color);`)}
     ${card._orgTi.lines ? `

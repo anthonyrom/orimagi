@@ -317,8 +317,12 @@ Orimagi Original:
   eu-wide: "'Archivo', 'Montserrat', sans-serif"
   eu-type: "'Courier Prime', 'Montserrat', sans-serif"
   eu-mincho: "'Shippori Mincho B1', 'Montserrat', sans-serif"
-  # The mark at the end of a slider's fill. Mono's accent is nearly white, so its mark is dark.
+  # The controls. slider-mark fills a slider's thumb. A switch has a frame and a square thumb, and while on a fill behind it.
   slider-mark: 'var(--eu-ink)'
+  switch-frame: 'var(--eu-accent)'
+  switch-thumb: 'var(--eu-accent)'
+  switch-on-fill: 'color-mix(in srgb, var(--eu-on) 22%, transparent)'
+  switch-on-thumb: 'var(--eu-on)'
   label-spacing: '0.08em'
   readout-font: 'var(--eu-mono)'
   readout-weight: '400'
@@ -415,7 +419,11 @@ Orimagi Modern:
   eu-wide: "'Geist', 'Montserrat', sans-serif"
   eu-type: "'Geist Mono', 'Montserrat', sans-serif"
   eu-mincho: "'Shippori Mincho B1', 'Montserrat', sans-serif"
-  slider-mark: 'var(--eu-ink)'
+  slider-mark: 'var(--eu-accent)'
+  switch-frame: 'var(--eu-border)'
+  switch-thumb: 'var(--eu-muted)'
+  switch-on-fill: 'var(--eu-on)'
+  switch-on-thumb: 'var(--eu-surface)'
   label-spacing: '0.05em'
   readout-font: 'var(--eu-telop)'
   readout-weight: '600'
@@ -512,7 +520,11 @@ Orimagi Mono:
   eu-wide: "'Geist', 'Montserrat', sans-serif"
   eu-type: "'Geist Mono', 'Montserrat', sans-serif"
   eu-mincho: "'Shippori Mincho B1', 'Montserrat', sans-serif"
-  slider-mark: 'var(--eu-accent-ink)'
+  slider-mark: 'var(--eu-accent)'
+  switch-frame: 'var(--eu-border)'
+  switch-thumb: 'var(--eu-muted)'
+  switch-on-fill: 'var(--eu-on)'
+  switch-on-thumb: 'var(--eu-surface)'
   label-spacing: '0.05em'
   readout-font: 'var(--eu-telop)'
   readout-weight: '600'
