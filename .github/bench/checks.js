@@ -49,7 +49,7 @@ window.__check = async () => {
     window.dispatchEvent(new Event('location-changed'));
   };
 
-  // Live sliders: every slider's fill is the theme's accent, also for a light, and its mark the theme's slider-mark. Its track has a 2px edge inside it, and a value on it stands on a plate.
+  // Live sliders: every slider's fill is the theme's accent, also for a light, and its mark the theme's slider-mark. On a slider card without the Slider module, the icon and text lie on the track, so its fill is a tint of the accent and its mark the ink. Its track has a 2px edge inside it, and a value on it stands on a plate.
   {
     const fails = [];
     let count = 0;
@@ -68,9 +68,10 @@ window.__check = async () => {
         if (fill.closest('.is-color-slider') || !visible(fill)) continue;
         count++;
         const name = el.config.entity ?? el.config.card_type;
-        const fillColor = getComputedStyle(fill).backgroundColor, live = resolve(fill, 'var(--eu-accent)');
+        const under = !!fill.closest('.bubble-button-card-container > .bubble-range-slider') && !el.config.modules.includes('orimagi_slider');
+        const fillColor = getComputedStyle(fill).backgroundColor, live = resolve(fill, under ? 'color-mix(in srgb, var(--eu-accent) var(--tint-strength), transparent)' : 'var(--eu-accent)');
         if (fillColor !== live) fails.push(`${name}: the fill is ${fillColor}, expected the accent ${live}`);
-        const mark = getComputedStyle(fill, '::after'), ink = resolve(fill, 'var(--slider-mark)');
+        const mark = getComputedStyle(fill, '::after'), ink = resolve(fill, under ? 'var(--eu-ink)' : 'var(--slider-mark)');
         if (mark.display !== 'none' && mark.content !== 'none' && mark.backgroundColor !== ink) fails.push(`${name}: the mark is ${mark.backgroundColor}, expected the slider mark ${ink}`);
         const value = fill.closest('[class*="bubble-sub-button-slider-"], .bubble-range-slider')?.parentElement?.querySelector('.bubble-range-value');
         if (value?.textContent && visible(value) && /^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(value).backgroundColor)) fails.push(`${name}: its value lies on the fill without a plate`);

@@ -64,6 +64,8 @@ sections:
           main:
             - {entity: light.kitchen, sub_button_type: slider, always_visible: true}
         rows: 1
+      # A slider card without the Slider module, whose icon and text lie on its track
+      - {type: 'custom:bubble-card', card_type: button, button_type: slider, entity: light.kitchen, show_state: true, modules: [orimagi_base]}
       # Three compact rows in a stack that share one background
       - type: vertical-stack
         cards:

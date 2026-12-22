@@ -1,6 +1,6 @@
 orimagi_base:
   name: "Orimagi • Base"
-  version: "14.1.1"
+  version: "14.1.2"
   is_global: true
   supported:
     - button
@@ -1237,6 +1237,8 @@ orimagi_base:
         const sel = "ha-card .bubble-sub-button-slider-" + (i + 1) + " .bubble-range-value";
         rules.push(sel + " { font-size: 0 !important; }", sel + "::before { font-size: var(--org-sub-text, var(--ha-font-size-s)); }", sel + "::after { content: " + org.str(on === null ? "–" : org.word(hass, st)) + "; font-size: var(--org-sub-text, var(--ha-font-size-s)); }");
       });
+      // A slider card without the Slider module has its icon and text on the track, so its fill is a tint under them, with the ink as its mark
+      if (this.config.button_type === "slider" && ![].concat(this.config.modules ?? []).includes("orimagi_slider")) rules.push("ha-card .bubble-button-card-container > .bubble-range-slider { --org-slider-fill: color-mix(in srgb, var(--eu-accent) var(--tint-strength), transparent); --org-slider-mark: var(--eu-ink); }");
       return rules.join("\n    ");
     })()}
     ha-card .bubble-sub-slider-wrapper {
