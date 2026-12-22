@@ -1,6 +1,6 @@
 orimagi_media:
   name: "Orimagi • Media"
-  version: "5.12.2"
+  version: "5.13.0"
   supported:
     - media-player
   description: "Media styles media player cards. The speaker layout shows the music, the input and the cover in the icon, above the name, alone, behind the card or behind it and in the icon. The TV layout shows what plays or the running app. A play key shows the track's progress."
@@ -178,7 +178,7 @@ orimagi_media:
       const n = [].concat(m.show?.attributes?.group_members ?? []).length;
       org.readouts(hass, this.config, entity, () => n > 1 ? org.num(hass, n) : "", "members");
       c.members = org.classed(this.config, "members").map((sel) => "ha-card .bubble-sub-button" + sel);
-      // A ring around the play key shows how far the track has played
+      // A square ring around the play key shows how far the track has played
       c.play = play;
       // A play key whose disabled key is set rests in the quiet fill with the disabled color, as any control that cannot work. Base reads the sub-buttons' own keys before Media runs.
       const pn = play ? Number(play.match(/\d+/)[0]) : 0;
@@ -193,12 +193,15 @@ orimagi_media:
           const svg = document.createElementNS(ns, "svg");
           svg.setAttribute("viewBox", "0 0 64 64");
           ["org-ring-track", "org-ring-arc"].forEach((cls) => {
-            const circle = document.createElementNS(ns, "circle");
-            circle.setAttribute("cx", "32");
-            circle.setAttribute("cy", "32");
-            circle.setAttribute("r", "31");
-            circle.setAttribute("class", cls);
-            svg.appendChild(circle);
+            const rect = document.createElementNS(ns, "rect");
+            rect.setAttribute("x", "1");
+            rect.setAttribute("y", "1");
+            rect.setAttribute("width", "62");
+            rect.setAttribute("height", "62");
+            // With a path length of 1, the dashes count in shares of the track, and they start at the top left corner
+            rect.setAttribute("pathLength", "1");
+            rect.setAttribute("class", cls);
+            svg.appendChild(rect);
           });
           return svg;
         });
@@ -233,10 +236,9 @@ orimagi_media:
             const since = Date.parse(a.media_position_updated_at);
             const runs = moving(src);
             const p0 = Math.min(1, Math.max(0, (Number(a.media_position ?? 0) + (runs && Number.isFinite(since) ? (Date.now() - since) / 1000 : 0)) / length));
-            const full = 2 * Math.PI * 31;
-            arc.style.strokeDasharray = String(full);
-            arc.style.strokeDashoffset = String(full * (1 - p0));
-            if (runs && p0 < 1 && arc.animate) arc.animate([{ strokeDashoffset: full * (1 - p0) }, { strokeDashoffset: 0 }], { duration: (1 - p0) * length * 1000, easing: "linear", fill: "forwards" });
+            arc.style.strokeDasharray = "1";
+            arc.style.strokeDashoffset = String(1 - p0);
+            if (runs && p0 < 1 && arc.animate) arc.animate([{ strokeDashoffset: 1 - p0 }, { strokeDashoffset: 0 }], { duration: (1 - p0) * length * 1000, easing: "linear", fill: "forwards" });
           }
         }
       }
@@ -336,17 +338,16 @@ orimagi_media:
     ${card._orgM.playKey} > :not(.org-ring, ha-ripple) {
       grid-area: 1 / 1;
     }
-    /* The press feedback covers the round fill, and not the middle of the key's grid */
+    /* The press feedback covers the square fill, and not the middle of the key's grid */
     ${card._orgM.playKey} > ha-ripple {
       inset: calc((var(--org-play-ring) - var(--org-play)) / 2);
-      border-radius: 50%;
+      border-radius: 0;
     }
     ${card._orgM.playKey}::before {
       content: "";
       position: absolute;
       inset: calc((var(--org-play-ring) - var(--org-play)) / 2);
       z-index: -1;
-      border-radius: 50%;
       background-color: var(--fill-active);
     }
     ${card._orgM.playKey} .bubble-sub-button-icon:not(.hidden) {
@@ -364,10 +365,9 @@ orimagi_media:
       inset: 0;
       width: 100%;
       height: 100%;
-      rotate: -90deg;
       pointer-events: none;
     }
-    ha-card .bubble-sub-button${card._orgM.play} .org-ring circle {
+    ha-card .bubble-sub-button${card._orgM.play} .org-ring rect {
       fill: none;
       stroke-width: 2;
     }
@@ -375,8 +375,7 @@ orimagi_media:
       stroke: var(--fill-strong);
     }
     ha-card .bubble-sub-button${card._orgM.play} .org-ring-arc {
-      stroke: var(--fill-loud);
-      stroke-linecap: round;
+      stroke: var(--eu-accent);
     }` : ""}
     ${card._orgM.collapse && !card._orgM.on ? `
     .bubble-container,
@@ -392,6 +391,10 @@ orimagi_media:
     }
     ` : ""}
     ${card._org.cover(card._orgM.boxed ? card._orgM.art : null, "1", card.querySelector(".bubble-main-icon-container"))}
+    ${card._orgM.boxed && card._orgM.art ? `/* The cover has a frame, which lies over the picture */
+    ha-card .bubble-main-icon-container::before {
+      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border);
+    }` : ""}
     ${card._orgM.above ? `
     /* Above the name, the icon's box becomes a square cover as wide as the card's content, so a tap on the cover does what a tap on the icon does. Without a cover, it shows the card's icon. The name, the main sub-buttons and the rows below stay in their places, and the card grows with the cover. */
     .card-content,
