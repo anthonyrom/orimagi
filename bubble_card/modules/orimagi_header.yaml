@@ -1,6 +1,6 @@
 orimagi_header:
   name: "Orimagi • Header"
-  version: "3.9.4"
+  version: "3.10.0"
   supported:
     - separator
   description: "Header turns a separator card into a section header. The card's name is the title, and the sub-buttons are values beside it or above it, as text, chips, one switch or quiet tabs, and they can scroll sideways. Each value can have its own name, icon, colors and background."
@@ -187,6 +187,8 @@ orimagi_header:
       font-size: ${card._orgH.large ? "var(--ha-font-size-2xl)" : "var(--ha-font-size-l)"} !important;
       ${card._orgH.large ? "line-height: var(--ha-line-height-condensed) !important;" : ""}
       font-weight: var(--ha-font-weight-bold) !important;
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
       color: var(--primary-text-color) !important;
       overflow-x: clip;
       overflow-y: visible;
@@ -300,8 +302,8 @@ orimagi_header:
       gap: 0 !important;
       margin-inline-start: auto !important;
       padding: var(--ha-space-1) !important;
-      border-radius: var(--radius-control) !important;
       background-color: var(--fill-subtle) !important;
+      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border-soft);
       /* The track is a gray fill, so the chosen value in it has the chip shadow, as a key in a tray */
       --org-key-shadow: var(--tile-chip-shadow);
     }
@@ -311,7 +313,6 @@ orimagi_header:
       min-width: var(--control-height-icon) !important;
       height: var(--control-height-mini) !important;
       padding: 0 var(--ha-space-3) !important;
-      border-radius: calc(var(--radius-control) - var(--ha-space-1)) !important;
       background: transparent !important;
       box-shadow: none !important;
       color: var(--secondary-text-color) !important;
@@ -323,6 +324,10 @@ orimagi_header:
     }
     ha-card .bubble-sub-button-container .bubble-sub-button.bubble-action-enabled:active {
       transform: scale(var(--press-scale));
+    }
+    ha-card .bubble-sub-button-container .bubble-sub-button .bubble-sub-button-name-container {
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
     }
     ${card._org.fill(card._orgH.picked)}` : ""}
     ${card._orgH.tabs ? `
@@ -341,6 +346,8 @@ orimagi_header:
     }
     ha-card .bubble-sub-button-container .bubble-sub-button .bubble-sub-button-name-container {
       font-weight: inherit !important;
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
     }
     ha-card .bubble-sub-button-container .bubble-sub-button .bubble-sub-button-icon:not(.hidden) {
       margin: 0 !important;

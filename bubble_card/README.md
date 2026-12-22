@@ -1020,7 +1020,7 @@ sub_button:
 
 ### Header
 
-The Header module turns a separator card into a section header. The card's name is the title, and its sub-buttons are values beside or above it. It's not related to the Origami Header card from the dashboard setup.
+The Header module turns a separator card into a section header. The card's name is the title, and its sub-buttons are values beside or above it. It's not related to the Origami Header card from the dashboard setup. The title, a switch and tabs are in the theme's label type, and chips and the switch have a soft 2px frame.
 
 <img width="800" alt="Headers with text, a colored dot and chips, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-header.webp">
 
