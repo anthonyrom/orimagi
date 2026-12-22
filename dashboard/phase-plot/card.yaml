@@ -1,6 +1,7 @@
 type: custom:orimagi-phase-plot-card
 title: Temperature
 limit: 2
+replay: 24
 entities:
   - entity: sensor.living_room_temperature
     name: Living room

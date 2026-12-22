@@ -23,6 +23,10 @@ Several readings of one kind on one scale, such as every room's temperature, to 
 > [!TIP]
 > Zero is the average of the entities. `reference` sets it to a number, a sensor or a thermostat's setpoint, and `fallback` is the number used while that has none, such as when the heating is off. `limit` is how far from zero counts as off, 2 by default, and `range` fixes the ends of the scale.
 
+## Optional
+
+- **Replay**: Play and a timeline below the plot show how the readings got to where they are. `replay` is how many hours it covers, from Home Assistant's history. Delete `replay` to leave it out.
+
 ## Entities
 
 - `sensor.living_room_temperature`, `sensor.bedroom_temperature`, `sensor.kitchen_temperature` and `sensor.office_temperature`: a temperature in each room
