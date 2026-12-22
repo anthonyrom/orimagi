@@ -6,6 +6,7 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 
 - The modules are `orimagi_base`, `orimagi_button` and so on.
 - Three dark themes, Orimagi Original, Orimagi Modern and Orimagi Mono, with square corners. There is no light mode.
+- Each theme has its own fonts. Add the stylesheet under **Add the font** in the README.
 - Cards have a 2px frame and keys no longer cast shadows. Base is now 13.17.0.
 - Home Assistant 2025.9 or newer is needed.
 

@@ -32,4 +32,4 @@ SOFTWARE.
 
 ## Fonts
 
-The fonts are under the [SIL Open Font License 1.1](www/fonts/OFL.txt). Montserrat, in `www/fonts`, is copyright 2011 The Montserrat Project Authors.
+The fonts are under the [SIL Open Font License 1.1](www/fonts/OFL.txt). Montserrat, the fallback in `www/fonts`, is copyright 2011 The Montserrat Project Authors. The themes' own fonts load from Google Fonts and aren't part of this repository.

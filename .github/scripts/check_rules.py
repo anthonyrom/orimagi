@@ -113,6 +113,16 @@ for name, theme in themes.items():
             fail("themes/orimagi.yaml", f"{name} needs a hex color for {key}, not {value}")
 
 
+# Fonts: a theme can't load one, so every family it names is in the stylesheet that the README adds. Montserrat is the fallback.
+url = re.search(r"https://fonts\.googleapis\.com/css2\?\S+", (ROOT / "README.md").read_text(encoding="utf-8"))
+loaded = {name.replace("+", " ") for name in re.findall(r"family=([^:&]+)", url.group(0))} if url else set()
+for name, theme in themes.items():
+    for key, value in theme.items():
+        if re.fullmatch(r"eu-(telop|mono|display|serif|wide|type|mincho)", key):
+            if missing := sorted(set(re.findall(r"'([^']+)'", value)) - loaded - {"Montserrat"}):
+                fail("themes/orimagi.yaml", f"{name} names {', '.join(missing)}, which the README's stylesheet doesn't load")
+
+
 # No card-mod
 for path in [ROOT / "README.md", *sorted((ROOT / "dashboard").glob("**/*.yaml"))]:
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

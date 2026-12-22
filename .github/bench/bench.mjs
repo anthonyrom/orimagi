@@ -24,6 +24,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { fontsUrl, routeFonts, missingFonts } from './fonts.mjs';
 
 const BUBBLE_CARD = '3.4.3';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -254,13 +255,14 @@ customElements.define('hui-card', class extends HTMLElement {
 const page = (name) => `<!doctype html>
 <html lang="en"${argv.includes('--rtl') ? ' dir="rtl"' : ''}><head><meta charset="utf-8">
 <link rel="stylesheet" href="/local/fonts/montserrat.css">
+<link rel="stylesheet" href="${fontsUrl}">
 <style>
 :root {
 ${vars(defaults)}
 ${vars(tokens(name))}
 ${vars(rgb(tokens(name)))}
 }
-html, body { margin: 0; background: var(--dashboard-background); color: var(--primary-text-color); font-family: var(--ha-font-family-body); }
+html, body { margin: 0; background: var(--dashboard-background); color: var(--primary-text-color); font-family: var(--ha-font-family-body); line-height: var(--ha-line-height-normal); }
 .shot { box-sizing: border-box; padding: 16px; background: var(--dashboard-background); }
 .shot.popup { background: var(--popup-background); }
 /* A phone page is a sections view on a narrow screen. Home Assistant pads its top and bottom with the view's padding and the row gap,
@@ -310,6 +312,7 @@ const shapes = {};
 try {
   for (const theme of themes) {
     const context = await browser.newContext({ deviceScaleFactor: shot ? scenario.scale || 2 : 1, viewport: shot && scenario.viewport || { width: 1200, height: 1600 }, colorScheme: 'dark', timezoneId: 'UTC' });
+    await routeFonts(context);
     // A seeded Math.random, mulberry32, for cards that place things at random. Each script file draws from its own sequence,
     // so a card gets the same numbers however the other cards' calls interleave with its own.
     if (shot && scenario.seed !== undefined) await context.addInitScript((seed) => {
@@ -334,6 +337,8 @@ try {
     await p.goto(`http://127.0.0.1:${port}/?theme=${theme}`);
     await p.waitForFunction(() => window.__ready === true, null, { timeout: 30000 })
       .catch((e) => { throw new Error('The page did not finish: ' + (errors.join(' | ') || e.message)); });
+    const missing = await missingFonts(p, tokens(theme));
+    if (missing.length) errors.push(`${THEMES[theme]}: ${missing.join(', ')} didn't load from the stylesheet in README.md`);
     if (shot) {
       // With a seed, animations that count time in frames stand still once the page is ready, so what the seed placed stays in place.
       // advance first runs them for that many seconds, one frame of 1/60 s after the other, so a bird that appears after a few seconds is in the shot.
@@ -374,11 +379,18 @@ try {
       continue;
     }
     console.log(`\n${THEMES[theme]}`);
-    shapes[theme] = await p.evaluate(() => window.__shape());
     for (const r of await p.evaluate(() => window.__check())) {
       console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.name}: ${r.text}`);
       failed ||= !r.ok;
     }
+    // Each font has its own text widths, so the shapes are compared with the first theme's type in every theme
+    const type = Object.entries(tokens(themes[0])).filter(([k]) => /^(eu-(telop|mono|display|serif|wide|type|mincho)|label-spacing|readout-weight)$/.test(k));
+    await p.evaluate(async (type) => {
+      for (const [k, v] of type) document.documentElement.style.setProperty('--' + k, v);
+      await document.fonts.ready;
+      await new Promise((r) => setTimeout(r, 300));
+    }, type);
+    shapes[theme] = await p.evaluate(() => window.__shape());
     await context.close();
   }
   // Same shape: a theme sets color, type and finish, never shape or size
@@ -392,7 +404,7 @@ try {
         if (!a || !b || a.some((v, i) => Math.abs(v - b[i]) > 0.6)) fails.push(`${k}: ${first} ${a ?? 'missing'}, ${t} ${b ?? 'missing'}`);
       }
     }
-    console.log(`\n${fails.length ? 'FAIL' : 'ok  '}  same shape: ${fails.length ? fails.slice(0, 20).join('\n      ') : `${Object.keys(shapes[first]).length} shapes have the same height and place in every theme`}`);
+    console.log(`\n${fails.length ? 'FAIL' : 'ok  '}  same shape: ${fails.length ? fails.slice(0, 20).join('\n      ') : `${Object.keys(shapes[first]).length} shapes have the same height and place in every theme with the same type`}`);
     failed ||= fails.length > 0;
   }
 } finally {

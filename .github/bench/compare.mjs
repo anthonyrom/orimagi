@@ -13,6 +13,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { fontsUrl, routeFonts } from './fonts.mjs';
 
 const BUBBLE_CARD = '3.4.3';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -136,12 +137,13 @@ customElements.define('hui-card', class extends HTMLElement {
 const page = (tokens, name, rtl) => `<!doctype html>
 <html lang="en"${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8">
 <link rel="stylesheet" href="/local/fonts/montserrat.css">
+<link rel="stylesheet" href="${fontsUrl}">
 <style>
 :root {
 ${vars(defaults)}
 ${vars(tokens)}
 }
-html, body { margin: 0; background: var(--dashboard-background); color: var(--primary-text-color); font-family: var(--ha-font-family-body); }
+html, body { margin: 0; background: var(--dashboard-background); color: var(--primary-text-color); font-family: var(--ha-font-family-body); line-height: var(--ha-line-height-normal); }
 .shot { box-sizing: border-box; padding: 16px; background: var(--dashboard-background); }
 .shot.popup { background: var(--popup-background); }
 .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -219,6 +221,7 @@ for (const f of files) {
     for (const side of ['A', 'B']) {
       servers[side].scenario = scenario; servers[side].dir = path.dirname(path.resolve(f));
       const context = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 1200, height: 1600 }, colorScheme: 'dark', timezoneId: 'UTC' });
+      await routeFonts(context);
       await context.clock.setFixedTime(new Date(scenario.time ?? '2026-10-29T12:00:00Z'));
       const p = await context.newPage();
       const errors = [];

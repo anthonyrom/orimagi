@@ -44,18 +44,18 @@ Colors, sizes and frames in three dark themes. It needs Home Assistant 2025.9 or
 
 <br>
 
-The font is Montserrat.
+Each theme has its own type, and this one stylesheet loads all of it.
 
 1. Open [Resources](https://my.home-assistant.io/redirect/lovelace_resources/) and select **Add resource**.
 2. Paste this URL, choose **Stylesheet** and select **Create**.
 
    ```text
-   https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap
+   https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Barlow+Condensed:wght@500;700&family=Courier+Prime:wght@400;700&family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=League+Gothic&family=Newsreader:wght@600;700&family=Share+Tech+Mono&family=Shippori+Mincho+B1:wght@800&display=swap
    ```
 
 3. Reload the page.
 
-To load the font from Home Assistant instead of Google, copy [`www/fonts`](https://github.com/anthonyrom/orimagi/tree/main/www/fonts) to `/config/www/fonts` and use `/local/fonts/montserrat.css` as the URL.
+Montserrat stands in if these fonts can't load. To have it, copy [`www/fonts`](https://github.com/anthonyrom/orimagi/tree/main/www/fonts) to `/config/www/fonts` and add `/local/fonts/montserrat.css` as a second stylesheet.
 
 </details>
 

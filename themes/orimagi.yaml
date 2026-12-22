@@ -108,9 +108,10 @@ Orimagi Original:
     ha-font-size-xs: '14px'
 
     # Type
-    primary-font-family: "'Montserrat', sans-serif"
+    primary-font-family: 'var(--eu-telop)'
     ha-font-family-body: 'var(--primary-font-family)'
-    ha-font-family-code: 'var(--primary-font-family)'
+    ha-font-family-heading: 'var(--primary-font-family)'
+    ha-font-family-code: 'var(--eu-mono)'
     mdc-typography-font-family: 'var(--primary-font-family)'
     ha-font-weight-normal: '500'
     ha-font-weight-medium: '500'
@@ -118,6 +119,10 @@ Orimagi Original:
     ha-line-height-condensed: '1.1'
     ha-line-height-normal: '1.3'
     ha-line-height-expanded: '1.6'
+
+    # Type roles. Headings and labels are uppercase and tracked by the theme's label-spacing. Measured values use the
+    # theme's readout-font and readout-weight, with tabular numbers.
+    label-transform: 'uppercase'
 
     # Motion
     duration-fast: '120ms'
@@ -299,6 +304,18 @@ Orimagi Original:
   eu-glow: '0 0 12px rgba(240, 135, 36, 0.42)'
   eu-alert-glow: '0 0 14px rgba(227, 28, 24, 0.55)'
 
+  # Type
+  eu-telop: "'Barlow Condensed', 'Montserrat', sans-serif"
+  eu-mono: "'Share Tech Mono', 'Montserrat', sans-serif"
+  eu-display: "'League Gothic', 'Montserrat', sans-serif"
+  eu-serif: "'Newsreader', 'Montserrat', sans-serif"
+  eu-wide: "'Archivo', 'Montserrat', sans-serif"
+  eu-type: "'Courier Prime', 'Montserrat', sans-serif"
+  eu-mincho: "'Shippori Mincho B1', 'Montserrat', sans-serif"
+  label-spacing: '0.08em'
+  readout-font: 'var(--eu-mono)'
+  readout-weight: '400'
+
   # Accent
   primary-color: '#f08724'
   accent-color: '#f08724'
@@ -378,6 +395,18 @@ Orimagi Modern:
   eu-glow: '0 0 #0000'
   eu-alert-glow: '0 0 #0000'
 
+  # Type
+  eu-telop: "'Geist', 'Montserrat', sans-serif"
+  eu-mono: "'Geist Mono', 'Montserrat', sans-serif"
+  eu-display: "'Geist', 'Montserrat', sans-serif"
+  eu-serif: "'Geist', 'Montserrat', sans-serif"
+  eu-wide: "'Geist', 'Montserrat', sans-serif"
+  eu-type: "'Geist Mono', 'Montserrat', sans-serif"
+  eu-mincho: "'Shippori Mincho B1', 'Montserrat', sans-serif"
+  label-spacing: '0.05em'
+  readout-font: 'var(--eu-telop)'
+  readout-weight: '600'
+
   # Accent
   primary-color: '#d5b465'
   accent-color: '#d5b465'
@@ -456,6 +485,18 @@ Orimagi Mono:
   eu-blue: '#b4b4b4'
   eu-glow: '0 0 #0000'
   eu-alert-glow: '0 0 #0000'
+
+  # Type
+  eu-telop: "'Geist', 'Montserrat', sans-serif"
+  eu-mono: "'Geist Mono', 'Montserrat', sans-serif"
+  eu-display: "'Geist', 'Montserrat', sans-serif"
+  eu-serif: "'Geist', 'Montserrat', sans-serif"
+  eu-wide: "'Geist', 'Montserrat', sans-serif"
+  eu-type: "'Geist Mono', 'Montserrat', sans-serif"
+  eu-mincho: "'Shippori Mincho B1', 'Montserrat', sans-serif"
+  label-spacing: '0.05em'
+  readout-font: 'var(--eu-telop)'
+  readout-weight: '600'
 
   # Accent
   primary-color: '#e9e9e9'
