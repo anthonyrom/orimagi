@@ -1,6 +1,6 @@
 orimagi_base:
   name: "Orimagi • Base"
-  version: "14.2.0"
+  version: "14.3.0"
   is_global: true
   supported:
     - button
@@ -840,7 +840,10 @@ orimagi_base:
             if (!opt) return;
             const sel = scope + " .bubble-sub-button.bubble-sub-button-" + n;
             // On a slider that is always visible, the name stands before the value that Bubble Card writes, such as Gruppe · 20 % for the name Gruppe ·
-            if (has(opt.name) && item.sub_button_type === "slider" && item.always_visible) rules.push(scope + " .bubble-sub-button-slider-" + n + " .bubble-range-value::before { content: " + str(opt.name) + " \"\\a0 \"; }");
+            if (has(opt.name) && item.sub_button_type === "slider" && item.always_visible) rules.push(
+              scope + " .bubble-sub-button-slider-" + n + " .bubble-range-value::before { content: " + str(opt.name) + " \"\\a0 \"; text-transform: var(--label-transform); letter-spacing: var(--label-spacing); color: var(--eu-accent); }",
+              // The line ends before the name and the value
+              scope + " .bubble-sub-button-slider-" + n + " { --org-value-w: calc(56px + " + String(opt.name).length + "ch); }");
             else if (has(opt.name)) rules.push(...org.text(sel, item, opt.name, size));
             if (has(opt.color)) rules.push(sel + " .bubble-sub-button-icon:not(.hidden) { color: " + opt.color + " !important; }");
             if (has(opt.name_color)) rules.push(sel + " { color: " + opt.name_color + " !important; }");
@@ -943,7 +946,9 @@ orimagi_base:
           const pen = globalThis.__orimagiPen ?? (globalThis.__orimagiPen = document.createElement("canvas").getContext("2d"));
           const cs = getComputedStyle(el, pseudo);
           pen.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-          return { cs, width: (text) => pen.measureText(text).width };
+          // Uppercase and tracked text is wider than the letters that it holds
+          pen.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+          return { cs, width: (text) => pen.measureText(cs.textTransform === "uppercase" ? String(text).toUpperCase() : text).width };
         },
         // icon() shows an icon instead of the card's own, and without an icon it gives the card its own icon back
         icon: (el, icon) => {
@@ -1552,6 +1557,15 @@ orimagi_base:
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    ${(() => {
+      // The name of a slider or a switch is a label. A slider's name has the color of its line.
+      const slider = this.config.button_type === "slider" || (Array.isArray(this.config.sub_button) ? this.config.sub_button : this.config.sub_button?.main ?? []).some((item) => item.sub_button_type === "slider");
+      return slider || card._org.opts.toggle ? `.bubble-name {
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
+      ${slider ? "color: var(--eu-accent);" : ""}
+    }` : "";
+    })()}
     .bubble-state,
     .bubble-artist {
       ${card._org.opts.compact || card._org.opts.vertical ? "display: none !important;" : ""}

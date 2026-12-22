@@ -1,6 +1,6 @@
 orimagi_slider:
   name: "Orimagi • Slider"
-  version: "1.17.0"
+  version: "1.18.0"
   supported:
     - button
     - sub-buttons
@@ -67,7 +67,8 @@ orimagi_slider:
       const sb = this.config.sub_button;
       const on = org.power(hass.states[entity]);
       card._orgOne = {
-        name: own ? org.str(org.rename(own) ?? own) : "",
+        // The name stands beside the line, so a dot that led to the value goes
+        name: own ? org.str(String(org.rename(own) ?? own).replace(/\s*·\s*$/, "")) : "",
         // While the entity is off, the value is Home Assistant's word for off instead of 0 %, and while it is unavailable a dash, as on a slider sub-button
         off: on === true ? "" : org.str(on === null ? "–" : org.word(hass, hass.states[entity])),
         // The main sub-buttons stand after the track as keys
@@ -218,7 +219,13 @@ orimagi_slider:
       white-space: nowrap;
       font-size: var(--ha-font-size-m);
       font-weight: var(--ha-font-weight-medium);
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
       color: var(--primary-text-color);
+    }
+    /* A slider's name has the color of its line */
+    ha-card .bubble-sub-slider-wrapper.inline::before {
+      color: var(--eu-accent);
     }
     ${card._orgSl.rows}[data-org-scroll]::before {
       content: var(--org-name-loop, "");
@@ -288,22 +295,29 @@ orimagi_slider:
     .bubble-range-slider:not(.is-color-slider) {
       --org-line-y: calc(100% - 9px) !important;
     }
-    ${card._orgOne.name && card._orgOne.master ? `.bubble-range-slider::after {
+    ${card._orgOne.name ? `/* The name stands before the line, level with it. It takes no tap, because a tap beside the track would move the slider to its start. */
+    ha-card .bubble-container {
+      pointer-events: none;
+    }
+    ha-card .bubble-range-slider,
+    ha-card .bubble-sub-button-container {
+      pointer-events: auto;
+    }
+    ha-card .bubble-container::before {
       content: ${card._orgOne.name};
-      position: absolute;
-      top: 0;
-      inset-inline-start: 0;
-      max-width: 60%;
+      flex: 0 0 auto;
+      align-self: flex-end;
+      max-width: 40%;
+      margin-inline-end: var(--ha-space-2);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      line-height: var(--ha-line-height-normal);
-      font-size: var(--ha-font-size-m);
+      line-height: 18px;
+      font-size: ${card._orgOne.master ? "var(--ha-font-size-m)" : "var(--ha-font-size-s)"};
       font-weight: var(--ha-font-weight-medium);
-      color: var(--primary-text-color);
-      pointer-events: none;
-    }` : card._orgOne.name ? `.bubble-range-value::before {
-      content: ${card._orgOne.name} "\\a0";
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
+      color: var(--eu-accent);
     }` : ""}
     ${card._orgOne.off ? `.bubble-range-value {
       font-size: 0 !important;
@@ -315,8 +329,8 @@ orimagi_slider:
     .bubble-range-value::after {
       content: ${card._orgOne.off};
     }` : ""}
-    ${card._orgOne.keys ? `
-    /* The keys stand after the track, as tall as it and with its background, and the track ends before them. Bubble Card measures the track itself, so a drag still runs from one of its ends to the other, and a tap on a key never moves the slider. */
+    ${card._orgOne.keys || card._orgOne.name ? `
+    /* The name stands before the track and the keys after it, as tall as it and with its background, and the track ends before them. Bubble Card measures the track itself, so a drag still runs from one of its ends to the other, and a tap on a key never moves the slider. */
     ha-card .bubble-container {
       display: flex !important;
       gap: 0 !important;

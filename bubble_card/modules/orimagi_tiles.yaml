@@ -1,6 +1,6 @@
 orimagi_tiles:
   name: "Orimagi • Tiles"
-  version: "3.11.0"
+  version: "3.12.0"
   supported:
     - sub-buttons
   description: "Tiles turns a sub-buttons card into a grid of tiles, a scrolling row of tiles or a list of rows, each with an icon, a name and a state. A sign at a list row's end shows what a tap does, and rows can be slim or have dividers."
@@ -359,6 +359,8 @@ orimagi_tiles:
     ${card._orgTi.sign.rule("stop", "::after", "", `--org-sign-icon: ${card._orgTi.sign.stop};`)}
     /* A switch is EVA-UI's, as in Base: a 44 by 24 px frame and a square thumb, whose side and color show the state */
     ${card._orgTi.sign.rule("switch on", "", "", `padding-inline-end: calc(var(--org-list-pad) + 44px + var(--org-sign-gap)) !important;`)}
+    ${card._orgTi.sign.rule("switch on", " .bubble-sub-button-name-container", "", `text-transform: var(--label-transform); letter-spacing: var(--label-spacing);`)}
+    ${card._orgTi.sign.rule("switch on", " .bubble-sub-button-name-container::after", "", `text-transform: none; letter-spacing: normal;`)}
     ${card._orgTi.sign.rule("switch on", "::after", "", `--org-thumb: var(--switch-thumb); --org-thumb-x: 2px;
       box-sizing: border-box;
       inset-inline-end: var(--org-list-pad);

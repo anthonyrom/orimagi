@@ -374,7 +374,7 @@ window.__check = async () => {
     report('frameless', fails, `${frameless.length} frameless card draws nothing behind its content, which reaches its edges, with one gap between its rows`);
   }
 
-  // Slider keys: on a standalone slider, the keys stand after the track, as tall as it, with the subtle fill, and the name stands before the value
+  // Slider keys: on a standalone slider, the keys stand after the track, as tall as it, with the subtle fill, and the name stands before the track, where a tap moves nothing
   {
     const fails = [];
     const sliders = origami.filter((c) => c.cfg.button_type === 'slider' && (c.cfg.modules || []).includes('orimagi_slider') && c.cfg.sub_button?.main?.length);
@@ -385,8 +385,21 @@ window.__check = async () => {
       if (!track || !keys.length) { fails.push(`card ${card.i}: no track or no key`); continue; }
       const t = track.getBoundingClientRect();
       const gap = length(card, 'var(--ha-space-2)');
-      // The track leaves 6 px at each end for half the thumb
-      if (!near(t.left - cb.left, 6)) fails.push(`card ${card.i}: the track starts ${r1(t.left - cb.left)} px from the edge, expected 6`);
+      // The track leaves 6 px at each end for half the thumb, after the name if there is one
+      const container = card.root.querySelector('.bubble-container');
+      const name = getComputedStyle(container, '::before');
+      const named = card.cfg.show_name === true && !!card.cfg.name;
+      const lead = named ? parseFloat(name.width) + parseFloat(name.marginRight) : 0;
+      if (!near(t.left - cb.left, lead + 6)) fails.push(`card ${card.i}: the track starts ${r1(t.left - cb.left)} px from the edge, expected ${r1(lead + 6)}`);
+      // A name with a dot before the value in the card's config loses the dot
+      const text = String(card.cfg.name ?? '').replace(/\s*·\s*$/, '');
+      if (named && !name.content.includes(text)) fails.push(`card ${card.i}: the track has no name ${text} before it`);
+      // A hit test needs the card on screen
+      const scrolled = window.scrollY;
+      card.haCard.scrollIntoView({ block: 'center' });
+      const now = track.getBoundingClientRect();
+      if (named && card.root.elementFromPoint(now.left - lead / 2 - 6, now.bottom - 9) === container) fails.push(`card ${card.i}: a tap on the name reaches the slider`);
+      window.scrollTo(0, scrolled);
       if (!near(keys[0].getBoundingClientRect().left - t.right, gap + 6)) fails.push(`card ${card.i}: ${r1(keys[0].getBoundingClientRect().left - t.right)} px between the track and its key, expected ${r1(gap + 6)}`);
       if (!near(keys.at(-1).getBoundingClientRect().right, cb.right)) fails.push(`card ${card.i}: the last key ends ${r1(cb.right - keys.at(-1).getBoundingClientRect().right)} px from the edge, expected 0`);
       for (const key of keys) {
@@ -394,8 +407,6 @@ window.__check = async () => {
         if (!near(k.height, t.height) || !near(k.width, t.height)) fails.push(`card ${card.i}: a key is ${r1(k.width)} × ${r1(k.height)} px, expected ${r1(t.height)} px square like the track`);
         if (/^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(key).backgroundColor)) fails.push(`card ${card.i}: a key has no background`);
       }
-      const before = getComputedStyle(card.root.querySelector('.bubble-range-value'), '::before').content;
-      if (card.cfg.show_name === true && card.cfg.name && !before.includes(card.cfg.name)) fails.push(`card ${card.i}: the value does not start with the name ${card.cfg.name}`);
     }
     if (!sliders.length) fails.push('the sheet has no standalone slider with a key');
     report('slider keys', fails, `${sliders.length} standalone slider has its keys after the track, as tall as it and with its fill`);

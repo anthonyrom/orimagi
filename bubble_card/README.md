@@ -708,7 +708,7 @@ rows: 1
 
 Use `slider_value_position: hidden` to hide the number. When the entity is off, the value is Home Assistant's word for off, and a dash when it's unavailable.
 
-With `show_name: true`, the card's name comes before the value, as in Group · 30 %. The name can be a template. If it returns nothing, only the value shows. The main sub-buttons are keys after the track, as tall as the track and with its background. A tap on a key never moves the slider. This volume slider for a group of speakers has a key that switches to a view with each speaker's volume. The key shows only when the speaker plays in a group:
+With `show_name: true`, the card's name stands before the track, and a trailing `·` is left out. The name can be a template. If it returns nothing, only the value shows. The main sub-buttons are keys after the track, as tall as the track and with its background. A tap on a key never moves the slider. This volume slider for a group of speakers has a key that switches to a view with each speaker's volume. The key shows only when the speaker plays in a group:
 
 ```yaml
 type: custom:bubble-card
@@ -740,7 +740,7 @@ sub_button:
           option: Volume
 ```
 
-`master: true` under `orimagi_slider` is for a slider that sets a whole group, like one for all lamps above a row for each lamp. It's one step taller, with the name above the start of the line and the value above its end:
+`master: true` under `orimagi_slider` is for a slider that sets a whole group, like one for all lamps above a row for each lamp. It's one step taller, with the name before the line and the value above its end:
 
 ```yaml
 type: custom:bubble-card

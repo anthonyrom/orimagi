@@ -18,7 +18,7 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 - The play key and its progress ring are square, and a cover has a frame.
 - Buttons have a 2px frame and labels in the theme's label type. An active button is a solid fill in the accent, or in its own `color`, and no longer takes its entity's state color.
 - Pop-ups have square frames and an accent title. The backdrop only dims the page, without blur.
-- Sliders are a thin line with a thumb, as in EVA-UI, with their value above or after the line. Switches are a square frame and thumb, also in a Slider row and a Tiles list. Slider is 1.17.0, Tiles 3.11.0 and Base 14.2.0.
+- Sliders are a thin line with a thumb, as in EVA-UI, with their value above or after the line. Switches are a square frame and thumb, also in a Slider row and a Tiles list. Slider and switch names are uppercase, and a slider's name stands before its line in the accent. Slider is 1.18.0, Tiles 3.12.0 and Base 14.3.0.
 - Slider fills are the accent color, switches are square, trays have an edge, and measured values use each theme's readout type.
 
 ### Updating from Origami
