@@ -598,8 +598,8 @@ orimagi_base:
         img.src = art;
       };
       card._org = {
-        // The version is the version of these helpers and of the variables that Base sets. 12.5 added unframe() and shows(), 12.6 added backdrop(), 12.8 added the card padding in --org-pad, 12.9 added the width of a tray with three keys in --org-end-col and the color of an icon that is not lit in --org-chip-rest, and 13 added env, ctx, classed(), each(), fade() and pen(), 13.1 added layout() and later(), 13.2 added dropdown(), menu() and picker(), 13.3 added the height of a slider in a row with a name in --org-row-slider-h, 13.4 added pending(), 13.5 added the fill and the shadow of a key in --org-key-bg and --org-key-shadow, which fill() gives a filled control too, 13.6 added scroller(), 13.7 added chip(), and 13.8 added aria-pressed on the keys that show a graph's tab.
-        version: 13.8,
+        // The version is the version of these helpers and of the variables that Base sets. 12.5 added unframe() and shows(), 12.6 added backdrop(), 12.8 added the card padding in --org-pad, 12.9 added the width of a tray with three keys in --org-end-col and the color of an icon that is not lit in --org-chip-rest, and 13 added env, ctx, classed(), each(), fade() and pen(), 13.1 added layout() and later(), 13.2 added dropdown(), menu() and picker(), 13.3 added the height of a slider in a row with a name in --org-row-slider-h, 13.4 added pending(), 13.5 added the fill and the shadow of a key in --org-key-bg and --org-key-shadow, which fill() gives a filled control too, 13.6 added scroller(), 13.7 added chip(), 13.8 added aria-pressed on the keys that show a graph's tab, and 14 added the edge of a slider's track in --org-track-edge.
+        version: 14,
         // A module checks this to know that Base ran before it in the same render
         hass,
         look,
@@ -1137,6 +1137,8 @@ orimagi_base:
       /* Every line that divides, such as between the rows of a list or the segments of a bar, has this width and color */
       --org-line-width: 2px;
       --org-line-color: var(--fill-strong);
+      /* A slider's track has a soft edge inside it, so it keeps its size */
+      --org-track-edge: inset 0 0 0 var(--frame-width) var(--eu-border-soft);
     }`}
     ${card._org.fills === null ? "" : `
     ha-card {
@@ -1145,8 +1147,6 @@ orimagi_base:
       /* A slider shows a live value, so its fill is the accent in every theme, also for a light, whose own color stays on its icon. Both colors are important, so no module can recolor a slider, such as the Light module of earlier versions that is still installed. */
       --org-slider-fill: var(--eu-accent) !important;
       --org-slider-mark: var(--eu-ink) !important;
-      /* A track has a soft edge inside it, so it keeps its size */
-      --org-track-edge: inset 0 0 0 var(--frame-width) var(--eu-border-soft);
     }
     /* A slider's corners follow its height, which Bubble Card's custom_height can set for one slider */
     ha-card [class*="bubble-sub-button-slider-"] {

@@ -679,7 +679,7 @@ living_room_repeat:
 
 ### Slider
 
-The Slider module turns a slider button card into a standalone slider without icon or state, and it works with Base. On a sub-buttons card, slider sub-buttons become rows with a name, a track and a value. The name fills the first half of a row and the track the second. A row's track is 28 px tall, lower than a key, and rows are 12 px apart. A row's name has the size and weight of a name in a list. Row tracks have no grip that could run into the value. Every track has the subtle fill of a Button row's tiles. Values are inside their tracks, in medium weight.
+The Slider module turns a slider button card into a standalone slider without icon or state, and it works with Base. On a sub-buttons card, slider sub-buttons become rows with a name, a track and a value. The name fills the first half of a row and the track the second. A row's track is 28 px tall, lower than a key, and rows are 12 px apart. A row's name has the size and weight of a name in a list. Row tracks have no grip that could run into the value. Every track has the subtle fill of a Button row's tiles and a 2px edge inside it. Values are inside their tracks, in the theme's readout type, 8 px or more from the ends. A lit switch row's word is in the accent's ink.
 
 <img width="800" alt="A subwoofer level slider and a fan speed slider, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-slider.webp">
 
@@ -1782,6 +1782,7 @@ Base puts its helpers on `card._org` for the modules that run after it. A module
 - 13.5 for the fill and the shadow of a key in `--org-key-bg` and `--org-key-shadow`
 - 13.6 for `scroller()`
 - 13.7 for `chip()`
+- 14 for the edge of a slider's track in `--org-track-edge`
 
 | Helper | Description |
 | --- | --- |

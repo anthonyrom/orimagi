@@ -76,8 +76,23 @@ window.__check = async () => {
         if (value?.textContent && visible(value) && /^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(value).backgroundColor)) fails.push(`${name}: its value lies on the fill without a plate`);
       }
     }
+    // A value, and a master slider's name, stay 8px clear of both ends of their track
+    for (const el of document.querySelectorAll('.shot bubble-card')) {
+      for (const value of el.shadowRoot?.querySelectorAll('.bubble-range-value') ?? []) {
+        if (!value.textContent.trim() || !visible(value)) continue;
+        const row = value.closest('.bubble-sub-slider-wrapper, .bubble-container');
+        const track = row?.querySelector('.bubble-range-slider, [class*="bubble-sub-button-slider-"] .bubble-range-fill')?.closest('.bubble-range-slider, [class*="bubble-sub-button-slider-"]');
+        if (!track || !visible(track)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const text = range.getBoundingClientRect(), box = track.getBoundingClientRect();
+        if (!text.width) continue;
+        const gap = Math.min(text.left - box.left, box.right - text.right);
+        if (gap < 7.5) fails.push(`${el.config.entity ?? el.config.card_type}: its value is ${r1(gap)} px from the end of its track, expected at least 8`);
+      }
+    }
     if (!count) fails.push('no slider found on the sheet');
-    report('live sliders', fails, `${count} sliders have an accent fill and an ink mark, also for lights, and their values stand on a plate`);
+    report('live sliders', fails, `${count} sliders have an accent fill and an ink mark, also for lights, and their values stand on a plate, 8 px or more from the track\'s ends`);
   }
 
   // Frames: a card has a 2px frame on the layer above its background, soft on a tile, and joined cards leave out the edges where they meet. Keys cast no shadow, because only what floats above the page may glow or cast one.
