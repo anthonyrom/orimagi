@@ -14,7 +14,7 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 - Cards have a 2px frame and keys no longer cast shadows.
 - Home Assistant 2025.9 or newer is needed.
 - A slider card without the Slider module has a tinted fill, so its icon and text stay readable.
-- Graphs look like EVA-UI's area, line and bar charts, with axes from 120 px up. Bars of one unit stack, marks are square and `temperature` uses five theme colors. Update the theme with it. Graph is 1.11.0.
+- Graphs look like EVA-UI's area, line and bar charts, with axes from 120 px up. Bars of one unit stack, marks are square and `temperature` uses five theme colors. Its new `subtitle` and `description` options give a chart its heading. Update the theme with it. Graph is 1.11.0.
 - Tables look like EVA-UI's, with a frame, lines between rows, the mono type and, with the columns' new `title` option, a header row. Cells stand at the start and rows have no stripes unless `stripes` is on. Update the theme with it. Table is 1.7.0.
 - Tiles have a frame, and list signs are square.
 - Headers, their switches and tabs use the theme's label type, and chips have a frame.

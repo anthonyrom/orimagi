@@ -82,6 +82,14 @@ orimagi_graph:
                       value: grey
                     - label: Blue grey
                       value: blue-grey
+    - name: subtitle
+      label: "Subtitle to the right of the title, such as 電力消費"
+      selector:
+        text: {}
+    - name: description
+      label: "Line below the title"
+      selector:
+        text: {}
     - name: hours_to_show
       label: "Hours to show, up to 168"
       selector:
@@ -535,6 +543,7 @@ orimagi_graph:
         if (!st || !Number.isFinite(Number(st.state))) return st ? org.word(hass, st) : "";
         return unit === "%" ? org.num(hass, st.state, 0, "%") : /°/.test(unit) ? org.num(hass, st.state, 1) + "°" : org.num(hass, st.state, 0) + (unit ? " " + unit : "");
       };
+      card._orgGHead = Object.fromEntries(["subtitle", "description"].map((k) => [k, org.has(cfg[k]) && !bg ? org.str(String(cfg[k])) : null]));
       card._orgG = { keys: legendKeys, bg, look: legendKeys.map(({ k }) => ["solid", "dashed", "dotted"][Math.min(k, 2)] + " " + (hue(drawn[k].color) || "var(--org-graph-" + (Math.min(k, 2) + 1) + ")")), values: legendKeys.map(({ k }) => org.str(reading(drawn[k].id))) };
       g.ctx = { views, first, bg, el, svg, hass, num: org.num, keys: legendKeys, hue, number };
       g.draw = () => {
@@ -708,6 +717,9 @@ orimagi_graph:
         const top = bg ? H * 0.12 : axes ? (kind === "bar" ? 18 : marks ? 17 : 6) : r + 3 + (marks ? 14 : 0);
         const bottom = bg ? 0 : axes ? (kind === "bar" ? 38 : 28) : 3 + (marks ? 14 : 0);
         const ticks = kind === "line" ? 6 : 4;
+        // A chart with axes or a heading of its own also styles the card's title, after its kind
+        if (kind && (axes || (!bg && (org.has(cfg.subtitle) || org.has(cfg.description))))) el.dataset.chart = kind;
+        else delete el.dataset.chart;
         // A scale of round values that splits into equal ticks, from zero unless the values lie far above it
         const round = (lo, hi) => {
           if (lo >= 0 && lo < hi * 0.5) lo = 0;
@@ -1499,17 +1511,88 @@ orimagi_graph:
     ha-card .org-graph-time-line {
       fill: var(--chart-line-time);
     }
-    ha-card:has(.org-graph-tick, .org-graph-time) .bubble-name {
+    /* The heading, as EVA-UI's charts have it: the card's name as the title, a subtitle after it and a description below.
+       A bar or line chart frames the title and subtitle together, an area chart leaves them bare. */
+    ha-card:has(.org-graph[data-chart]) .bubble-name-container {
+      overflow: visible !important;
+      gap: 4px !important;
+    }
+    ha-card:has(.org-graph[data-chart]) .bubble-name {
+      display: block !important;
+      flex: none;
       align-self: flex-start;
       box-sizing: border-box;
       max-width: 100%;
-      padding: 2px 8px 2px 8px;
-      border: 2px solid var(--chart-title-frame);
-      box-shadow: var(--chart-title-glow);
+      color: var(--chart-title-ink) !important;
       font-family: var(--eu-telop);
-      font-weight: var(--ha-font-weight-bold);
+      font-size: var(--chart-title-size);
+      font-weight: var(--chart-title-weight);
+      line-height: 1.1;
       text-transform: var(--label-transform);
-      letter-spacing: var(--label-spacing);
+      letter-spacing: var(--chart-title-spacing);
+    }
+    ha-card:has(.org-graph[data-chart="bar"], .org-graph[data-chart="line"]) .bubble-name {
+      padding: var(--chart-box-padding);
+      border: var(--chart-box-width) solid var(--chart-box-frame);
+      border-radius: var(--chart-box-radius);
+      box-shadow: var(--chart-box-shadow);
+      color: var(--chart-box-ink) !important;
+      font-size: var(--chart-box-size);
+      letter-spacing: var(--chart-box-spacing);
+      text-shadow: var(--chart-box-text-shadow);
+    }
+    ${card._org.has(card._orgGHead?.subtitle) ? `ha-card:has(.org-graph[data-chart]) .bubble-name::after {
+      content: ${card._orgGHead.subtitle};
+      margin-inline-start: 10px;
+      color: var(--chart-sub-ink);
+      font-family: var(--eu-mincho);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-shadow: none;
+    }` : ""}
+    ${card._org.has(card._orgGHead?.description) ? `ha-card:has(.org-graph[data-chart]) .bubble-name-container::after {
+      content: ${card._orgGHead.description};
+      overflow: hidden;
+      color: var(--chart-desc-ink);
+      font-family: var(--eu-mono);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    ha-card:has(.org-graph[data-chart="bar"], .org-graph[data-chart="line"]) .bubble-name-container::after {
+      margin-top: 2px;
+      padding-inline-start: var(--chart-box-indent);
+      color: var(--chart-box-desc-ink);
+      font-family: var(--chart-box-desc-font);
+      font-size: 13px;
+      font-weight: var(--chart-box-desc-weight);
+    }` : ""}
+    /* Sub-buttons of a bar or line chart are its status boxes, stacked at the end */
+    ha-card:has(.org-graph[data-chart="bar"], .org-graph[data-chart="line"]) .bubble-sub-button-container {
+      flex-direction: column !important;
+      align-items: flex-end !important;
+      gap: 4px !important;
+    }
+    ha-card:has(.org-graph[data-chart="bar"], .org-graph[data-chart="line"]) .bubble-sub-button-container .bubble-sub-button {
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 2px 8px 2px 8px !important;
+      background-color: transparent !important;
+      border: var(--chart-tag-width) solid var(--chart-tag-frame);
+      border-radius: var(--chart-box-radius) !important;
+      box-shadow: var(--chart-tag-shadow) !important;
+      color: var(--chart-box-ink);
+    }
+    ha-card:has(.org-graph[data-chart="bar"], .org-graph[data-chart="line"]) .bubble-sub-button-container .bubble-sub-button-name-container {
+      color: var(--chart-box-ink);
+      font-family: var(--eu-telop);
+      font-size: var(--chart-tag-size);
+      font-weight: var(--chart-title-weight);
+      line-height: 1.2;
+      text-transform: var(--label-transform);
     }
     ha-card .org-graph.background .org-graph-state {
       opacity: .12;

@@ -1508,6 +1508,8 @@ The Graph module draws the history of one or more entities on a button card. Num
 | Option | Default | Description |
 | --- | --- | --- |
 | `entities` | The card's entity | The entities to draw. Each one is an entity ID, or a map with `entity` and any of `type`, `attribute`, `state`, `name` and `color`. Numbers draw a line and anything else its states, unless `type` is `line`, `bars` or `states`. A thermostat shows what it did, as in Home Assistant's history. As a line, it shows its temperature. |
+| `subtitle` | | Short text after the card's name, such as a Japanese title. |
+| `description` | | A line below the card's name. |
 | `hours_to_show` | `24` | How many hours the graph shows, up to 168. |
 | `position` | `bottom` | `bottom` puts the graph in a strip below the content. `background` puts it behind the content, as a faint area in the card's fill. |
 | `color` | By position | The graph's color: a theme color by name, like `orange`, `blue` or `primary`, or any CSS color. `temperature` colors by value with the theme's five temperature colors, from blue to orange, or from dark to light gray in Mono. The fill under the line gets the color too. Without it, each entity takes the next color of its chart. |
@@ -1532,6 +1534,8 @@ The Graph module draws the history of one or more entities on a button card. Num
 A key anywhere on the page with `tap_action: {action: fire-dom-event, graph_tab: <name>}` shows the tab of that name, e.g. a header with `value_style: tabs` over a graph with `tab_bar: false`. The tab switches in the browser, so no helper is needed. Each graph starts on its first tab.
 
 Each bar shows the share of its time step that the entity was on, or its mean value. Bar heights are relative to the highest bar. Behind a line, bars are faint. Bars of a meter that counts up, like energy in kWh, show how much it counted. Over three days or more, each bar is a day, from midnight to midnight. Lines with the same unit share a scale. Bars of the same unit stack. In Mono, a second line is dashed and a third is dotted. A card without an icon, a name or sub-buttons is only as tall as its graph, e.g. a graph under a heading.
+
+On a bar or line chart, main sub-buttons are status boxes beside the title.
 
 > **Colors.** The color names are the theme's shades, so `orange` or `blue` differs from theme to theme. A CSS color like `#C0935F` works too.
 
