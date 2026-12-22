@@ -136,6 +136,18 @@ Hides Home Assistant's header, with a menu in its place if wanted. This needs th
 
 Lights and other cards under one title, out of sight until needed. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/collapsible)
 
+### Phase plot
+
+<img width="800" alt="Four rooms' temperatures as lines that fan out from the average, one past the limit" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/phase-plot.webp">
+
+Every room's temperature on one scale, so the odd one out stands out. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/phase-plot)
+
+### Stat tile
+
+<img width="800" alt="A row of tiles with a temperature, a humidity and a power reading, one of them past its limit" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/stat-tile.webp">
+
+One reading in large type, with a warning when it's out of line. [More](https://github.com/anthonyrom/orimagi/tree/main/dashboard/stat-tile)
+
 ## Pop-ups
 
 ### Room

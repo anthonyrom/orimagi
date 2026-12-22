@@ -1,0 +1,10 @@
+type: custom:orimagi-stat-tile-card
+entity: sensor.living_room_temperature
+label: Living room
+caption: Temperature
+warn:
+  above: 24
+  below: 18
+alert:
+  above: 28
+  below: 15

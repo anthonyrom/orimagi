@@ -1,0 +1,12 @@
+type: custom:orimagi-phase-plot-card
+title: Temperature
+limit: 2
+entities:
+  - entity: sensor.living_room_temperature
+    name: Living room
+  - entity: sensor.bedroom_temperature
+    name: Bedroom
+  - entity: sensor.kitchen_temperature
+    name: Kitchen
+  - entity: sensor.office_temperature
+    name: Office
