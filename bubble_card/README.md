@@ -1496,7 +1496,7 @@ The office has no thermostat, so its temperature cell names its column. The [cli
 
 ### Graph
 
-The Graph module draws the history of one or more entities on a button card. Numbers show as a line or as bars, and states as faint blocks. The graph goes in a strip below the card's content, which makes the card taller. It can also go behind the content, as a faint area. Without settings, the first line is in the accent color, the second in blue and the third muted. A color, colors by value or state, a fixed scale or guide lines each need one option. The history comes from Home Assistant and updates with each new value. The line goes through every value and never past it, so a peak is drawn at its true height. A graph only appears once its data and its place haven't changed for a moment, so it doesn't move while the page builds. Then it fades in. If the history takes longer to load, a small ring spins in its place.
+The Graph module draws the history of one or more entities on a button card. Numbers show as an area chart, a line chart with `fill: none` or a bar chart with `type: bars`, after EVA-UI's charts. States show as faint blocks. The graph goes in a strip below the card's content, which makes the card taller. It can also go behind the content, as a faint area. Graphs of 120 px and more get axes with their values and times. A color, colors by value or state or a fixed scale each need one option. The history comes from Home Assistant and updates with each new value. The line goes through every value and never past it, so a peak is drawn at its true height. A graph only appears once its data and its place haven't changed for a moment, so it doesn't move while the page builds. Then it fades in. If the history takes longer to load, a small ring spins in its place.
 
 <img width="800" alt="A living room's last day in the temperature colors of the room cards, with the heating as blocks behind it and guide lines, and the energy of the last week as a bar for each day, in light and dark mode" src="https://raw.githubusercontent.com/anthonyrom/orimagi/main/images/v3/module-graph.webp">
 
@@ -1510,15 +1510,15 @@ The Graph module draws the history of one or more entities on a button card. Num
 | `entities` | The card's entity | The entities to draw. Each one is an entity ID, or a map with `entity` and any of `type`, `attribute`, `state`, `name` and `color`. Numbers draw a line and anything else its states, unless `type` is `line`, `bars` or `states`. A thermostat shows what it did, as in Home Assistant's history. As a line, it shows its temperature. |
 | `hours_to_show` | `24` | How many hours the graph shows, up to 168. |
 | `position` | `bottom` | `bottom` puts the graph in a strip below the content. `background` puts it behind the content, as a faint area in the card's fill. |
-| `color` | Accent, blue, muted | The graph's color: a theme color by name, like `orange`, `blue` or `primary`, or any CSS color. `temperature` colors by value with the theme's five temperature colors, from blue to orange, or from dark to light gray in Mono. The fill under the line gets the color too. |
+| `color` | By position | The graph's color: a theme color by name, like `orange`, `blue` or `primary`, or any CSS color. `temperature` colors by value with the theme's five temperature colors, from blue to orange, or from dark to light gray in Mono. The fill under the line gets the color too. Without it, each entity takes the next color of its chart. |
 | `colors` | | Custom colors, each a `color` with `from` or `state`. `from` colors everything from that value up, e.g. `red` from `3000` W. Below the lowest `from`, the graph looks as it would without `colors`. `state: heating` colors the blocks of that state. |
 | `min`, `max` | | Fixed ends of the scale for the first line's unit. `max` is also the top for bars without a line. Without them, the scale fits the values. |
-| `grid` | `false` | Guide lines at round values, each with its value, and one at each midnight unless each bar is a day. Below the content, the values are in a column at the end of the graph, so they never cover a line or a bar. `grid: [40, 60]` draws them at these values. |
+| `grid` | From 120 px | Axes: guide lines with their values, the times along the bottom and the chart's frame. `true` or `false` turns them on or off, and `grid: [40, 60]` draws the guide lines at these values. They never show behind the content. |
 | `extrema` | `false` | Marks the highest and the lowest value of the first line, with their values. |
 | `band` | | A faint area behind the lines, from one value to another, e.g. a good range with `from: 40` and `to: 60`. An optional `name` shows in small text at its start. The scale always shows the whole area. |
 | `values` | `false` | Shows each line's newest value in a column at the end of the graph, in the line's color. The graph narrows by that column. Values that would touch move apart. |
 | `height` | One tile and 16 px below, `50%` behind | The height of the graph. |
-| `fill` | `fade` | `fade`, `solid` or `none`, for the area under the first line. |
+| `fill` | `solid` | `solid` or `fade` draws an area chart, and `none` a line chart. |
 | `line` | `true` | The line on top of the area. |
 | `points` | `none` | `last` marks the newest value and `all` every value. |
 | `smooth` | `true` | With `false`, the line runs straight from value to value. |
@@ -1527,11 +1527,11 @@ The Graph module draws the history of one or more entities on a button card. Num
 | `tabs` | | Tabs in a bar below the graph. Each tab has a `name`, an `icon` and any of the options above, e.g. other `entities` or another `band`. While a tab shows, its options replace the card's. Only works below the content. |
 | `tab_bar` | `true` | With `false`, the graph has no tab bar, and keys elsewhere switch its tabs. |
 
-`entity` can also list several entities, which add up. Numbers add, and a state counts as one while it's on. Bars of thermostats then show how many of them heated. `state` sets the states that count as on, in place of on, heating, open and the like. A thermostat that reports no action, like heating, uses its mode instead, as in Home Assistant's history. An entry's `name` shows in a legend below the graph, at the end of the drawing, after a sample of its line, bars or blocks.
+`entity` can also list several entities, which add up. Numbers add, and a state counts as one while it's on. Bars of thermostats then show how many of them heated. `state` sets the states that count as on, in place of on, heating, open and the like. A thermostat that reports no action, like heating, uses its mode instead, as in Home Assistant's history. An entry's `name` shows in a legend below the graph, after a square in its color.
 
 A key anywhere on the page with `tap_action: {action: fire-dom-event, graph_tab: <name>}` shows the tab of that name, e.g. a header with `value_style: tabs` over a graph with `tab_bar: false`. The tab switches in the browser, so no helper is needed. Each graph starts on its first tab.
 
-Each bar shows the share of its time step that the entity was on, or its mean value. Bar heights are relative to the highest bar. Behind a line, bars are faint. Without a line, they're as strong as a line. Bars of a meter that counts up, like energy in kWh, show how much it counted. Over three days or more, each bar is a day, from midnight to midnight. Lines with the same unit share a scale. A second line is dashed and a third is dotted. A card without an icon, a name or sub-buttons is only as tall as its graph, e.g. a graph under a heading.
+Each bar shows the share of its time step that the entity was on, or its mean value. Bar heights are relative to the highest bar. Behind a line, bars are faint. Bars of a meter that counts up, like energy in kWh, show how much it counted. Over three days or more, each bar is a day, from midnight to midnight. Lines with the same unit share a scale. Bars of the same unit stack. In Mono, a second line is dashed and a third is dotted. A card without an icon, a name or sub-buttons is only as tall as its graph, e.g. a graph under a heading.
 
 > **Colors.** The color names are the theme's shades, so `orange` or `blue` differs from theme to theme. A CSS color like `#C0935F` works too.
 
