@@ -1,6 +1,6 @@
 name: Design
 
-# Once for each pull request, such as the release's from next, and once on main after a merge
+# Once for each pull request, and once on main after a merge
 on:
   pull_request:
     paths:

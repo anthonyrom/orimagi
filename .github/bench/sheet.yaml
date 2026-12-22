@@ -520,7 +520,7 @@ sections:
                 icon: "${states('media_player.living_room') === 'playing' ? 'mdi:music-note' : 'mdi:chevron-right'}"
           bottom:
             - {entity: sensor.living_room_humidity, show_icon: false}
-      # A Bubble card without Origami modules, which Base leaves alone
+      # A Bubble card without Orimagi modules, which Base leaves alone
       - type: custom:bubble-card
         card_type: button
         button_type: switch

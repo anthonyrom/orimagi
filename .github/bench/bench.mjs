@@ -1,4 +1,4 @@
-// Renders Bubble cards with the Origami modules and the theme in Chromium.
+// Renders Bubble cards with the Orimagi modules and the theme in Chromium.
 //
 //   node .github/bench/bench.mjs
 //     Renders sheet.yaml and checks the design rules. It takes a few seconds.

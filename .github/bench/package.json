@@ -1,6 +1,6 @@
 {
   "private": true,
-  "description": "Renders Bubble cards with the Origami modules and checks the design rules.",
+  "description": "Renders Bubble cards with the Orimagi modules and checks the design rules.",
   "dependencies": {
     "@mdi/js": "7.4.47",
     "js-yaml": "4.3.2",

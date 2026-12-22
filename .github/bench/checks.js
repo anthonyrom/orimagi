@@ -550,15 +550,15 @@ window.__check = async () => {
     report('joined cards', fails, `${count} joined cards share one background, with the card's padding at its ends and smaller gaps between their rows`);
   }
 
-  // Plain cards: Base does nothing on a card without an Origami module
+  // Plain cards: Base does nothing on a card without an Orimagi module
   {
     const fails = [];
     const plain = cards.filter((c) => !c.origami && c.root);
     for (const card of plain) {
-      if (card.el.card?._org || getComputedStyle(card.haCard).getPropertyValue('--org-pad').trim()) fails.push(`card ${card.i}: Base styled a card without an Origami module`);
+      if (card.el.card?._org || getComputedStyle(card.haCard).getPropertyValue('--org-pad').trim()) fails.push(`card ${card.i}: Base styled a card without an Orimagi module`);
     }
-    if (!plain.length) fails.push('the sheet has no card without an Origami module');
-    report('plain cards', fails, `Base leaves ${plain.length} card without an Origami module alone`);
+    if (!plain.length) fails.push('the sheet has no card without an Orimagi module');
+    report('plain cards', fails, `Base leaves ${plain.length} card without an Orimagi module alone`);
   }
 
   // Hidden cards: a card whose hidden is true hides itself as Home Assistant lets a card do, so its stack gives it no space and no gap, and it stays on the page to see the state that shows it again
