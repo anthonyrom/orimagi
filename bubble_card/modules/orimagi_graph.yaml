@@ -1,6 +1,6 @@
 orimagi_graph:
   name: "Orimagi • Graph"
-  version: "1.9.1"
+  version: "1.10.0"
   supported:
     - button
   description: "Graph draws the history of entities on a button card as calm lines, bars or states, below the content or behind it. Entities can add up, such as thermostats that heat. Colors, a scale, guide lines, a good range, the newest values, a legend and tabs each take one option."
@@ -536,7 +536,7 @@ orimagi_graph:
         if (!st || !Number.isFinite(Number(st.state))) return st ? org.word(hass, st) : "";
         return unit === "%" ? org.num(hass, st.state, 0, "%") : /°/.test(unit) ? org.num(hass, st.state, 1) + "°" : org.num(hass, st.state, 0) + (unit ? " " + unit : "");
       };
-      card._orgG = { keys: legendKeys, bg, look: legendKeys.map(({ k }) => ["solid", "dashed", "dotted"][Math.min(k, 2)] + " " + (hue(drawn[k].color) || "var(--org-graph-key)")), values: legendKeys.map(({ k }) => org.str(reading(drawn[k].id))) };
+      card._orgG = { keys: legendKeys, bg, look: legendKeys.map(({ k }) => ["solid", "dashed", "dotted"][Math.min(k, 2)] + " " + (hue(drawn[k].color) || "var(--org-graph-" + (Math.min(k, 2) + 1) + ")")), values: legendKeys.map(({ k }) => org.str(reading(drawn[k].id))) };
       g.ctx = { views, first, bg, el, svg, hass, num: org.num, keys: legendKeys, hue, number };
       g.draw = () => {
         if (g.raf) return;
@@ -723,10 +723,9 @@ orimagi_graph:
         let plotW = W;
         const x = (t) => ((t - from) / span) * (plotW - right);
 
-        // Colors by value, each from its value up: the temperature colors of the room cards, in Celsius, or own colors. Below
+        // Colors by value, each from its value up: the theme's five temperature colors, from 15, 18.5, 24 and 28 °C, or own colors. Below
         // the first own color, a value keeps the graph's own look, written as null. Own colors can also name a state, such as heating.
-        const TEMP = [[-Infinity, "#728FA8"], [12, "#7C97A9"], [15, "#8BA2A8"], [17, "#9AAEA3"], [18.5, "#88A37E"], [22, "#99A677"], [24, "#AEA76F"],
-          [25, "#BB9F68"], [26, "#C0935F"], [27, "#BF8A5F"], [28, "#BB7E5D"], [29, "#B3735C"], [30.5, "#AA6A5A"], [32, "#9C6056"]];
+        const TEMP = [-Infinity, 15, 18.5, 24, 28].map((v, i) => [v, "var(--temp-" + (i + 1) + ")"]);
         const own = [].concat(cfg.colors ?? []);
         const OWN = own.filter((c) => Number.isFinite(number(c?.from)) && c.color).map((c) => [number(c.from), hue(c.color)]).sort((a, b) => a[0] - b[0]);
         const STATE = new Map(own.filter((c) => c?.state !== undefined && c.color).map((c) => [String(c.state).toLowerCase(), hue(c.color)]));
@@ -742,14 +741,12 @@ orimagi_graph:
           defs.append(grad);
           return "url(#" + id + ")";
         };
-        // Graphs stay neutral, as Orimagi's controls do, and a second and a third line are dashed and dotted. Their quiet look
-        // comes from these default colors: a line a little darker than the fill under it, a stronger dot for the last value, soft
-        // bars and soft blocks for states, with the heat color while heating and the cool color while cooling. A color replaces them.
+        // A first line is in the accent, a second in blue and a third muted, and the second and third are also dashed and dotted.
+        // Bars and blocks for states stay soft, with the heat color while heating and the cool color while cooling. A color replaces them.
         // Bars without a line are the graph itself, so they are as strong as a line.
         const mix = (c, pct) => "color-mix(in srgb, " + c + " " + pct + "%, transparent)";
         const INK = "var(--primary-text-color)";
-        const LINE = mix(INK, 24);
-        const DOT = mix(INK, 45);
+        const series_color = (k) => "var(--org-graph-" + (Math.min(Math.max(k, 0), 2) + 1) + ")";
         const BAR = mix(INK, bg ? 5 : lines.length ? 10 : 22);
         const TINT = { heating: "var(--heat-color)", preheating: "var(--heat-color)", defrosting: "var(--heat-color)", cooling: "var(--state-climate-cool-color)" };
 
@@ -758,7 +755,7 @@ orimagi_graph:
         if (legendBox) {
           const items = series.filter((s) => s.name).map((s) => {
             const plain = hue(s.color);
-            if (s.type === "line") return { name: s.name, k: Math.min(Math.max(lines.findIndex((l) => l.i === s.i), 0), 2), c: plain ?? "var(--org-graph-key)" };
+            if (s.type === "line") return { name: s.name, k: Math.min(Math.max(lines.findIndex((l) => l.i === s.i), 0), 2), c: plain ?? series_color(lines.findIndex((l) => l.i === s.i)) };
             // Blocks without a color have the color of their state, such as the heat color for a thermostat that heats
             const tint = s.parts.some((p) => p.mode) || s.on !== ON ? s.on.map((x) => TINT[x]).find(Boolean) : null;
             return { name: s.name, type: s.type, c: plain ?? (s.type === "bars" ? BAR : tint ?? INK) };
@@ -844,7 +841,7 @@ orimagi_graph:
           if (!real.length) return null;
           const v = real[real.length - 1][1];
           const sc = stopsOf(l, l.unit);
-          const c = (sc ? colorAt(sc, v) : null) ?? hue(l.color);
+          const c = (sc ? colorAt(sc, v) : null) ?? hue(l.color) ?? series_color(lines.indexOf(l));
           const text = make("text", { class: "org-graph-value", x: 0, y: 0, "dominant-baseline": "central" }, c ? { color: c } : {});
           text.textContent = label(v, l.unit, digitsOf(v, l.unit));
           labelsG.append(text);
@@ -906,7 +903,7 @@ orimagi_graph:
             if (!v || v <= 0) return;
             const x0 = x(a), x1 = x(b), w = x1 - x0, gap = Math.min(Math.max(w * 0.22, 1), 4);
             const h = Math.max(H - y(v), 1.5);
-            barsG.append(make("rect", { class: "org-graph-bar", x: f(x0 + gap / 2), y: f(H - h), width: f(Math.max(w - gap, 1)), height: f(h + 3), rx: f(Math.min(2.5, (w - gap) / 2)) }, { fill: (sc && colorAt(sc, v)) || color }));
+            barsG.append(make("rect", { class: "org-graph-bar", x: f(x0 + gap / 2), y: f(H - h), width: f(Math.max(w - gap, 1)), height: f(h + 3) }, { fill: (sc && colorAt(sc, v)) || color }));
           });
         });
 
@@ -919,7 +916,7 @@ orimagi_graph:
           const put = () => {
             if (!run?.c) return;
             const w = Math.max(x(run.t1) - x(run.t0), 1);
-            barsG.append(make("rect", { class: "org-graph-state", x: f(x(run.t0)), y: f(y0), width: f(w), height: f(h), rx: f(Math.min(2.5, w / 2)) }, { fill: run.c }));
+            barsG.append(make("rect", { class: "org-graph-state", x: f(x(run.t0)), y: f(y0), width: f(w), height: f(h) }, { fill: run.c }));
           };
           for (const st of steps(s)) {
             const key = String(st.v ?? "").toLowerCase();
@@ -978,10 +975,10 @@ orimagi_graph:
           const y = l.grp.y;
           const sc = stopsOf(l, l.unit);
           const plain = hue(l.color);
-          // A line takes its color in full, and the area under it a tenth of it, a fifth behind the content, where a neutral
-          // area takes the card's own fill instead
-          const stroke = (c) => c ?? plain ?? LINE;
-          const tint = (c) => ((c ??= plain) ? mix(c, bg ? 20 : 10) : bg ? "var(--fill-subtle)" : mix(INK, 10));
+          // A line takes its color in full, and the area under it a tenth of it, a fifth behind the content, where an area
+          // in the default color takes the card's own fill instead
+          const stroke = (c) => c ?? plain ?? series_color(k);
+          const tint = (c) => ((c ??= plain) ? mix(c, bg ? 20 : 10) : bg ? "var(--fill-subtle)" : mix(series_color(k), 10));
           const paint = sc ? gradient(uid + "c" + k, sc.map(([v, c]) => [v, stroke(c)]), y) : stroke(null);
           const area = sc ? gradient(uid + "a" + k, sc.map(([v, c]) => [v, tint(c)]), y) : tint(null);
           // A gap in the history, such as while the entity was unavailable, splits the line
@@ -1001,8 +998,8 @@ orimagi_graph:
           }
           const real = l.pts.filter(([, v]) => v !== null && Number.isFinite(v));
           const dot = (t, v, cls, rr) => {
-            const c = (sc && colorAt(sc, v)) || plain || DOT;
-            dotsG.append(make("circle", { class: cls, cx: f(x(t)), cy: f(y(v)), r: rr }, { fill: c }));
+            const c = (sc && colorAt(sc, v)) || plain || series_color(k);
+            dotsG.append(make("rect", { class: cls, x: f(x(t) - rr), y: f(y(v) - rr), width: f(2 * rr), height: f(2 * rr) }, { fill: c }));
           };
           if (points === "all") real.slice(1, -1).forEach(([t, v]) => dot(t, v, "org-graph-point", Math.max(r - 1.5, 1.5)));
           if (points !== "none" && real.length) {
@@ -1061,7 +1058,7 @@ orimagi_graph:
             keys();
             const still = cfg.animate !== true || matchMedia("(prefers-reduced-motion: reduce)").matches;
             if (!still && svg.animate) {
-              const ease = "cubic-bezier(.22, 1, .36, 1)";
+              const ease = getComputedStyle(card).getPropertyValue("--ease-standard").trim() || "ease-out";
               svg.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: 1100, easing: ease });
               for (const n of [dotsG, labelsG]) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 850, easing: ease, fill: "backwards" });
             }
@@ -1079,6 +1076,9 @@ orimagi_graph:
     ha-card {
       /* A line's sample in the legend is as dark as the dot on its newest value, so its dashes show on the small key */
       --org-graph-key: color-mix(in srgb, var(--primary-text-color) 45%, transparent);
+      --org-graph-1: var(--eu-accent);
+      --org-graph-2: var(--eu-blue);
+      --org-graph-3: var(--eu-muted);
       /* The tabs are a tray of keys, as a small switch of Button is: keys as tall as a button, with 8 px of track around them. Base's sub_button_height sets the keys' height. */
       --org-graph-tab-h: calc(${card._org.opts?.sub || "var(--control-height-icon)"} + var(--ha-space-2));
       /* The legend is one line of small text above the graph */
@@ -1115,14 +1115,14 @@ orimagi_graph:
     ha-card .org-graph > svg {
       display: block;
       overflow: visible;
-      transition: opacity var(--duration-normal) ease;
+      transition: opacity var(--duration-normal) var(--ease-standard);
     }
     @media (prefers-reduced-motion: reduce) {
       ha-card .org-graph > svg {
         transition: none;
       }
     }
-    /* The tabs are a tray: a gray track with the names of the tabs, and the shown tab only bolder and at full strength */
+    /* The tabs are a tray with a soft frame, and the shown tab is a solid accent key */
     ha-card .org-graph-tabs {
       display: flex;
       box-sizing: border-box;
@@ -1130,8 +1130,8 @@ orimagi_graph:
       /* The graph reaches the card's edges, and the bar keeps the card's padding, as a row of buttons does */
       margin: var(--ha-space-3) var(--org-pad) var(--org-pad) var(--org-pad);
       padding: var(--ha-space-2) var(--ha-space-2) var(--ha-space-2) var(--ha-space-2);
-      border-radius: calc(var(--org-graph-tab-h) * var(--radius-ratio));
       background-color: var(--fill-subtle);
+      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border-soft);
       pointer-events: auto;
     }
     ha-card .org-graph-tab {
@@ -1144,13 +1144,15 @@ orimagi_graph:
       margin: 0;
       padding: 0 calc(var(--ha-space-4) - 2px) 0 calc(var(--ha-space-4) - 2px);
       border: none;
-      border-radius: calc(var(--org-graph-tab-h) * var(--radius-ratio) - var(--ha-space-2));
+      border-radius: 0;
       background: transparent;
       color: var(--primary-text-color);
       opacity: var(--opacity-muted);
       font-family: var(--ha-font-family-body);
-      font-size: var(--ha-font-size-s);
+      font-size: calc(var(--ha-font-size-s) - 2px);
       font-weight: var(--ha-font-weight-medium);
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
       cursor: pointer;
       --mdc-icon-size: var(--icon-size-2xs);
       -webkit-tap-highlight-color: transparent;
@@ -1162,6 +1164,8 @@ orimagi_graph:
     }
     ha-card .org-graph-tab[aria-pressed="true"] {
       opacity: 1;
+      background: var(--eu-accent);
+      color: var(--eu-accent-ink);
       font-weight: var(--ha-font-weight-bold);
     }
     /* The legend names the entries in one line below the graph, at the end of the drawing, each after a sample of its line, its bars or its blocks. At the bottom of the card, it keeps the card's padding below it. */
@@ -1195,7 +1199,6 @@ orimagi_graph:
       flex: none;
       width: var(--dot-size);
       height: var(--dot-size);
-      border-radius: calc(var(--dot-size) * var(--radius-ratio));
     }
     ha-card .org-graph-swatch-state {
       opacity: .25;
@@ -1212,7 +1215,7 @@ orimagi_graph:
       width: var(--icon-size-s);
       height: var(--icon-size-s);
       margin: calc(var(--icon-size-s) / -2) 0 0 calc(var(--icon-size-s) / -2);
-      animation: org-graph-appear var(--duration-normal) ease 400ms both;
+      animation: org-graph-appear var(--duration-normal) var(--ease-standard) 400ms both;
     }
     ha-card .org-graph[data-wait] > .org-graph-wait {
       display: block;
@@ -1228,7 +1231,7 @@ orimagi_graph:
       fill: none;
       stroke: var(--org-graph-key);
       stroke-width: var(--org-line-width);
-      stroke-linecap: round;
+      stroke-linecap: butt;
       stroke-dasharray: 34 17;
     }
     @keyframes org-graph-turn {
@@ -1272,18 +1275,18 @@ orimagi_graph:
     ha-card .org-graph-line {
       fill: none;
       stroke-width: var(--org-line-width);
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      stroke-linecap: butt;
+      stroke-linejoin: miter;
     }
     ha-card .org-graph-line-1 {
       stroke-dasharray: 4 4;
     }
     ha-card .org-graph-line-2 {
-      stroke-dasharray: 1 4;
+      stroke-dasharray: 2 4;
     }
     /* Guide lines are hairlines, fainter than any line of the graph */
     ha-card .org-graph-guide {
-      stroke: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      stroke: var(--eu-border-soft);
       stroke-width: 1px;
       shape-rendering: crispEdges;
     }
@@ -1298,9 +1301,9 @@ orimagi_graph:
     ha-card .org-graph-value {
       color: var(--secondary-text-color);
       fill: currentColor;
-      font-family: var(--ha-font-family-body);
+      font-family: var(--readout-font);
       font-size: var(--ha-font-size-s);
-      font-weight: var(--ha-font-weight-bold);
+      font-weight: var(--readout-weight);
       font-variant-numeric: tabular-nums;
     }
     ha-card .org-graph-label {
