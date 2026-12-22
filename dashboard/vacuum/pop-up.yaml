@@ -10,12 +10,12 @@ button_type: name
 show_icon: false
 with_bottom_offset: true
 modules:
-  - origami_base
-  - origami_popup
+  - orimagi_base
+  - orimagi_popup
 # Rows fade in and the pop-up glides to its new height, such as when the vacuum starts
-origami_base:
+orimagi_base:
   animate: true
-origami_popup:
+orimagi_popup:
   gap: var(--ha-space-4)
   mini_popups:
     # The wrench above the rooms opens the parts, with the hours left before each one needs care
@@ -24,17 +24,17 @@ origami_popup:
         card_type: separator
         name: Maintenance
         modules:
-          - origami_header
-        origami_header:
+          - orimagi_header
+        orimagi_header:
           weight: medium
           icon_size: var(--icon-size-s)
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_tiles
-        origami_base:
+          - orimagi_tiles
+        orimagi_base:
           sub_button_height: 44px
-        origami_tiles:
+        orimagi_tiles:
           layout: list
           slim: true
           dividers: true
@@ -47,7 +47,7 @@ origami_popup:
             - entity: sensor.robot_main_brush_time_left
               name: Main brush
               icon: mdi:brush
-              origami_tiles:
+              orimagi_tiles:
                 state: "${Number(state) <= 0 ? 'Due' : num(state, 0, attr.unit_of_measurement)}"
                 state_color: "${Number(state) <= 0 ? 'var(--error-color)' : ''}"
               tap_action:
@@ -62,7 +62,7 @@ origami_popup:
             - entity: sensor.robot_side_brush_time_left
               name: Side brush
               icon: mdi:rotate-right
-              origami_tiles:
+              orimagi_tiles:
                 state: "${Number(state) <= 0 ? 'Due' : num(state, 0, attr.unit_of_measurement)}"
                 state_color: "${Number(state) <= 0 ? 'var(--error-color)' : ''}"
               tap_action:
@@ -77,7 +77,7 @@ origami_popup:
             - entity: sensor.robot_filter_time_left
               name: Filter
               icon: mdi:air-filter
-              origami_tiles:
+              orimagi_tiles:
                 state: "${Number(state) <= 0 ? 'Due' : num(state, 0, attr.unit_of_measurement)}"
                 state_color: "${Number(state) <= 0 ? 'var(--error-color)' : ''}"
               tap_action:
@@ -92,7 +92,7 @@ origami_popup:
             - entity: sensor.robot_sensor_time_left
               name: Sensors
               icon: mdi:leak
-              origami_tiles:
+              orimagi_tiles:
                 state: "${Number(state) <= 0 ? 'Due' : num(state, 0, attr.unit_of_measurement)}"
                 state_color: "${Number(state) <= 0 ? 'var(--error-color)' : ''}"
               tap_action:
@@ -110,8 +110,8 @@ origami_popup:
         card_type: separator
         name: Map
         modules:
-          - origami_header
-        origami_header:
+          - orimagi_header
+        orimagi_header:
           weight: medium
           icon_size: var(--icon-size-s)
         sub_button:
@@ -120,7 +120,7 @@ origami_popup:
               show_name: true
               show_icon: false
               show_background: false
-              origami_header:
+              orimagi_header:
                 name: ${ago(state)}
               tap_action:
                 action: none
@@ -145,7 +145,7 @@ cards:
         icon: mdi:robot-vacuum
         state_content: last_changed
         modules:
-          - origami_base
+          - orimagi_base
         tap_action:
           action: more-info
         button_action:
@@ -160,7 +160,7 @@ cards:
               show_name: true
               show_icon: false
               show_background: false
-              origami_base:
+              orimagi_base:
                 name: ${num(state, 0, '%') || '–'}
                 label: "${states('vacuum.robot') === 'docked' && Number(state) < 100 ? 'Charging' : 'Battery'}"
               tap_action:
@@ -172,7 +172,7 @@ cards:
                 - name: Start
                   icon: mdi:play
                   show_name: true
-                  origami_base:
+                  orimagi_base:
                     name: "${state === 'paused' ? 'Resume' : ''}"
                     hidden: "${state === 'cleaning'}"
                     disabled: "${['unavailable', 'unknown'].includes(state)}"
@@ -185,7 +185,7 @@ cards:
                 - name: Pause
                   icon: mdi:pause
                   show_name: true
-                  origami_base:
+                  orimagi_base:
                     hidden: "${state !== 'cleaning'}"
                     'on': true
                   tap_action:
@@ -197,7 +197,7 @@ cards:
                 - name: Dock
                   icon: mdi:home-import-outline
                   fill_width: false
-                  origami_base:
+                  orimagi_base:
                     disabled: "${['docked', 'unavailable', 'unknown'].includes(state)}"
                     'on': "${state === 'returning'}"
                   tap_action:
@@ -209,7 +209,7 @@ cards:
                 - name: Stop
                   icon: mdi:stop
                   fill_width: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!!hass.states['counter.vacuum_bin']}"
                     disabled: "${!['cleaning', 'paused', 'returning'].includes(state)}"
                     'on': false
@@ -225,7 +225,7 @@ cards:
                   icon: mdi:delete-outline
                   css_class: bin
                   fill_width: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['counter.vacuum_bin']}"
                     color: "${Number(state) >= Number(attr.maximum) ? 'var(--error-color)' : ''}"
                     'on': false
@@ -251,9 +251,9 @@ cards:
         card_type: separator
         name: Rooms
         modules:
-          - origami_base
-          - origami_header
-        origami_header:
+          - orimagi_base
+          - orimagi_header
+        orimagi_header:
           weight: medium
           icon_size: var(--icon-size-s)
         sub_button:
@@ -261,7 +261,7 @@ cards:
             - name: Map
               icon: mdi:map-outline
               show_background: false
-              origami_header:
+              orimagi_header:
                 hidden: "${!hass.states['image.robot_map']}"
               tap_action:
                 action: fire-dom-event
@@ -269,7 +269,7 @@ cards:
             - name: Maintenance
               icon: mdi:wrench-outline
               show_background: false
-              origami_header:
+              orimagi_header:
                 color: >-
                   ${['sensor.robot_main_brush_time_left', 'sensor.robot_side_brush_time_left',
                   'sensor.robot_filter_time_left', 'sensor.robot_sensor_time_left'].some((id) =>
@@ -283,12 +283,12 @@ cards:
         card_type: sub-buttons
         scrolling_effect: false
         modules:
-          - origami_base
-          - origami_button
-        origami_base:
+          - orimagi_base
+          - orimagi_button
+        orimagi_base:
           sub_button_height: var(--control-height-list)
           sub_button_text_size: var(--ha-font-size-m)
-        origami_button:
+        orimagi_button:
           columns: 2
           active_style: toggle
           icon_size: var(--icon-size-s)
@@ -345,9 +345,9 @@ cards:
         card_type: sub-buttons
         scrolling_effect: false
         modules:
-          - origami_base
-          - origami_button
-        origami_button:
+          - orimagi_base
+          - orimagi_button
+        orimagi_button:
           columns: 2
           segmented: Suction, Passes, No-go zones
           active: >-
@@ -362,7 +362,7 @@ cards:
                 - name: Suction
                   show_name: true
                   show_icon: false
-                  origami_button:
+                  orimagi_button:
                     background: transparent
                   tap_action:
                     action: none
@@ -417,9 +417,9 @@ cards:
                 - name: Passes
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['input_select.vacuum_passes']}"
-                  origami_button:
+                  orimagi_button:
                     background: transparent
                   tap_action:
                     action: none
@@ -429,7 +429,7 @@ cards:
                   css_class: passes-1
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['input_select.vacuum_passes']}"
                   tap_action:
                     action: perform-action
@@ -442,7 +442,7 @@ cards:
                   css_class: passes-2
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['input_select.vacuum_passes']}"
                   tap_action:
                     action: perform-action
@@ -455,7 +455,7 @@ cards:
                   css_class: passes-3
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['input_select.vacuum_passes']}"
                   tap_action:
                     action: perform-action
@@ -469,9 +469,9 @@ cards:
                 - name: No-go zones
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['input_boolean.vacuum_no_go_zones']}"
-                  origami_button:
+                  orimagi_button:
                     background: transparent
                   tap_action:
                     action: none
@@ -481,7 +481,7 @@ cards:
                   css_class: zones-on
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['input_boolean.vacuum_no_go_zones']}"
                   tap_action:
                     action: perform-action
@@ -492,7 +492,7 @@ cards:
                   css_class: zones-off
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: "${!hass.states['input_boolean.vacuum_no_go_zones']}"
                   tap_action:
                     action: perform-action

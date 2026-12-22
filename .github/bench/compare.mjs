@@ -38,7 +38,7 @@ const sources = {
   B: { names: fs.readdirSync(path.join(repo, 'bubble_card/modules')).filter((f) => f.endsWith('.yaml')).map((f) => 'bubble_card/modules/' + f), read: (f) => fs.readFileSync(path.join(repo, f), 'utf8') }
 };
 const mods = (side) => sources[side].names.sort().map((f) => sources[side].read(f).replace(/\s*$/, '\n')).join('\n');
-const themeOf = (side) => { const { modes, ...tokens } = yaml.load(sources[side].read('themes/origami.yaml')).Origami; return { tokens, modes }; };
+const themeOf = (side) => { const { modes, ...tokens } = yaml.load(sources[side].read('themes/orimagi.yaml')).Orimagi; return { tokens, modes }; };
 // Home Assistant's own defaults that the theme does not set
 const defaults = {
   'state-climate-heat-color': 'var(--deep-orange-color)', 'state-climate-cool-color': 'var(--blue-color)',

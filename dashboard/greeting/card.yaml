@@ -8,9 +8,9 @@ cards:
     card_type: separator
     name: "${(h => h < 5 ? 'Still awake?' : h < 22 ? 'Hello there' : 'Good night')(new Date().getHours())}"
     modules:
-      - origami_base
-      - origami_header
-    origami_header:
+      - orimagi_base
+      - orimagi_header
+    orimagi_header:
       value_position: above
       value_size: var(--ha-font-size-s)
       value_max_width: 100px
@@ -19,7 +19,7 @@ cards:
         # The current or next event of the calendar, above the greeting
         - entity: calendar.household
           show_icon: false
-          origami_header:
+          orimagi_header:
             name: ${attr.message}
           tap_action:
             action: none

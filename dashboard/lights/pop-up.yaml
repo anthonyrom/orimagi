@@ -12,9 +12,9 @@ button_type: name
 show_icon: false
 with_bottom_offset: true
 modules:
-  - origami_base
-  - origami_popup
-origami_popup:
+  - orimagi_base
+  - orimagi_popup
+orimagi_popup:
   gap: var(--ha-space-5)
   mini_popups:
     lamps:
@@ -22,8 +22,8 @@ origami_popup:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_slider
+          - orimagi_base
+          - orimagi_slider
         sub_button:
           main: []
           bottom:
@@ -73,8 +73,8 @@ cards:
           {%- set t = states.light.living_room.last_changed | as_local -%}
           {{ 'since ' ~ t.strftime('%H:%M' if t.date() == now().date() else '%b %-d') }}
         modules:
-          - origami_base
-        origami_base:
+          - orimagi_base
+        orimagi_base:
           large: true
         button_action:
           tap_action:
@@ -87,7 +87,7 @@ cards:
           main:
             - icon: mdi:power
               show_background: true
-              origami_base:
+              orimagi_base:
                 hidden: ${states('light.living_room') !== 'on'}
               tap_action:
                 action: perform-action
@@ -96,7 +96,7 @@ cards:
                   entity_id: all
             - icon: mdi:power
               show_background: true
-              origami_base:
+              orimagi_base:
                 hidden: ${states('light.living_room') === 'on' || (h => h >= 5 && h < 23)(new Date().getHours())}
               tap_action:
                 action: perform-action
@@ -105,7 +105,7 @@ cards:
                   entity_id: scene.living_room_night
             - icon: mdi:power
               show_background: true
-              origami_base:
+              orimagi_base:
                 hidden: ${states('light.living_room') === 'on' || (h => h < 5 || h >= 17)(new Date().getHours())}
               tap_action:
                 action: perform-action
@@ -114,7 +114,7 @@ cards:
                   entity_id: scene.living_room_morning
             - icon: mdi:power
               show_background: true
-              origami_base:
+              orimagi_base:
                 hidden: ${states('light.living_room') === 'on' || (h => h < 17 || h >= 19)(new Date().getHours())}
               tap_action:
                 action: perform-action
@@ -123,7 +123,7 @@ cards:
                   entity_id: scene.living_room_dinner
             - icon: mdi:power
               show_background: true
-              origami_base:
+              orimagi_base:
                 hidden: ${states('light.living_room') === 'on' || (h => h < 19 || h >= 21)(new Date().getHours())}
               tap_action:
                 action: perform-action
@@ -132,7 +132,7 @@ cards:
                   entity_id: scene.living_room_evening
             - icon: mdi:power
               show_background: true
-              origami_base:
+              orimagi_base:
                 hidden: ${states('light.living_room') === 'on' || (h => h < 21 || h >= 23)(new Date().getHours())}
               tap_action:
                 action: perform-action
@@ -156,11 +156,11 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_button
-        origami_base:
+          - orimagi_base
+          - orimagi_button
+        orimagi_base:
           frameless: true
-        origami_button:
+        orimagi_button:
           scroll: true
           active: >-
             ${states('light.living_room') !== 'on' ? '' : ['scene.living_room_night', 'scene.living_room_morning',
@@ -181,7 +181,7 @@ cards:
                   css_class: night
                   show_name: true
                   content_layout: icon-top
-                  origami_button:
+                  orimagi_button:
                     field: 'linear-gradient(135deg, #353a4e, #606883 55%, #8f6a55)'
                     label: 10 %
                   tap_action:
@@ -194,7 +194,7 @@ cards:
                   css_class: morning
                   show_name: true
                   content_layout: icon-top
-                  origami_button:
+                  orimagi_button:
                     field: 'linear-gradient(135deg, #f3e6cc, #e6c68a 50%, #a9c0cc)'
                     label: 80 %
                   tap_action:
@@ -207,7 +207,7 @@ cards:
                   css_class: dinner
                   show_name: true
                   content_layout: icon-top
-                  origami_button:
+                  orimagi_button:
                     field: 'linear-gradient(135deg, #e6c68a, #c48f55 50%, #ae6e55)'
                     label: 60 %
                   tap_action:
@@ -220,7 +220,7 @@ cards:
                   css_class: evening
                   show_name: true
                   content_layout: icon-top
-                  origami_button:
+                  orimagi_button:
                     field: 'linear-gradient(135deg, #e6c68a, #c08470 50%, #8c7185)'
                     label: 45 %
                   tap_action:
@@ -233,7 +233,7 @@ cards:
                   css_class: movie
                   show_name: true
                   content_layout: icon-top
-                  origami_button:
+                  orimagi_button:
                     field: 'linear-gradient(135deg, #3a3448, #766481 50%, #a75050)'
                     label: 20 %
                   tap_action:
@@ -246,7 +246,7 @@ cards:
                   css_class: late
                   show_name: true
                   content_layout: icon-top
-                  origami_button:
+                  orimagi_button:
                     field: 'linear-gradient(135deg, #b27c43, #a3747c 50%, #5e4f67)'
                     label: 30 %
                   tap_action:

@@ -4,7 +4,7 @@ kind: panel
 cards:
   - file: favorites/tiles.yaml
     with:
-      origami_tiles: null
+      orimagi_tiles: null
 light:
   states:
     media_player.bedroom: {state: playing, attributes: {friendly_name: Bedroom, media_title: Daybreak, media_artist: Lumen Fields, entity_picture: /local/cover-1.jpg}}

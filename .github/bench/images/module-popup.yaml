@@ -20,8 +20,8 @@ cards:
     bg_blur: '0'
     backdrop_blur: '10'
     with_bottom_offset: true
-    modules: [origami_base, origami_popup]
-    origami_popup:
+    modules: [orimagi_base, orimagi_popup]
+    orimagi_popup:
       value_style: text
       gap: var(--ha-space-4)
       # The palette key opens the scenes as a mini pop-up, which the dark image shows open
@@ -32,8 +32,8 @@ cards:
           cards:
             - type: custom:bubble-card
               card_type: sub-buttons
-              modules: [origami_base, origami_button]
-              origami_button: {columns: 1, icon_size: var(--icon-size-xs), active: Reading}
+              modules: [orimagi_base, orimagi_button]
+              orimagi_button: {columns: 1, icon_size: var(--icon-size-xs), active: Reading}
               sub_button:
                 main: []
                 bottom:
@@ -54,8 +54,8 @@ cards:
             entity: light.bedroom_ceiling
             name: Ceiling
             icon: mdi:ceiling-light-outline
-            modules: [origami_base]
-            origami_base: {compact: true, tile: true, join: first}
+            modules: [orimagi_base]
+            orimagi_base: {compact: true, tile: true, join: first}
             sub_button:
               main:
                 - {entity: light.bedroom_ceiling, sub_button_type: slider, always_visible: true}
@@ -66,8 +66,8 @@ cards:
             entity: light.bedroom_bedside
             name: Bedside lamp
             icon: mdi:lamp-outline
-            modules: [origami_base]
-            origami_base: {compact: true, tile: true, join: last}
+            modules: [orimagi_base]
+            orimagi_base: {compact: true, tile: true, join: last}
             sub_button:
               main:
                 - {entity: light.bedroom_bedside, sub_button_type: slider, always_visible: true}
@@ -78,9 +78,9 @@ cards:
             entity: climate.bedroom
             name: Thermostat
             icon: mdi:radiator
-            modules: [origami_base, origami_climate]
-            origami_base: {group: true, tile: true}
-            origami_climate:
+            modules: [orimagi_base, orimagi_climate]
+            orimagi_base: {group: true, tile: true}
+            orimagi_climate:
               icons: {'off': mdi:radiator-off}
             sub_button:
               main:
@@ -94,8 +94,8 @@ cards:
             entity: fan.bedroom
             name: Fan
             icon: mdi:fan
-            modules: [origami_base, origami_fan]
-            origami_base: {group: true, tile: true}
+            modules: [orimagi_base, orimagi_fan]
+            orimagi_base: {group: true, tile: true}
             sub_button:
               main:
                 - {icon: mdi:power, show_background: true, tap_action: {action: perform-action, perform_action: fan.toggle, target: {entity_id: fan.bedroom}}}
@@ -110,8 +110,8 @@ cards:
             entity: media_player.bedroom
             name: Speaker
             icon: mdi:speaker
-            modules: [origami_base, origami_media]
-            origami_base: {group: true}
+            modules: [orimagi_base, orimagi_media]
+            orimagi_base: {group: true}
             hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
             sub_button:
               main:

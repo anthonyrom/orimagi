@@ -3,11 +3,11 @@
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_base
-  - origami_table
-origami_base:
+  - orimagi_base
+  - orimagi_table
+orimagi_base:
   animate: true
-origami_table:
+orimagi_table:
   columns:
     # The dot's color goes from blue at 12° over green to red above 32°, or from 54° to 90° in Fahrenheit
     - name: room

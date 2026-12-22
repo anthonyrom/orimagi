@@ -79,7 +79,7 @@ for path in modules:
     if not 0 < words <= 50:
         fail(where, f"its description has {words} words, and the limit is 50")
     code = str(module.get("code", ""))
-    if key == "origami_base":
+    if key == "orimagi_base":
         if module.get("is_global") is not True:
             fail(where, "Base must stay global")
     else:
@@ -224,7 +224,7 @@ for readme in sorted((ROOT / "dashboard").glob("*/README.md")):
         for n, line in enumerate(prose(body.get(head, "")).splitlines()):
             if not line.lstrip().startswith(">") and (word := re.search(r"(?i)\b(optional|without|skip)\b", line)):
                 fail(where, f"has '{word.group(0)}' under {head}, which hold only what the part needs. Optional pieces go under Optional: {line.strip()[:70]}")
-    used = {m for f in readme.parent.glob("*.yaml") for m in re.findall(r"^\s*- origami_(\w+)\s*$", f.read_text(encoding="utf-8"), flags=re.M)}
+    used = {m for f in readme.parent.glob("*.yaml") for m in re.findall(r"^\s*- orimagi_(\w+)\s*$", f.read_text(encoding="utf-8"), flags=re.M)}
     used |= {"base"} if used else set()
     first = next((line for line in body.get("Requirements", "").splitlines() if "Get started" in line), "")
     listed = {m.lower() for m in re.findall(MODULE_NAMES, first)}

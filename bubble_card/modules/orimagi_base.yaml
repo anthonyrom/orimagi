@@ -1,6 +1,6 @@
-origami_base:
-  name: "Origami • Base"
-  version: "13.16.2"
+orimagi_base:
+  name: "Orimagi • Base"
+  version: "13.16.3"
   is_global: true
   supported:
     - button
@@ -12,7 +12,7 @@ origami_base:
     - sub-buttons
     - separator
     - pop-up
-  description: "Base is the frame and shared core of every card with an Origami module. Its options create slim and joined rows, a pill switch, grouped sub-buttons, a tile, a frameless card, a picture, a name under the icon, fades, glides, sizes, the card's words and a card that hides itself."
+  description: "Base is the frame and shared core of every card with an Orimagi module. Its options create slim and joined rows, a pill switch, grouped sub-buttons, a tile, a frameless card, a picture, a name under the icon, fades, glides, sizes, the card's words and a card that hides itself."
   editor:
     - name: compact
       label: "Compact"
@@ -113,11 +113,11 @@ origami_base:
           operator: exists
   code: |
     ${(() => {
-      // Base is a global module, so Bubble Card runs it first on every card, and no card has to list it. It works only on cards that use an Origami module.
-      card._orgOn = [].concat(this.config.modules ?? []).some((m) => String(m).startsWith("origami_"));
+      // Base is a global module, so Bubble Card runs it first on every card, and no card has to list it. It works only on cards that use an Orimagi module.
+      card._orgOn = [].concat(this.config.modules ?? []).some((m) => String(m).startsWith("orimagi_"));
       if (!card._orgOn) return "";
       // Base leaves these helpers on card._org for the modules that run after it. They take hass as an argument, so no module reads an earlier render.
-      const cfgB = this.config.origami_base ?? {};
+      const cfgB = this.config.orimagi_base ?? {};
       // silent() tells whether a state only says that the entity has no answer, and ctxOf() is what a template reads about an entity: its ID, its state and its attributes
       const silent = (s) => ["unavailable", "unknown"].includes(s);
       const ctxOf = (hass, id) => ({ entity: id, state: hass.states[id]?.state ?? "unknown", attr: hass.states[id]?.attributes ?? {} });
@@ -129,7 +129,7 @@ origami_base:
         lock: (s) => s !== "locked", media_player: (s) => s !== "standby", person: (s) => s !== "not_home", plant: (s) => s === "problem", timer: (s) => s === "active",
         vacuum: (s) => !["idle", "docked", "paused"].includes(s), valve: (s) => s !== "closed"
       };
-      // Origami differs from Home Assistant in two places on purpose. A media player that is paused or idle rests, so a paused speaker does not glow. A thermostat that reports its action counts as on only while it works.
+      // Orimagi differs from Home Assistant in two places on purpose. A media player that is paused or idle rests, so a paused speaker does not glow. A thermostat that reports its action counts as on only while it works.
       const rests = { media_player: ["idle", "paused"] };
       // Home Assistant colors a thermostat by the mode that matches its action
       const mode = { cooling: "cool", defrosting: "heat", drying: "dry", fan: "fan_only", heating: "heat", idle: "off", off: "off", preheating: "heat" };
@@ -137,7 +137,7 @@ origami_base:
         "humidifier", "input_boolean", "lawn_mower", "light", "lock", "media_player", "person", "plant", "remote", "schedule", "script", "siren", "sun", "switch",
         "timer", "update", "vacuum", "valve", "water_heater", "weather"];
       // Home Assistant gives an entity a new state object whenever it changes, so one look per state object serves every card and every style pass
-      const looks = globalThis.__origamiLooks ?? (globalThis.__origamiLooks = new WeakMap());
+      const looks = globalThis.__orimagiLooks ?? (globalThis.__orimagiLooks = new WeakMap());
       const look = (hass, id) => {
         const st = hass.states[id];
         if (st && looks.has(st)) return looks.get(st);
@@ -166,7 +166,7 @@ origami_base:
       // power() tells whether a device is switched on. It is null while the device has no answer, and false while it is off or in standby.
       const power = (st) => !st || silent(st.state) ? null : !["off", "standby"].includes(st.state);
       // memoOf() keeps what Base reads from a sub_button object for the whole page, such as its list of sub-buttons. It holds while the object's main and bottom lists stay the same, because Bubble Card's editor can put a new list on the same object.
-      const itemsMemo = globalThis.__origamiItems ?? (globalThis.__origamiItems = new WeakMap());
+      const itemsMemo = globalThis.__orimagiItems ?? (globalThis.__orimagiItems = new WeakMap());
       const memoOf = (sb) => {
         if (!sb || typeof sb !== "object") return null;
         let memo = itemsMemo.get(sb);
@@ -193,7 +193,7 @@ origami_base:
       };
       const now = new Date();
       // fmt() keeps one Intl formatter for each kind, language and set of options, shared by all cards, because building one costs far more than using it
-      const intl = globalThis.__origamiIntl ?? (globalThis.__origamiIntl = new Map());
+      const intl = globalThis.__orimagiIntl ?? (globalThis.__orimagiIntl = new Map());
       const fmt = (kind, lang, opts) => {
         const key = kind + "|" + (lang ?? "") + "|" + JSON.stringify(opts);
         if (!intl.has(key)) intl.set(key, new Intl[kind](lang, opts));
@@ -233,7 +233,7 @@ origami_base:
         ? ""
         : strings.reduce((out, s, i) => out + s + (i < values.length ? values[i] : ""), "");
       // A template is compiled once for the whole page, because Bubble Card builds the cards of a pop-up again each time it opens
-      const fns = globalThis.__origamiFns ?? (globalThis.__origamiFns = new Map());
+      const fns = globalThis.__orimagiFns ?? (globalThis.__orimagiFns = new Map());
       // num() writes a number the way the user's profile in Home Assistant asks for. Without digits, it keeps the number's own decimals.
       const formats = { comma_decimal: "en-US", decimal_comma: "de", quote_decimal: "de-CH", space_comma: "fr", none: "en-US" };
       const num = (hass, v, digits, unit) => {
@@ -316,7 +316,7 @@ origami_base:
       };
       // slug() turns a text into a class name, the way Bubble Card turns a sub-button's name or css_class into one
       // slug() and str() remember their results for the whole page, because the same names and texts come back on every pass
-      const slugs = globalThis.__origamiSlugs ?? (globalThis.__origamiSlugs = new Map());
+      const slugs = globalThis.__orimagiSlugs ?? (globalThis.__orimagiSlugs = new Map());
       const slug = (v) => {
         if (!["string", "number"].includes(typeof v)) return "";
         const k = String(v);
@@ -337,7 +337,7 @@ origami_base:
       };
       const has = (v) => v !== undefined && v !== null && String(v).trim() !== "";
       // Bubble Card cleans the CSS text, so every character that it could change is escaped
-      const strs = globalThis.__origamiStrs ?? (globalThis.__origamiStrs = new Map());
+      const strs = globalThis.__orimagiStrs ?? (globalThis.__orimagiStrs = new Map());
       const str = (v) => {
         const k = String(v);
         let out = strs.get(k);
@@ -382,7 +382,7 @@ origami_base:
             : attr ? hass.formatEntityAttributeValue?.(st, attr, raw)
             : hass.formatEntityState?.(st, raw);
         } catch (e) {}
-        // Home Assistant leaves out the space before a percent sign in some languages, and Origami keeps it in every one
+        // Home Assistant leaves out the space before a percent sign in some languages, and Orimagi keeps it in every one
         const text = (has(out) ? String(out) : String(raw)).replace(/(\d)[ \u202f]?%/g, "$1\u00a0%");
         return rename(text) ?? text;
       };
@@ -410,8 +410,8 @@ origami_base:
         return list(a.target?.entity_id ?? (a.data ?? a.service_data)?.entity_id);
       };
       // plan() reads once for each sub-button what its tap sets, and matches() keeps each answer with the state it read, because Home Assistant gives a state that changes a new object
-      const plans = globalThis.__origamiPlans ?? (globalThis.__origamiPlans = new WeakMap());
-      const answers = globalThis.__origamiAnswers ?? (globalThis.__origamiAnswers = new WeakMap());
+      const plans = globalThis.__orimagiPlans ?? (globalThis.__orimagiPlans = new WeakMap());
+      const answers = globalThis.__orimagiAnswers ?? (globalThis.__orimagiAnswers = new WeakMap());
       const plan = (item) => {
         if (plans.has(item)) return plans.get(item);
         const a = act(item);
@@ -478,7 +478,7 @@ origami_base:
         return ignore.some((f) => u.toLowerCase().includes(f)) ? null : u;
       };
       // A cover that a speaker keeps showing after a switch to an input is remembered with the title it had, so it returns when the title changes. All cards share this memory, so every card for the speaker agrees.
-      const stale = globalThis.__origamiStale ?? (globalThis.__origamiStale = new Map());
+      const stale = globalThis.__orimagiStale ?? (globalThis.__orimagiStale = new Map());
       const plain = (u) => {
         const [path, query = ""] = u.split("?");
         return path + "|" + (new URLSearchParams(query).get("cache") ?? query.replace(/(^|&)token=[^&]*/g, ""));
@@ -814,7 +814,7 @@ origami_base:
       padding: 0 !important;
       pointer-events: auto !important;
     }`,
-        // subs() returns each sub-button with its number, its entity and the values of its own key, such as origami_header
+        // subs() returns each sub-button with its number, its entity and the values of its own key, such as orimagi_header
         subs: (env, cfg, key) => items(cfg).map((item, i) => {
           const entity = item.entity ?? cfg.entity;
           const ctx = ctxOf(env.hass, entity);
@@ -938,7 +938,7 @@ origami_base:
         },
         // pen() measures texts in the font of an element's ::before, once the fonts and the layout are known, such as a name that may be wider than its column
         pen: (el, pseudo = "::before") => {
-          const pen = globalThis.__origamiPen ?? (globalThis.__origamiPen = document.createElement("canvas").getContext("2d"));
+          const pen = globalThis.__orimagiPen ?? (globalThis.__orimagiPen = document.createElement("canvas").getContext("2d"));
           const cs = getComputedStyle(el, pseudo);
           pen.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
           return { cs, width: (text) => pen.measureText(text).width };
@@ -962,8 +962,8 @@ origami_base:
       const vertical = !!cfgB.vertical && type === "button";
       // A frameless card has no background, shadow or padding, so its content stands on the page, such as a large cover in a pop-up
       const frameless = !!cfgB.frameless && ["button", "media-player"].includes(type);
-      // Origami 2 kept compact under origami_media and Fade in under origami_button, and those places still work
-      const compact = !!(cfgB.compact ?? this.config.origami_media?.compact);
+      // Origami 2 kept compact under orimagi_media and Fade in under orimagi_button, and those places still work
+      const compact = !!(cfgB.compact ?? this.config.orimagi_media?.compact);
       const opts = card._org.opts = {
         vertical,
         toggle: !!cfgB.toggle && !vertical,
@@ -975,7 +975,7 @@ origami_base:
         // A tile and a frameless card have no card background, so neither casts the card's shadow
         gray: !!cfgB.tile || frameless,
         large: !!cfgB.large,
-        animate: !!(cfgB.animate ?? this.config.origami_button?.animate),
+        animate: !!(cfgB.animate ?? this.config.orimagi_button?.animate),
         frame: ["button", "media-player"].includes(type),
         // Cards in a vertical stack can share one background, as the rows of a list. The first and the last card keep their outer corners.
         join: ["first", "middle", "last"].includes(cfgB.join) && ["button", "media-player"].includes(type) ? cfgB.join : "",
@@ -1014,7 +1014,7 @@ origami_base:
       }
       // A key with fire-dom-event and graph_tab shows that tab of a graph, and it is pressed while a graph shows it. Graph keeps the
       // shown tabs here and repaints these keys when one changes, so a key in another card, such as a header, changes at once.
-      const tabs = globalThis.__origamiTabs ?? (globalThis.__origamiTabs = { shown: new Map(), keys: new Set(), graphs: new Set() });
+      const tabs = globalThis.__orimagiTabs ?? (globalThis.__orimagiTabs = { shown: new Map(), keys: new Set(), graphs: new Set() });
       const tabKeys = items(this.config).map((item, i) => [i + 1, act(item).action === "fire-dom-event" ? act(item).graph_tab : undefined]).filter(([, t]) => has(t));
       if (tabKeys.length) {
         card._orgTabs = (tries = 0) => {
@@ -1047,7 +1047,7 @@ origami_base:
         // hold() keeps the element at a height, and hold() without a height gives the height back to the content
         const hold = (h) => Object.entries({ height: h + "px", "min-height": "0", "max-height": "none" }).forEach(([p, v]) => h === undefined ? box.style.removeProperty(p) : box.style.setProperty(p, v, "important"));
         // The page keeps a list of the glides that run, so a pop-up knows the height that its cards glide to and glides only for the rest of a change
-        const runs = globalThis.__origamiGlides ?? (globalThis.__origamiGlides = new Set());
+        const runs = globalThis.__orimagiGlides ?? (globalThis.__orimagiGlides = new Set());
         const inside = (el) => {
           for (let n = el; n; n = n.parentNode ?? n.host) if (n === box) return true;
           return false;
@@ -1098,9 +1098,9 @@ origami_base:
           card._orgGlide = null;
         });
       }
-      // On the cards that Base frames, and on separator, sub-buttons and pop-up cards with the Slider module, sliders take Origami's look. Other cards keep Bubble Card's sliders. Bubble Card draws a slider only on a button card of the slider type, in a media player's volume control and as a slider sub-button, so other framed cards get none of these rules.
+      // On the cards that Base frames, and on separator, sub-buttons and pop-up cards with the Slider module, sliders take Orimagi's look. Other cards keep Bubble Card's sliders. Bubble Card draws a slider only on a button card of the slider type, in a media player's volume control and as a slider sub-button, so other framed cards get none of these rules.
       const slides = this.config.button_type === "slider" || type === "media-player" || items(this.config).some((item) => item.sub_button_type === "slider");
-      card._org.fills = !opts.bare ? (slides ? "ha-card" : null) : [].concat(this.config.modules ?? []).includes("origami_slider") ? 'ha-card [class*="bubble-sub-button-slider-"]' : null;
+      card._org.fills = !opts.bare ? (slides ? "ha-card" : null) : [].concat(this.config.modules ?? []).includes("orimagi_slider") ? 'ha-card [class*="bubble-sub-button-slider-"]' : null;
       // Each pill switch shows the state of its own entity
       // key excludes slider sub-buttons and a bottom row that another module styles, such as Button on a button card, from Base's look for sub-buttons
       card._org.key = ':not([class*="bubble-sub-button-slider-"]):not(:where(ha-card[data-org-fill="bottom"] .bubble-sub-button-bottom-container *))';
@@ -1111,9 +1111,9 @@ origami_base:
     ${!card._orgOn ? "" : `
     ${card._org.opts.animate ? `
     ha-card {
-      animation: origami-in var(--duration-slow) ease-in;
+      animation: orimagi-in var(--duration-slow) ease-in;
     }
-    @keyframes origami-in {
+    @keyframes orimagi-in {
       from {
         opacity: 0;
         transform: translateY(10px);
@@ -1305,7 +1305,7 @@ origami_base:
     }
     ${card._org.backdrop("ha-card .bubble-background::before", card._orgArt, card._org.opts.art ? card._org.opts.mix : 0, card._org.opts.blur, "0px", card.querySelector(".bubble-background"))}`}
     ${card._org.opts.frame ? `
-    ${[].concat(this.config.modules ?? []).includes("origami_media") ? `/* A group badge stands on the icon's corner in a gap that it cuts into the icon's tint and cover, as the navigation bar's badges do, so whatever lies behind the icon shows around it */
+    ${[].concat(this.config.modules ?? []).includes("orimagi_media") ? `/* A group badge stands on the icon's corner in a gap that it cuts into the icon's tint and cover, as the navigation bar's badges do, so whatever lies behind the icon shows around it */
     ha-card .bubble-main-icon-container {
       --org-badge-size: 16px;
       --org-badge-out: 3px;
@@ -1747,7 +1747,7 @@ origami_base:
     ${(() => {
       const org = card._org;
       const env = org.env;
-      const list = card._orgSubs = org.subs(env, this.config, "origami_base");
+      const list = card._orgSubs = org.subs(env, this.config, "orimagi_base");
       const rules = [];
       const drop = org.dropdown;
       const drops = list.filter(drop);
@@ -1785,8 +1785,8 @@ origami_base:
         const { n, item } = sub;
         if (!drop(sub) && (item.sub_button_type ?? "default") === "default" && !item.tap_action && !item.hold_action && !item.double_tap_action) rules.push("ha-card .bubble-sub-button.bubble-sub-button-" + n + " { pointer-events: none !important; }");
       });
-      // Each sub-button's own origami_base key works the same as a value in Header and Popup
-      return [...rules, ...org.values(env, this.config, "origami_base", "ha-card", "var(--org-sub-text, var(--ha-font-size-s))", list)].join("\n");
+      // Each sub-button's own orimagi_base key works the same as a value in Header and Popup
+      return [...rules, ...org.values(env, this.config, "orimagi_base", "ha-card", "var(--org-sub-text, var(--ha-font-size-s))", list)].join("\n");
     })()}
     ${(() => {
       const org = card._org;
@@ -1799,7 +1799,7 @@ origami_base:
       // The pill switches are filled while their entity is on. Otherwise, why() decides for each sub-button, and under the icon only accent fills.
       const sel = org.opts.toggle ? [...org.pills] : [];
       // On a button card, Button styles the bottom sub-buttons, so only the main ones get Base's fill
-      const mine = this.config.card_type !== "sub-buttons" && [].concat(this.config.modules ?? []).includes("origami_button") ? org.layout(this.config).mains : Infinity;
+      const mine = this.config.card_type !== "sub-buttons" && [].concat(this.config.modules ?? []).includes("orimagi_button") ? org.layout(this.config).mains : Infinity;
       // The sub-buttons that fill for the same reason share one selector, so the rule stays short for Bubble Card to clean
       const by = { set: [], accent: [], on: [] };
       if (!org.opts.toggle) card._orgSubs.forEach(({ n, item, opt }) => {

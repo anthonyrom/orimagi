@@ -1,6 +1,6 @@
-# Origami theme. Sizes, corners and motion come first, then Home Assistant's surfaces and other cards, and the colors of light and dark mode at the end.
+# Orimagi theme. Sizes, corners and motion come first, then Home Assistant's surfaces and other cards, and the colors of light and dark mode at the end.
 
-Origami:
+Orimagi:
 
   # Space
   ha-space-1: '4px'
@@ -271,7 +271,7 @@ Origami:
       dark-primary-color: '#4A5B63'
       light-primary-color: '#BCC6CA'
 
-      # Home Assistant's named colors in Origami's tones. The state colors use them.
+      # Home Assistant's named colors in Orimagi's tones. The state colors use them.
       amber-color: '#E6C68A'
       orange-color: '#B27C43'
       deep-orange-color: '#AE6E55'
@@ -366,7 +366,7 @@ Origami:
       dark-primary-color: '#3D5C4C'
       light-primary-color: 'var(--ha-card-background)'
 
-      # Home Assistant's named colors in Origami's tones. The state colors use them.
+      # Home Assistant's named colors in Orimagi's tones. The state colors use them.
       amber-color: '#E6C68A'
       orange-color: '#EABA89'
       deep-orange-color: '#E2A58E'

@@ -8,9 +8,9 @@ margin_top_mobile: 72px
 popup_mode: adaptive-dialog
 with_bottom_offset: true
 modules:
-  - origami_base
-  - origami_popup
-origami_popup:
+  - orimagi_base
+  - orimagi_popup
+orimagi_popup:
   # A blurred picture of what's cast to the TV shows behind the pop-up
   art: media_player.living_room_tv_cast
 cards:
@@ -24,18 +24,18 @@ cards:
         name: TV
         icon: mdi:television
         modules:
-          - origami_base
-          - origami_media
+          - orimagi_base
+          - orimagi_media
           - '!default'
         # The program's cover fills the icon and tints the card. Long app names get short words.
-        origami_media:
+        orimagi_media:
           layout: tv
           cover: icon background
           cover_mix: 20
           cover_blur: true
           players:
             - media_player.living_room_tv_cast
-        origami_base:
+        orimagi_base:
           words:
             Prime Video: Prime
             Google Cast: Cast
@@ -74,9 +74,9 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_button
-        origami_button:
+          - orimagi_base
+          - orimagi_button
+        orimagi_button:
           segmented: true
           icon_size: var(--icon-size-m)
           padding: var(--ha-space-2) 0 var(--ha-space-2) 0
@@ -170,9 +170,9 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_button
-        origami_button:
+          - orimagi_base
+          - orimagi_button
+        orimagi_button:
           scroll: true
           active_style: toggle
         sub_button:
@@ -237,9 +237,9 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_button
-        origami_button:
+          - orimagi_base
+          - orimagi_button
+        orimagi_button:
           background: false
           align: center
           icon_size: var(--icon-size-l)

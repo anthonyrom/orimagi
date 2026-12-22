@@ -13,7 +13,7 @@ Favorites like a kitchen timer or the vacuum while it cleans. Most of them only 
 ## Setup
 
 1. In [`tiles.yaml`](tiles.yaml), delete the favorites that don't fit and change the entities of the others. A comment above each favorite says when it shows. To add one, copy a favorite and change its entity and visibility conditions.
-2. For the grid, delete `origami_tiles:` and `scroll: true` below it.
+2. For the grid, delete `orimagi_tiles:` and `scroll: true` below it.
 3. Add [`header.yaml`](header.yaml) and then `tiles.yaml` to the dashboard, as described under [Get started](../../README.md#get-started).
 
 ## Optional
@@ -27,7 +27,7 @@ All favorites are examples from one home.
 | Favorite | Entities | Shows |
 | --- | --- | --- |
 | Timer | `timer.kitchen` | When it runs or is paused, always first, with the minutes left |
-| Vacuum | `vacuum.robot`, `sensor.robot_cleaning_progress` | Always. When cleaning, it moves to the front and shows its progress. For a vacuum with no progress sensor, delete its `name` under `origami_tiles`. |
+| Vacuum | `vacuum.robot`, `sensor.robot_cleaning_progress` | Always. When cleaning, it moves to the front and shows its progress. For a vacuum with no progress sensor, delete its `name` under `orimagi_tiles`. |
 | Fan | `fan.bedroom`, `sensor.living_room_temperature`, `sensor.bedroom_temperature` | If the fan runs or a room is above 24°. In Fahrenheit, change both `24` to `75`. |
 | Shopping | `todo.shopping_list` | If the list has items. A tap opens it. |
 | TV | `media_player.living_room_tv` | When the TV is on |

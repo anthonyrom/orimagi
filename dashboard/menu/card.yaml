@@ -57,7 +57,7 @@ cards:
     {%- endif -%}
   scrolling_effect: false
   modules:
-    - origami_base
+    - orimagi_base
   tap_action:
     action: navigate
     navigation_path: '#popup_server'
@@ -71,7 +71,7 @@ cards:
         show_name: true
         show_icon: false
         show_background: false
-        origami_base:
+        orimagi_base:
           name: ${num(state, 0, '%') || '–'}
           label: CPU
         tap_action:
@@ -80,7 +80,7 @@ cards:
         show_name: true
         show_icon: false
         show_background: false
-        origami_base:
+        orimagi_base:
           name: ${num(state, 0, '%') || '–'}
           label: RAM
         tap_action:

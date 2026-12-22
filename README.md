@@ -217,7 +217,7 @@ Bubble Card does the layout, the actions, the pop-ups and the editor. Each part 
 
 <br>
 
-1. Copy [`themes/origami.yaml`](https://github.com/hazymorning/origami/blob/main/themes/origami.yaml) to `/config/themes` under a new name, like `my-origami.yaml`.
+1. Copy [`themes/orimagi.yaml`](https://github.com/hazymorning/origami/blob/main/themes/orimagi.yaml) to `/config/themes` under a new name, like `my-origami.yaml`.
 2. In the copy, rename `Origami:` at the top, then change the colors. The comments in the file say what each group of settings does.
 3. Run [`frontend.reload_themes`](https://my.home-assistant.io/redirect/developer_call_service/?service=frontend.reload_themes) and select the new theme in the [user profile](https://my.home-assistant.io/redirect/profile/).
 

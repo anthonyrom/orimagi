@@ -1,6 +1,6 @@
-origami_slider:
-  name: "Origami • Slider"
-  version: "1.15.1"
+orimagi_slider:
+  name: "Orimagi • Slider"
+  version: "1.15.2"
   supported:
     - button
     - sub-buttons
@@ -14,13 +14,13 @@ origami_slider:
   code: |
     ${(() => {
       const org = card._org;
-      if (org?.hass !== hass || !(org.version >= 13.3)) throw new Error("origami_slider needs origami_base 13.3 or later");
+      if (org?.hass !== hass || !(org.version >= 13.3)) throw new Error("orimagi_slider needs orimagi_base 13.3 or later");
       if (this.config.card_type === "sub-buttons") {
         // Each slider sub-button is a row, with its name in the first half of the card and its track in the second, so a track is never wider than half the card and the tracks of several cards line up.
         // A sub-button with an entity that is not a slider, such as a switch, is a row too. Its track is filled while the entity is on and shows the state in Home Assistant's words.
         const env = org.env;
         const gap = "\u00a0".repeat(6);
-        const rows = org.subs(env, this.config, "origami_slider").filter(({ item }) => item.sub_button_type === "slider" || (item.entity && (item.sub_button_type ?? "default") === "default"))
+        const rows = org.subs(env, this.config, "orimagi_slider").filter(({ item }) => item.sub_button_type === "slider" || (item.entity && (item.sub_button_type ?? "default") === "default"))
           .map(({ n, item, entity }) => {
             const name = org.name(hass, entity, item.name, env);
             const text = org.rename(name) ?? name;
@@ -71,7 +71,7 @@ origami_slider:
         // The main sub-buttons stand after the track as keys
         keys: (Array.isArray(sb) ? sb : sb?.main ?? []).length > 0,
         // A master slider sets a whole group, such as all lamps above a row for each lamp. It is one step taller, and its name stands at the start of the track, with the value at its end.
-        master: org.yes(this.config.origami_slider?.master)
+        master: org.yes(this.config.orimagi_slider?.master)
       };
       return "";
     })()}
@@ -203,12 +203,12 @@ origami_slider:
       content: var(--org-name-loop, "");
       text-overflow: clip;
       mask-image: linear-gradient(to right, transparent 0, black 8px, black calc(100% - 8px), transparent);
-      animation: origami-name-scroll var(--org-name-time) linear infinite;
+      animation: orimagi-name-scroll var(--org-name-time) linear infinite;
     }
     ${card._orgSl.rows}[data-org-scroll]:dir(rtl)::before {
       mask-image: linear-gradient(to left, transparent 0, black 8px, black calc(100% - 8px), transparent);
     }
-    @keyframes origami-name-scroll {
+    @keyframes orimagi-name-scroll {
       from { text-indent: 0; }
       to { text-indent: var(--org-name-shift); }
     }

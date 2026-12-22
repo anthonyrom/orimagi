@@ -8,9 +8,9 @@ cards:
     entity: climate.living_room
     name: Living room
     icon: mdi:radiator
-    modules: [origami_base, origami_climate]
-    origami_base: {group: true, tile: true}
-    origami_climate:
+    modules: [orimagi_base, orimagi_climate]
+    orimagi_base: {group: true, tile: true}
+    orimagi_climate:
       icons: {heating: mdi:radiator, preheating: mdi:radiator, 'off': mdi:radiator-off}
     sub_button:
       main:

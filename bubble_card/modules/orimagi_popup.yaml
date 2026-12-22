@@ -1,14 +1,14 @@
-origami_popup:
-  name: "Origami • Popup"
-  version: "4.17.4"
+orimagi_popup:
+  name: "Orimagi • Popup"
+  version: "4.17.5"
   supported:
     - pop-up
   description: "Popup styles a pop-up's header, backdrop and close button, and can show a cover behind the content. The title can be a template or a dropdown, with the sub-buttons as values beside or below it. A key in the pop-up can open a mini pop-up with its own cards."
   code: |-
     ${(() => {
       const org = card._org;
-      if (org?.hass !== hass || !(org.version >= 13.2)) throw new Error("origami_popup needs origami_base 13.2 or later");
-      const cfg = this.config.origami_popup ?? {};
+      if (org?.hass !== hass || !(org.version >= 13.2)) throw new Error("orimagi_popup needs orimagi_base 13.2 or later");
+      const cfg = this.config.orimagi_popup ?? {};
       const { env, ctx } = org;
       // Origami 2 named this option subtitle_style, and that name still works
       const chip = (cfg.value_style ?? cfg.subtitle_style) === "chip";
@@ -19,7 +19,7 @@ origami_popup:
       const title = type !== "name" ? org.name(hass, entity, own, env) : org.has(own) ? String(org.value(env, own, ctx) ?? "") : "";
       if (card.querySelector('.bubble-name')) card.querySelector('.bubble-name').textContent = title;
       // A value with a name of its own and no visibility conditions always shows, even while Bubble Card would hide it, so the header keeps the row for it
-      const list = org.subs(env, this.config, "origami_popup");
+      const list = org.subs(env, this.config, "orimagi_popup");
       // A dropdown that picks an entity, such as a helper that picks a speaker, is a title of its own: the chosen entity's name as large as the title, with an arrow after it whose chevron is about as wide as the name's small letters. Its menu lists the entities' names and icons, as on a card. While the title is empty, the dropdown stands in its place.
       const picks = type !== "name" ? [] : list.filter(org.dropdown).flatMap((sub) => {
         const sel = "div.bubble-header .bubble-sub-button-container .bubble-sub-button.bubble-sub-button-" + sub.n;
@@ -51,7 +51,7 @@ origami_popup:
         cover: cfg.cover_blur === undefined || org.yes(cfg.cover_blur),
         // The dropdown in the title's place
         lead: picks.length > 0 && !title,
-        css: [...(picks.length ? org.menu("div.bubble-header") : []), ...picks, ...org.values(env, this.config, "origami_popup", "div.bubble-header .bubble-sub-button-container", cfg.value_position === "beside" ? "var(--ha-font-size-s)" : "var(--ha-font-size-m)", list)].join("\n")
+        css: [...(picks.length ? org.menu("div.bubble-header") : []), ...picks, ...org.values(env, this.config, "orimagi_popup", "div.bubble-header .bubble-sub-button-container", cfg.value_position === "beside" ? "var(--ha-font-size-s)" : "var(--ha-font-size-m)", list)].join("\n")
       };
       if (card._orgP.art) card._orgPArt = card._orgP.art;
       // gap sets the space between the cards of a vertical stack in the pop-up. A Header separator there keeps the space above and below its title that it has with Bubble Card's own gap, so headings stand the same in every pop-up.

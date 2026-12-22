@@ -1,6 +1,6 @@
-# Origami modules for Bubble Card
+# Orimagi modules for Bubble Card
 
-This folder holds eleven modules for [Bubble Card](https://github.com/Clooos/Bubble-Card). They give Bubble cards the frame, text styles, colors and controls of the rest of the Origami dashboard. The modules need the [Origami theme](../README.md#get-started) for its colors and sizes.
+This folder holds eleven modules for [Bubble Card](https://github.com/Clooos/Bubble-Card). They give Bubble cards the frame, text styles, colors and controls of the rest of the Orimagi dashboard. The modules need the [Orimagi theme](../README.md#get-started) for its colors and sizes.
 
 > [!NOTE]
 > Long-time Bubble Card users may wonder why many cards don't use the card types made for them, like the media player card. Everything here is built to be easy to use. People at home who aren't very technical didn't get ideas like a card that doubles as a slider when it's held. They're good ideas, but they didn't work out in daily use. A card that explains itself is almost always the choice here.
@@ -13,23 +13,23 @@ This folder holds eleven modules for [Bubble Card](https://github.com/Clooos/Bub
 
 ## How the modules work together
 
-Base is a global module. Bubble Card runs it first on every card, and no card has to list it. It acts only on cards that list an Origami module. A card that uses Base's options but no other Origami module has to list `origami_base`.
+Base is a global module. Bubble Card runs it first on every card, and no card has to list it. It acts only on cards that list an Orimagi module. A card that uses Base's options but no other Orimagi module has to list `orimagi_base`.
 
 Base draws the frame of button and media player cards and has the helpers that the other modules need. Other modules draw separator, sub-buttons and pop-up cards, and Base adds only `animate` and `words` to them. Without Base, the other modules show an error in the card editor.
 
 | Module | Key | Card type | Purpose |
 | --- | --- | --- | --- |
-| [Base](#base) | `origami_base` | button, media player, cover, climate, select, calendar, separator, sub-buttons, pop-up | The frame, text and color, plus the shared options and helpers. On cover, climate, select and calendar cards, it styles only the sub-buttons. |
-| [Fan](#fan) | `origami_fan` | button | Spins the icon at the fan's speed. |
-| [Climate](#climate) | `origami_climate` | button | Shows what a thermostat does. |
-| [Media](#media) | `origami_media` | media player | Cards for speakers and TVs. |
-| [Slider](#slider) | `origami_slider` | button with a slider, sub-buttons | Turns a card into a standalone slider, or sub-buttons into rows with names, tracks and values. |
-| [Button](#button) | `origami_button` | sub-buttons, button | Rows and grids of buttons, segmented bars, tiles with labels and rows that scroll sideways. |
-| [Header](#header) | `origami_header` | separator | A section header with values or a small switch. |
-| [Tiles](#tiles) | `origami_tiles` | sub-buttons | Grids and lists of tiles. |
-| [Table](#table) | `origami_table` | sub-buttons | Rows of cells that share their columns, like the climate table. |
-| [Graph](#graph) | `origami_graph` | button | Draws the history of entities as lines, bars or states, below the content or behind it. |
-| [Popup](#popup) | `origami_popup` | pop-up | Styles a pop-up's header, backdrop and close button, and opens mini pop-ups. |
+| [Base](#base) | `orimagi_base` | button, media player, cover, climate, select, calendar, separator, sub-buttons, pop-up | The frame, text and color, plus the shared options and helpers. On cover, climate, select and calendar cards, it styles only the sub-buttons. |
+| [Fan](#fan) | `orimagi_fan` | button | Spins the icon at the fan's speed. |
+| [Climate](#climate) | `orimagi_climate` | button | Shows what a thermostat does. |
+| [Media](#media) | `orimagi_media` | media player | Cards for speakers and TVs. |
+| [Slider](#slider) | `orimagi_slider` | button with a slider, sub-buttons | Turns a card into a standalone slider, or sub-buttons into rows with names, tracks and values. |
+| [Button](#button) | `orimagi_button` | sub-buttons, button | Rows and grids of buttons, segmented bars, tiles with labels and rows that scroll sideways. |
+| [Header](#header) | `orimagi_header` | separator | A section header with values or a small switch. |
+| [Tiles](#tiles) | `orimagi_tiles` | sub-buttons | Grids and lists of tiles. |
+| [Table](#table) | `orimagi_table` | sub-buttons | Rows of cells that share their columns, like the climate table. |
+| [Graph](#graph) | `orimagi_graph` | button | Draws the history of entities as lines, bars or states, below the content or behind it. |
+| [Popup](#popup) | `orimagi_popup` | pop-up | Styles a pop-up's header, backdrop and close button, and opens mini pop-ups. |
 
 > [!TIP]
 > In a sections view, give button cards `rows: 1.375`, compact cards `rows: 1` and media cards with a slider at the bottom `rows: '2.2'`, also in pop-ups. Cards with Base's `vertical` option need no `rows`, and a card with `bottom_layout: rows` and `rows: auto` grows with its rows.
@@ -84,7 +84,7 @@ The modules show Home Assistant's words for states and attributes, in the langua
 Base's `words` option changes words on one card. It applies to the state line, a tile's state, a slider and `format()` in templates. A key can be the word that Home Assistant shows (`Ein`), a state (`idle`) or a value, like a source, an app or a speaker's name. Home Assistant's word is the best key, because it changes only what reads that way. `Ein: An` leaves an open door's `Offen` alone, but `on: An` would change it too. The state line that Bubble Card writes from `state_content` also uses the words, unless it's a template.
 
 ```yaml
-origami_base:
+orimagi_base:
   words:
     Ein: An
     idle: Auto
@@ -101,7 +101,7 @@ For a light, `state_content: brightness` shows the brightness instead of the sta
 
 <br>
 
-The `origami_base`, `origami_header`, `origami_tiles`, `origami_table`, `origami_button` and `origami_popup` keys of a sub-button accept a value, a map from the entity's state to a value, or JavaScript in `${ }`. So do Media's `leader`, `art` and `state`, Popup's `art`, Header's `icon_color` and Button's `active` and `color`. A Media card's `name` can be Jinja or JavaScript in `${ }`, but not a map.
+The `orimagi_base`, `orimagi_header`, `orimagi_tiles`, `orimagi_table`, `orimagi_button` and `orimagi_popup` keys of a sub-button accept a value, a map from the entity's state to a value, or JavaScript in `${ }`. So do Media's `leader`, `art` and `state`, Popup's `art`, Header's `icon_color` and Button's `active` and `color`. A Media card's `name` can be Jinja or JavaScript in `${ }`, but not a map.
 
 - `state`, `attr` and `entity` refer to the sub-button's entity, or to the card's entity if the sub-button has none.
 - `states(id)` returns another entity's state. `hass` is also available.
@@ -119,7 +119,7 @@ sub_button:
   bottom:
     - name: Timer
       entity: timer.kitchen
-      origami_tiles:
+      orimagi_tiles:
         # While the timer runs, the tile counts the minutes until it ends. Otherwise, it shows Home Assistant's word for the state.
         state:
           active: ${num(minutesUntil('timer.kitchen'), 0, 'minute')}
@@ -162,7 +162,7 @@ The Base module is the frame for button and media player cards. It sets the heig
 
 Sliders are never colored, not even for lights. Only the icon shows the state color. A slider sub-button shows Home Assistant's word for off instead of 0 % when its entity is off, and a dash when it's unavailable. A slider that only shows a value, like a sensor or a `read_only_slider`, has no mark at the end of its fill. Color sliders, e.g. `light_slider_type: hue` or `white_temp`, still have Bubble Card's colored track.
 
-Each sub-button can have an `origami_base` key with these entries. They accept maps and templates. Base ignores the key on separator, sub-buttons and pop-up cards.
+Each sub-button can have an `orimagi_base` key with these entries. They accept maps and templates. Base ignores the key on separator, sub-buttons and pop-up cards.
 
 | Key | Description |
 | --- | --- |
@@ -191,7 +191,7 @@ entity: switch.coffee_machine
 name: Coffee machine
 icon: mdi:coffee-maker-outline
 modules:
-  - origami_base
+  - orimagi_base
 sub_button:
   main:
     - icon: mdi:power
@@ -211,8 +211,8 @@ entity: switch.desk_power
 name: Desk power
 icon: mdi:desk
 modules:
-  - origami_base
-origami_base:
+  - orimagi_base
+orimagi_base:
   compact: true
   toggle: true
   tile: true
@@ -238,8 +238,8 @@ entity: light.living_room_floor_lamp
 name: Floor lamp
 icon: mdi:floor-lamp
 modules:
-  - origami_base
-origami_base:
+  - orimagi_base
+orimagi_base:
   compact: true
   tile: true
 sub_button:
@@ -274,8 +274,8 @@ entity: light.living_room
 name: Living
 icon: mdi:sofa
 modules:
-  - origami_base
-origami_base:
+  - orimagi_base
+orimagi_base:
   tile: true
   vertical: true
 button_action:
@@ -290,20 +290,20 @@ sub_button:
   bottom:
     - entity: sensor.climate_living_room
       icon: mdi:circle
-      origami_base:
+      orimagi_base:
         color: ${attr.color_code ?? "transparent"}
     - entity: binary_sensor.living_room_balcony_door
       icon: mdi:window-closed-variant
-      origami_base:
+      orimagi_base:
         icon:
           'on': mdi:window-open-variant
     - entity: sensor.climate_living_room
       show_icon: false
-      origami_base:
+      orimagi_base:
         name: ${attr.temperature}° |
     - entity: sensor.climate_living_room
       show_icon: false
-      origami_base:
+      orimagi_base:
         name: ${attr.humidity}%
 ```
 
@@ -318,9 +318,9 @@ type: custom:bubble-card
 card_type: pop-up
 hash: '#popup_music'
 modules:
-  - origami_base
-  - origami_popup
-origami_base:
+  - orimagi_base
+  - orimagi_popup
+orimagi_base:
   animate: true
 ```
 
@@ -345,9 +345,9 @@ entity: fan.bedroom
 name: Bedroom
 icon: mdi:fan
 modules:
-  - origami_base
-  - origami_fan
-origami_base:
+  - orimagi_base
+  - orimagi_fan
+orimagi_base:
   group: true
   tile: true
 sub_button:
@@ -400,12 +400,12 @@ entity: climate.living_room
 name: Living room
 icon: mdi:thermostat
 modules:
-  - origami_base
-  - origami_climate
-origami_base:
+  - orimagi_base
+  - orimagi_climate
+orimagi_base:
   group: true
   tile: true
-origami_climate:
+orimagi_climate:
   icons:
     heating: mdi:radiator
     preheating: mdi:radiator
@@ -440,7 +440,7 @@ The Media module styles media player cards. With the speaker layout, the card sh
 
 <br>
 
-The Media options go under `origami_media:`.
+The Media options go under `orimagi_media:`.
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -471,9 +471,9 @@ entity: media_player.living_room
 name: Living room
 icon: mdi:speaker
 modules:
-  - origami_base
-  - origami_media
-origami_base:
+  - orimagi_base
+  - orimagi_media
+orimagi_base:
   group: true
 hide:
   power_button: true
@@ -506,7 +506,7 @@ rows: '2.2'
 
 ```yaml
 # Icons for what the speaker does
-origami_media:
+orimagi_media:
   icons:
     'off': mdi:speaker-off
     bluetooth: mdi:speaker-bluetooth
@@ -515,7 +515,7 @@ origami_media:
 
 ```yaml
 # TV layout, with a Cast player for the title and the picture
-origami_media:
+orimagi_media:
   layout: tv
   players:
     - media_player.living_room_tv_cast
@@ -523,7 +523,7 @@ origami_media:
 
 ```yaml
 # Compact row, like the kitchen speaker in the picture
-origami_base:
+orimagi_base:
   tile: true
   compact: true
 rows: 1
@@ -532,7 +532,7 @@ rows: 1
 Some integrations report groups or covers in separate sensors. The `leader` and `art` options can read them with a template.
 
 ```yaml
-origami_media:
+orimagi_media:
   leader: "${states('sensor.living_room_grouped') === 'on' ? states('sensor.living_room_group_leader') : ''}"
   art: "${hass.states['sensor.living_room_now_playing']?.attributes?.entity_picture}"
 ```
@@ -546,9 +546,9 @@ With `cover: above`, the cover is a square above the name, as wide as the card's
 `cover` also accepts a map from the card's state or a template. In this example, the cover is large when music plays or is paused, and in the icon otherwise. With Base's `animate` option, the card glides between the two heights.
 
 ```yaml
-origami_base:
+orimagi_base:
   animate: true
-origami_media:
+orimagi_media:
   cover:
     playing: above
     paused: above
@@ -557,7 +557,7 @@ origami_media:
 With `cover: only`, the card shows only the square inside its padding, without the name, keys or rows below. A template can switch between `above` and `only`. This way, a pop-up shows the cover in every view, and another view can replace the controls below it:
 
 ```yaml
-origami_media:
+orimagi_media:
   cover: "${states('input_select.music_view') === 'Music' ? 'above' : 'only'}"
 ```
 
@@ -567,10 +567,10 @@ With `cover: background`, the cover fills the card, mixed with the card's color 
 
 ```yaml
 show_icon: false
-origami_base:
+orimagi_base:
   words:
     media_player.living_room: Living
-origami_media:
+orimagi_media:
   cover: background
 sub_button:
   main:
@@ -595,8 +595,8 @@ button_type: state
 entity: media_player.living_room
 name: Living room
 modules:
-  - origami_base
-  - origami_media
+  - orimagi_base
+  - orimagi_media
 hide:
   power_button: true
   previous_button: true
@@ -616,7 +616,7 @@ sub_button:
       group:
         - icon: mdi:shuffle-variant
           entity: media_player.living_room
-          origami_base:
+          orimagi_base:
             dot: "${attr.shuffle === true}"
           tap_action:
             action: perform-action
@@ -630,7 +630,7 @@ sub_button:
         - icon: mdi:play
           css_class: play
           entity: media_player.living_room
-          origami_base:
+          orimagi_base:
             icon: "${state === 'playing' ? 'mdi:pause' : ''}"
           tap_action:
             action: perform-action
@@ -651,7 +651,7 @@ sub_button:
               entity_id: media_player.living_room
         - icon: mdi:repeat
           entity: media_player.living_room
-          origami_base:
+          orimagi_base:
             dot: "${['all', 'one'].includes(attr.repeat)}"
           tap_action:
             action: perform-action
@@ -706,8 +706,8 @@ slider_value_position: right
 tap_action:
   action: none
 modules:
-  - origami_base
-  - origami_slider
+  - orimagi_base
+  - orimagi_slider
 rows: 1
 ```
 
@@ -728,13 +728,13 @@ slider_value_position: right
 tap_action:
   action: none
 modules:
-  - origami_base
-  - origami_slider
+  - orimagi_base
+  - orimagi_slider
 sub_button:
   main:
     - icon: mdi:chevron-down
       show_background: true
-      origami_base:
+      orimagi_base:
         hidden: "${(hass.states['media_player.living_room']?.attributes?.group_members?.length ?? 0) <= 1}"
       tap_action:
         action: perform-action
@@ -745,7 +745,7 @@ sub_button:
           option: Volume
 ```
 
-`master: true` under `origami_slider` is for a slider that sets a whole group, like one for all lamps above a row for each lamp. It's one step taller, with the name at the start of the track and the value at the end. It has no grip that could run into either of them:
+`master: true` under `orimagi_slider` is for a slider that sets a whole group, like one for all lamps above a row for each lamp. It's one step taller, with the name at the start of the track and the value at the end. It has no grip that could run into either of them:
 
 ```yaml
 type: custom:bubble-card
@@ -759,9 +759,9 @@ show_icon: false
 tap_action:
   action: none
 modules:
-  - origami_base
-  - origami_slider
-origami_slider:
+  - orimagi_base
+  - orimagi_slider
+orimagi_slider:
   master: true
 ```
 
@@ -771,7 +771,7 @@ On a sub-buttons card, a slider sub-button needs `always_visible: true` to becom
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_slider
+  - orimagi_slider
 sub_button:
   main: []
   bottom:
@@ -793,7 +793,7 @@ The tracks of cards with the same width line up, as in a pop-up with one card pe
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_slider
+  - orimagi_slider
 sub_button:
   main: []
   bottom:
@@ -851,9 +851,9 @@ The Button module creates rows and grids of buttons on a sub-buttons card and st
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_base
-  - origami_button
-origami_button:
+  - orimagi_base
+  - orimagi_button
+orimagi_button:
   columns: 2
   active: "{{ states('sensor.living_room_scene') }}"
 sub_button:
@@ -891,10 +891,10 @@ name: Living room
 show_icon: false
 state_content: brightness
 modules:
-  - origami_button
-origami_base:
+  - orimagi_button
+orimagi_base:
   large: true
-origami_button:
+orimagi_button:
   labels: below
   scroll: true
   active: "{{ states('sensor.living_room_scene') }}"
@@ -932,13 +932,13 @@ sub_button:
 
 A button is also highlighted when its entity has the value its tap sets, as the TV pop-up's **TV** button does. A button whose `entity` is on and has a state color is highlighted, unless it has `show_background: false` or `css_class: plain`, or opens something without `css_class: accent`.
 
-Each button can have an `origami_button` key with `name`, `icon`, `color`, `name_color` and `background`, as in Header, and Base's `on`, `disabled` and `dot`. `on` decides whether the button is highlighted, e.g. for a button that opens a pop-up, which is otherwise never highlighted. It has no effect with `css_class: plain` or `disabled`. `color` is the icon's color, and the lamp color when the button is highlighted. `background` applies when the button isn't highlighted. It can give each playlist in a row a different tint:
+Each button can have an `orimagi_button` key with `name`, `icon`, `color`, `name_color` and `background`, as in Header, and Base's `on`, `disabled` and `dot`. `on` decides whether the button is highlighted, e.g. for a button that opens a pop-up, which is otherwise never highlighted. It has no effect with `css_class: plain` or `disabled`. `color` is the icon's color, and the lamp color when the button is highlighted. `background` applies when the button isn't highlighted. It can give each playlist in a row a different tint:
 
 ```yaml
 - name: Chill
   icon: mdi:waves
   show_name: true
-  origami_button:
+  orimagi_button:
     color: var(--media-color)
     background: var(--tint)
 ```
@@ -952,7 +952,7 @@ A button's `order` key moves it in the row, and `-1` moves it to the front. A ma
   icon: mdi:weather-night
   show_name: true
   content_layout: icon-top
-  origami_button:
+  orimagi_button:
     field: 'linear-gradient(135deg, #353a4e, #606883 55%, #8f6a55)'
     label: 10 %
 ```
@@ -960,10 +960,10 @@ A button's `order` key moves it in the row, and `-1` moves it to the front. A ma
 A button with only an icon is a square, except in a grid or a bar. Base's `sub_button_height` and `sub_button_text_size` set the buttons' height and label size, as for these chips under a music card:
 
 ```yaml
-origami_base:
+orimagi_base:
   sub_button_height: var(--control-height-list)
   sub_button_text_size: var(--ha-font-size-m)
-origami_button:
+orimagi_button:
   chips: true
   scroll: true
   icon_size: var(--icon-size-s)
@@ -977,8 +977,8 @@ A button with `css_class: divider` is a short line that shows when its group sho
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_button
-origami_button:
+  - orimagi_button
+orimagi_button:
   scroll: true
   chips: true
   segmented: Speaker
@@ -1038,7 +1038,7 @@ The Header module turns a separator card into a section header. The card's name 
 | Option | Default | Description |
 | --- | --- | --- |
 | `value_style` | `text` | `text`, `chip`, `switch` or `tabs`. `switch` joins the values into one small switch. `tabs` shows plain words, as `text` does, with the chosen one bold and in the title's color. With `chip`, a sub-button with `show_background: false` is a plain value. |
-| `weight` | `bold` | The values' font weight: `bold`, `medium` or `regular`. With the Origami theme, `medium` looks like `regular`. |
+| `weight` | `bold` | The values' font weight: `bold`, `medium` or `regular`. With the Orimagi theme, `medium` looks like `regular`. |
 | `icon_color` | | The icon color of plain values: a color, Jinja or JavaScript in `${ }`. |
 | `icon_size` | `var(--icon-size-xs)` | The icon size of plain values. Chips use `--icon-size-2xs`. For a small dot, use `var(--dot-size)`. |
 | `size` | `normal` | `large` makes the title as large as a pop-up's, with less space above and none below. |
@@ -1048,16 +1048,16 @@ The Header module turns a separator card into a section header. The card's name 
 | `scroll` | `false` | The values scroll sideways, up to the edge of a pop-up. |
 | `value_position` | `beside` | `above` puts the values in a small line above the title. |
 
-Each sub-button can have an `origami_header` key with `name`, `icon`, `color` for the icon, `name_color` for the text and `background` for the chip. Without `color` or `icon_color`, the icon has the text's color. `background: var(--tint)` tints a chip in the value's color.
+Each sub-button can have an `orimagi_header` key with `name`, `icon`, `color` for the icon, `name_color` for the text and `background` for the chip. Without `color` or `icon_color`, the icon has the text's color. `background: var(--tint)` tints a chip in the value's color.
 
 ```yaml
 type: custom:bubble-card
 card_type: separator
 name: Rooms
 modules:
-  - origami_base
-  - origami_header
-origami_header:
+  - orimagi_base
+  - orimagi_header
+orimagi_header:
   value_style: chip
   icon_size: var(--icon-size-l)
 sub_button:
@@ -1065,13 +1065,13 @@ sub_button:
     - name: Temperature
       entity: sensor.climate_home
       icon: mdi:thermometer
-      origami_header:
+      orimagi_header:
         name: ${attr.temperature_average}°
     - name: Windows
       entity: sensor.climate_home
       icon: mdi:window-closed-variant
       state_content: windows_open
-      origami_header:
+      orimagi_header:
         icon: "${attr.windows_open > 0 ? 'mdi:window-open-variant' : ''}"
         color: "${attr.windows_open > 0 ? 'var(--state-binary_sensor-window-on-color)' : 'var(--secondary-text-color)'}"
         name_color: "${attr.windows_open > 0 ? 'var(--state-binary_sensor-window-on-color)' : 'var(--secondary-text-color)'}"
@@ -1080,7 +1080,7 @@ sub_button:
       entity: input_boolean.room_climate_card
       icon: mdi:chevron-down
       show_background: false
-      origami_header:
+      orimagi_header:
         icon:
           'on': mdi:chevron-up
       tap_action:
@@ -1094,8 +1094,8 @@ type: custom:bubble-card
 card_type: separator
 name: Lamps
 modules:
-  - origami_header
-origami_header:
+  - orimagi_header
+orimagi_header:
   value_style: switch
 sub_button:
   main:
@@ -1126,9 +1126,9 @@ type: custom:bubble-card
 card_type: separator
 name: "${(s => s.charAt(0).toUpperCase() + s.slice(1))(states('sensor.greetings'))}"
 modules:
-  - origami_base
-  - origami_header
-origami_header:
+  - orimagi_base
+  - orimagi_header
+orimagi_header:
   value_position: above
   value_size: var(--ha-font-size-s)
   value_max_width: 100px
@@ -1136,7 +1136,7 @@ sub_button:
   main:
     - entity: calendar.household
       show_icon: false
-      origami_header:
+      orimagi_header:
         name: ${attr.message}
       tap_action:
         action: none
@@ -1157,7 +1157,7 @@ The Tiles module turns a sub-buttons card into a grid of tiles, a row of tiles t
 
 <br>
 
-On the card, `origami_tiles: layout` is `grid` (the default) or `list`. A grid has 1 to 6 `columns`, 2 by default. With `scroll: true`, it's one row that scrolls sideways to the screen's edge, and each tile is twice as wide as it is tall. A list has the card options `slim`, `dividers`, `sign`, `pending` and `background`. All other keys go under each tile's `origami_tiles` key.
+On the card, `orimagi_tiles: layout` is `grid` (the default) or `list`. A grid has 1 to 6 `columns`, 2 by default. With `scroll: true`, it's one row that scrolls sideways to the screen's edge, and each tile is twice as wide as it is tall. A list has the card options `slim`, `dividers`, `sign`, `pending` and `background`. All other keys go under each tile's `orimagi_tiles` key.
 
 | Key | Default | Description |
 | --- | --- | --- |
@@ -1177,8 +1177,8 @@ On the card, `origami_tiles: layout` is `grid` (the default) or `list`. A grid h
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_base
-  - origami_tiles
+  - orimagi_base
+  - orimagi_tiles
 grid_options:
   columns: full
   rows: auto
@@ -1188,7 +1188,7 @@ sub_button:
       entity: vacuum.robot
       icon: mdi:robot-vacuum
       force_icon: true
-      origami_tiles:
+      orimagi_tiles:
         # While the vacuum is cleaning, the progress replaces the name
         name: >-
           ${(p => ['docked', 'returning'].includes(state) || p >= 99 ? 'Vacuum'
@@ -1202,7 +1202,7 @@ sub_button:
     - name: Music
       entity: media_player.bedroom
       icon: mdi:speaker
-      origami_tiles:
+      orimagi_tiles:
         # The cover in place of the icon, while the speaker plays
         image: ${attr.entity_picture}
       visibility:
@@ -1229,16 +1229,16 @@ With `pending: true`, a tapped row with a switch, a check or a plus shows the si
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_base
-  - origami_tiles
-origami_tiles:
+  - orimagi_base
+  - orimagi_tiles
+orimagi_tiles:
   layout: list
 sub_button:
   bottom:
     - entity: script.movie_night
       name: Movie night
       icon: mdi:movie-open-outline
-      origami_tiles:
+      orimagi_tiles:
         state:
           'on': Running
           'off': Last run ${ago('script.movie_night', 'last_triggered')}
@@ -1250,7 +1250,7 @@ sub_button:
     - entity: timer.kitchen
       name: Timer
       icon: mdi:timer-outline
-      origami_tiles:
+      orimagi_tiles:
         color:
           active: var(--amber-color)
         state:
@@ -1297,9 +1297,9 @@ The card's `sign` option sets the sign of every row that has no `sign` key, e.g.
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_base
-  - origami_tiles
-origami_tiles:
+  - orimagi_base
+  - orimagi_tiles
+orimagi_tiles:
   layout: list
   slim: true
   dividers: true
@@ -1332,8 +1332,8 @@ With `background: false`, a list has no panel, and the card or the mini pop-up a
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_tiles
-origami_tiles:
+  - orimagi_tiles
+orimagi_tiles:
   layout: list
   slim: true
   dividers: true
@@ -1385,7 +1385,7 @@ The Table module turns a sub-buttons card into a table. Each group of sub-button
 | `color` | | The color of the cells' icons. |
 | `on` | | If true, the cell gets a gray fill, e.g. for the warmest room. If false, it's neutral. |
 
-A value can be fixed, a map from the entity's state, or a template. A map goes under the option's name plus `_states`, and a template under its name plus `_template`, e.g. `icon_states` or `text_template`. A template wins over a map, and a map wins over a fixed value. A cell's `origami_table` key accepts the same values and wins over its column. It can also set `name_color` and `background`, as in Header.
+A value can be fixed, a map from the entity's state, or a template. A map goes under the option's name plus `_states`, and a template under its name plus `_template`, e.g. `icon_states` or `text_template`. A template wins over a map, and a map wins over a fixed value. A cell's `orimagi_table` key accepts the same values and wins over its column. It can also set `name_color` and `background`, as in Header.
 
 To leave a column empty, give the cells after the gap the `css_class` of their columns. An empty sub-button in the gap works too, and is easier in the card editor.
 
@@ -1397,9 +1397,9 @@ A table wider than its card scrolls sideways with all its columns. Until the las
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_base
-  - origami_table
-origami_table:
+  - orimagi_base
+  - orimagi_table
+orimagi_table:
   columns:
     - name: room
       icon: mdi:circle
@@ -1438,7 +1438,7 @@ The office has no thermostat, so its temperature cell names its column. The [cli
 
 ### Graph
 
-The Graph module draws the history of one or more entities on a button card. Numbers show as a line or as bars, and states as faint blocks. The graph goes in a strip below the card's content, which makes the card taller. It can also go behind the content, as a faint area. Without settings, it's gray like the rest of Origami. A color, colors by value or state, a fixed scale or guide lines each need one option. The history comes from Home Assistant and updates with each new value. The line goes through every value and never past it, so a peak is drawn at its true height. A graph only appears once its data and its place haven't changed for a moment, so it doesn't move while the page builds. Then it fades in. If the history takes longer to load, a small ring spins in its place.
+The Graph module draws the history of one or more entities on a button card. Numbers show as a line or as bars, and states as faint blocks. The graph goes in a strip below the card's content, which makes the card taller. It can also go behind the content, as a faint area. Without settings, it's gray like the rest of Orimagi. A color, colors by value or state, a fixed scale or guide lines each need one option. The history comes from Home Assistant and updates with each new value. The line goes through every value and never past it, so a peak is drawn at its true height. A graph only appears once its data and its place haven't changed for a moment, so it doesn't move while the page builds. Then it fades in. If the history takes longer to load, a small ring spins in its place.
 
 <img width="800" alt="A living room's last day in the temperature colors of the room cards, with the heating as blocks behind it and guide lines, and the energy of the last week as a bar for each day, in light and dark mode" src="https://raw.githubusercontent.com/hazymorning/origami/main/images/v3/module-graph.webp">
 
@@ -1475,12 +1475,12 @@ A key anywhere on the page with `tap_action: {action: fire-dom-event, graph_tab:
 
 Each bar shows the share of its time step that the entity was on, or its mean value. Bar heights are relative to the highest bar. Behind a line, bars are faint. Without a line, they're as strong as a line. Bars of a meter that counts up, like energy in kWh, show how much it counted. Over three days or more, each bar is a day, from midnight to midnight. Lines with the same unit share a scale. A second line is dashed and a third is dotted. A card without an icon, a name or sub-buttons is only as tall as its graph, e.g. a graph under a heading.
 
-> **Colors.** The color names are the theme's shades, so `orange` or `blue` is as muted as the rest of Origami. A CSS color like `#C0935F` works too.
+> **Colors.** The color names are the theme's shades, so `orange` or `blue` is as muted as the rest of Orimagi. A CSS color like `#C0935F` works too.
 
 A room's temperature in the colors of the room cards, with the heating behind it, as in the light image:
 
 ```yaml
-origami_graph:
+orimagi_graph:
   entities:
     - sensor.living_room_temperature
     - climate.living_room
@@ -1492,7 +1492,7 @@ origami_graph:
 The energy of the last week, a bar for each day, as in the dark image:
 
 ```yaml
-origami_graph:
+orimagi_graph:
   entities:
     - entity: sensor.energy_today
       type: bars
@@ -1503,7 +1503,7 @@ origami_graph:
 Inside and outside in one card, with a tab for the temperature and one for the humidity. Each tab has its good range behind the lines:
 
 ```yaml
-origami_graph:
+orimagi_graph:
   fill: none
   values: true
   tabs:
@@ -1534,8 +1534,8 @@ cards:
     card_type: separator
     name: History
     modules:
-      - origami_header
-    origami_header:
+      - orimagi_header
+    orimagi_header:
       value_style: tabs
     sub_button:
       main:
@@ -1557,11 +1557,11 @@ cards:
     show_icon: false
     show_name: false
     modules:
-      - origami_base
-      - origami_graph
-    origami_base:
+      - orimagi_base
+      - orimagi_graph
+    orimagi_base:
       frameless: true
-    origami_graph:
+    orimagi_graph:
       fill: none
       values: true
       tab_bar: false
@@ -1596,14 +1596,14 @@ entity: sensor.system_monitor_processor_use
 show_icon: false
 show_name: false
 modules:
-  - origami_base
-  - origami_graph
-origami_base:
+  - orimagi_base
+  - orimagi_graph
+orimagi_base:
   frameless: true
   padding: var(--ha-space-6)
   sub_button_height: var(--control-height-mini)
   sub_button_text_size: var(--ha-font-size-s)
-origami_graph:
+orimagi_graph:
   entities:
     - sensor.system_monitor_processor_use
     - sensor.system_monitor_memory_usage
@@ -1642,7 +1642,7 @@ The Popup module styles a pop-up's header, backdrop and close button, and works 
 
 <br>
 
-`value_style` is `text` (the default, as in the image at the top) or `chip`. Each sub-button can have an `origami_popup` key with `name`, `icon`, `color`, `name_color` and `background`, as in Header. A value with a `name` in that key and no visibility conditions always shows. The row under the title only shows when a value does.
+`value_style` is `text` (the default, as in the image at the top) or `chip`. Each sub-button can have an `orimagi_popup` key with `name`, `icon`, `color`, `name_color` and `background`, as in Header. A value with a `name` in that key and no visibility conditions always shows. The row under the title only shows when a value does.
 
 `value_position` is `below` (the default) or `beside`, which puts the values as small text between the title and the close button.
 
@@ -1654,14 +1654,14 @@ A dropdown among the values, like a helper that picks a speaker, becomes a title
 
 ```yaml
 name: "${states('input_select.music_view') === 'Music' ? '' : states('input_select.music_view')}"
-origami_popup:
+orimagi_popup:
   value_position: beside
 sub_button:
   main:
     - entity: input_select.selected_speaker
       sub_button_type: select
       show_icon: false
-      origami_popup:
+      orimagi_popup:
         hidden: ${states('input_select.music_view') !== 'Music'}
 ```
 
@@ -1670,18 +1670,18 @@ sub_button:
 `mini_popups` adds mini pop-ups to the pop-up, each with a name and a list of cards. A key anywhere in the pop-up opens one with `tap_action: {action: fire-dom-event, mini_popup: <name>}`. It opens next to the key, above it if it fits there. It's as wide as the pop-up's cards, unless it sets a `width`. Like a menu, it has the card background and grows out of its key over the dimmed pop-up. A tap beside it or Esc closes it. Inside it, a card hidden by Base's `hidden` leaves no gap, and a Header at the top has no space above its title. A mini pop-up can replace a view that a helper switches, e.g. a speaker's volume:
 
 ```yaml
-origami_popup:
+orimagi_popup:
   mini_popups:
     volume:
       - type: custom:bubble-card
         card_type: separator
         name: Volume
         modules:
-          - origami_header
+          - orimagi_header
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_slider
+          - orimagi_slider
         sub_button:
           bottom:
             - entity: media_player.living_room
@@ -1694,8 +1694,8 @@ cards:
     button_type: slider
     entity: media_player.living_room
     modules:
-      - origami_base
-      - origami_slider
+      - orimagi_base
+      - orimagi_slider
     sub_button:
       main:
         - icon: mdi:chevron-down
@@ -1708,7 +1708,7 @@ cards:
 Instead of a list, a mini pop-up can be a map with its cards under `cards`, its `width` and its `max_height`, e.g. `240px`. With `width: fit-content`, it's as wide as its widest card, so a list of buttons is as wide as its longest button in any language. A narrower mini pop-up lines up with an edge of its key. That's the key's end edge if the key is in the end half of the pop-up's cards, and its start edge otherwise. Cards taller than `max_height` or the screen scroll inside it. As in Bubble Card's pop-ups, they fade out at its edges while they scroll. With `frameless: true`, it has no panel. Its cards are then directly on the dim, 8 px apart, like the buttons of a sheet. Their subtle fills turn into the card background, so the cards are solid. As on a gray fill, they have the chip shadow. The dim has the color and the blur of Bubble Card's backdrop. This one lists a speaker's inputs, and Button fills the input that the speaker plays:
 
 ```yaml
-origami_popup:
+orimagi_popup:
   mini_popups:
     inputs:
       width: fit-content
@@ -1717,8 +1717,8 @@ origami_popup:
         - type: custom:bubble-card
           card_type: sub-buttons
           modules:
-            - origami_button
-          origami_button:
+            - orimagi_button
+          orimagi_button:
             columns: 1
             active_style: toggle
           sub_button:
@@ -1748,9 +1748,9 @@ show_header: true
 show_icon: false
 button_type: name
 modules:
-  - origami_base
-  - origami_popup
-origami_popup:
+  - orimagi_base
+  - orimagi_popup
+orimagi_popup:
   value_style: text
 sub_button:
   main:
@@ -1789,7 +1789,7 @@ Base puts its helpers on `card._org` for the modules that run after it. A module
 
 | Helper | Description |
 | --- | --- |
-| `look(hass, id)` | Whether the entity is on, available, has a state color and is lit (on with a state color), and the color. Home Assistant's rules decide, with Origami's two exceptions. A thermostat also gives its action and mode. |
+| `look(hass, id)` | Whether the entity is on, available, has a state color and is lit (on with a state color), and the color. Home Assistant's rules decide, with Orimagi's two exceptions. A thermostat also gives its action and mode. |
 | `power(stateObj)` and `input(source, extra)` | `power()` tells whether a device is on, or `null` if the device doesn't answer. `input()` tells whether a source is a `bluetooth`, `tv` or `line` input, or `null`. |
 | `word(hass, stateObj, attribute, value)` | A state or attribute in Home Assistant's words, with Base's shorter words and the card's `words`. |
 | `state(hass, id, parts)` | A state line from parts like `["state", "brightness"]`, joined the way Bubble Card joins `state_content`. Parts can also be `name`, `last_changed`, `last_updated` and `last_triggered`. The last three show as relative times. A speed, brightness or position of 0 is left out, and so is the speed or brightness of an off fan or light. |

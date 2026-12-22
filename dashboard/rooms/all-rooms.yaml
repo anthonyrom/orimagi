@@ -2,9 +2,9 @@
 type: custom:bubble-card
 card_type: separator
 modules:
-  - origami_base
-  - origami_header
-origami_header:
+  - orimagi_base
+  - orimagi_header
+orimagi_header:
   icon_size: var(--icon-size-l)
   icon_color: color-mix(in srgb, var(--primary-text-color) 50%, transparent)
 grid_options:
@@ -17,7 +17,7 @@ sub_button:
       icon: mdi:chevron-down
       show_name: true
       content_layout: icon-right
-      origami_header:
+      orimagi_header:
         name:
           'on': Fewer rooms
           'off': All rooms

@@ -1,6 +1,6 @@
-origami_graph:
-  name: "Origami • Graph"
-  version: "1.9.0"
+orimagi_graph:
+  name: "Orimagi • Graph"
+  version: "1.9.1"
   supported:
     - button
   description: "Graph draws the history of entities on a button card as calm lines, bars or states, below the content or behind it. Entities can add up, such as thermostats that heat. Colors, a scale, guide lines, a good range, the newest values, a legend and tabs each take one option."
@@ -255,8 +255,8 @@ origami_graph:
   code: |
     ${(() => {
       const org = card._org;
-      if (org?.hass !== hass || !(org.version >= 13.1)) throw new Error("origami_graph needs origami_base 13.1 or later");
-      const cfg = this.config.origami_graph ?? {};
+      if (org?.hass !== hass || !(org.version >= 13.1)) throw new Error("orimagi_graph needs orimagi_base 13.1 or later");
+      const cfg = this.config.orimagi_graph ?? {};
       const wrap = card.querySelector(".bubble-wrapper");
       const box = card.querySelector(".bubble-container");
       if (!wrap || !box) return "";
@@ -317,7 +317,7 @@ origami_graph:
       const views = (tabs.length ? tabs.map((t) => ({ ...cfg, ...t })) : [cfg]).map(view);
 
       // One graph per card keeps its history, its elements and the tab it shows on the card
-      const g = this._orgGraph ?? (this._orgGraph = { n: (globalThis.__origamiGraphs = (globalThis.__origamiGraphs ?? 0) + 1), rows: new Map(), tab: 0 });
+      const g = this._orgGraph ?? (this._orgGraph = { n: (globalThis.__orimagiGraphs = (globalThis.__orimagiGraphs ?? 0) + 1), rows: new Map(), tab: 0 });
       if (!(g.tab >= 0 && g.tab < views.length)) g.tab = 0;
       const { series } = views[g.tab];
 
@@ -419,7 +419,7 @@ origami_graph:
 
       // A tab shows at once, from the graph's own bar or from a key anywhere on the page with fire-dom-event and graph_tab,
       // such as in a header. The page keeps the tabs that its graphs show, so Base can mark the keys of these tabs.
-      const T = globalThis.__origamiTabs ?? (globalThis.__origamiTabs = { shown: new Map(), keys: new Set(), graphs: new Set() });
+      const T = globalThis.__orimagiTabs ?? (globalThis.__orimagiTabs = { shown: new Map(), keys: new Set(), graphs: new Set() });
       const keys = () => T.keys.forEach((c) => (c.isConnected ? c._orgTabs?.() : T.keys.delete(c)));
       const titles = tabs.map((t) => String(t.name ?? ""));
       g.show = (i) => {
@@ -542,7 +542,7 @@ origami_graph:
         if (g.raf) return;
         g.raf = requestAnimationFrame(() => {
           g.raf = 0;
-          try { paint(); } catch (e) { console.warn("origami_graph", e); }
+          try { paint(); } catch (e) { console.warn("orimagi_graph", e); }
         });
       };
 
@@ -742,7 +742,7 @@ origami_graph:
           defs.append(grad);
           return "url(#" + id + ")";
         };
-        // Graphs stay neutral, as Origami's controls do, and a second and a third line are dashed and dotted. Their quiet look
+        // Graphs stay neutral, as Orimagi's controls do, and a second and a third line are dashed and dotted. Their quiet look
         // comes from these default colors: a line a little darker than the fill under it, a stronger dot for the last value, soft
         // bars and soft blocks for states, with the heat color while heating and the cool color while cooling. A color replaces them.
         // Bars without a line are the graph itself, so they are as strong as a line.
@@ -1046,7 +1046,7 @@ origami_graph:
         const any = g.answered && (lines.some((l) => l.pts.filter(([, v]) => v !== null && Number.isFinite(v)).length > 1) || barsG.childElementCount > 0);
         if (g.answered && !any && !g.told) {
           g.told = true;
-          console.info("origami_graph: no history for " + series.flatMap((s) => s.parts.map((p) => p.id + (p.attr ? " (" + p.attr + ")" : ""))).join(", ") + ". Check that the recorder keeps these entities.");
+          console.info("orimagi_graph: no history for " + series.flatMap((s) => s.parts.map((p) => p.id + (p.attr ? " (" + p.attr + ")" : ""))).join(", ") + ". Check that the recorder keeps these entities.");
         }
         // The graph shows once its data and its place have stayed the same for a moment, so it never moves while the page builds, and then it fades in.
         // With animate, it draws itself in from the left at that moment, and dots and values follow.

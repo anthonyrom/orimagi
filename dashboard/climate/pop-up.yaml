@@ -11,9 +11,9 @@ margin_top_mobile: 22px
 popup_mode: adaptive-dialog
 with_bottom_offset: true
 modules:
-  - origami_base
-  - origami_popup
-origami_popup:
+  - orimagi_base
+  - orimagi_popup
+orimagi_popup:
   gap: var(--ha-space-4)
 cards:
   - type: vertical-stack
@@ -73,7 +73,7 @@ cards:
           {%- endif -%}
         scrolling_effect: false
         modules:
-          - origami_base
+          - orimagi_base
         tap_action:
           action: more-info
         button_action:
@@ -86,7 +86,7 @@ cards:
             - show_name: true
               show_icon: false
               show_background: false
-              origami_base:
+              orimagi_base:
                 name: >-
                   ${(v => v.length ? num(Math.min(...v), 0) + '–' + num(Math.max(...v), 0) + '°' : '–')(
                   ['sensor.living_room_temperature', 'sensor.bedroom_temperature', 'sensor.office_temperature']
@@ -104,7 +104,7 @@ cards:
                 - name: Heating on
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: ${['climate.living_room', 'climate.bedroom', 'climate.office'].every((id) => states(id) === 'off')}
                     'on': true
                     name: >-
@@ -124,7 +124,7 @@ cards:
                 - name: Heating off
                   show_name: true
                   show_icon: false
-                  origami_base:
+                  orimagi_base:
                     hidden: ${!['climate.living_room', 'climate.bedroom', 'climate.office'].every((id) => states(id) === 'off')}
                   tap_action:
                     action: perform-action
@@ -137,7 +137,7 @@ cards:
                 # A flame while a thermostat heats, and a crossed out radiator while all are off
                 - icon: mdi:radiator
                   fill_width: false
-                  origami_base:
+                  orimagi_base:
                     icon: >-
                       ${(ids => ids.some((id) => hass.states[id]?.attributes?.hvac_action === 'heating') ? 'mdi:fire'
                       : ids.every((id) => states(id) === 'off') ? 'mdi:radiator-off' : '')(
@@ -151,9 +151,9 @@ cards:
         card_type: separator
         name: History
         modules:
-          - origami_base
-          - origami_header
-        origami_header:
+          - orimagi_base
+          - orimagi_header
+        orimagi_header:
           weight: medium
           value_style: tabs
         sub_button:
@@ -179,11 +179,11 @@ cards:
         show_icon: false
         show_name: false
         modules:
-          - origami_base
-          - origami_graph
-        origami_base:
+          - orimagi_base
+          - orimagi_graph
+        orimagi_base:
           frameless: true
-        origami_graph:
+        orimagi_graph:
           height: 112px
           fill: none
           values: true
@@ -230,9 +230,9 @@ cards:
         card_type: separator
         name: Overview
         modules:
-          - origami_base
-          - origami_header
-        origami_header:
+          - orimagi_base
+          - orimagi_header
+        orimagi_header:
           weight: medium
           icon_size: var(--icon-size-s)
         sub_button:
@@ -242,9 +242,9 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_table
-        origami_table:
+          - orimagi_base
+          - orimagi_table
+        orimagi_table:
           columns:
             # The dot's color goes from blue at 12° over green to red above 32°, or from 54° to 90° in Fahrenheit
             - name: room

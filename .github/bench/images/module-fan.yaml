@@ -8,8 +8,8 @@ cards:
     entity: fan.bedroom
     name: Bedroom
     icon: mdi:fan
-    modules: [origami_base, origami_fan]
-    origami_base: {group: true, tile: true}
+    modules: [orimagi_base, orimagi_fan]
+    orimagi_base: {group: true, tile: true}
     sub_button:
       main:
         - {icon: mdi:power, show_background: true, tap_action: {action: perform-action, perform_action: fan.toggle, target: {entity_id: fan.bedroom}}}
@@ -24,8 +24,8 @@ cards:
     entity: fan.office
     name: Office
     icon: mdi:fan
-    modules: [origami_base, origami_fan]
-    origami_base: {group: true, tile: true}
+    modules: [orimagi_base, orimagi_fan]
+    orimagi_base: {group: true, tile: true}
     sub_button:
       main:
         - {icon: mdi:power, show_background: true, tap_action: {action: perform-action, perform_action: fan.toggle, target: {entity_id: fan.office}}}

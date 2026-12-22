@@ -3,8 +3,8 @@ kind: panel
 cards:
   - type: custom:bubble-card
     card_type: sub-buttons
-    modules: [origami_base, origami_button]
-    origami_button:
+    modules: [orimagi_base, orimagi_button]
+    orimagi_button:
       columns: 2
       active: "{{ states('sensor.living_room_scene') }}"
     sub_button:
@@ -16,8 +16,8 @@ cards:
         - {name: Dinner, icon: mdi:silverware-fork-knife, show_name: true, tap_action: {action: perform-action, perform_action: scene.turn_on, target: {entity_id: scene.living_room_dinner}}}
   - type: custom:bubble-card
     card_type: sub-buttons
-    modules: [origami_base, origami_button]
-    origami_button: {columns: 2, active_style: toggle}
+    modules: [orimagi_base, orimagi_button]
+    orimagi_button: {columns: 2, active_style: toggle}
     sub_button:
       main: []
       bottom:
@@ -25,8 +25,8 @@ cards:
         - {entity: light.living_room_string_lights, name: String lights, icon: mdi:string-lights, show_name: true, tap_action: {action: toggle}}
   - type: custom:bubble-card
     card_type: sub-buttons
-    modules: [origami_base, origami_button]
-    origami_button: {background: false, align: center, muted: true}
+    modules: [orimagi_base, orimagi_button]
+    orimagi_button: {background: false, align: center, muted: true}
     sub_button:
       main: []
       bottom:

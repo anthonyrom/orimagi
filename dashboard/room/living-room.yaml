@@ -10,9 +10,9 @@ margin_top_mobile: 22px
 popup_mode: adaptive-dialog
 with_bottom_offset: true
 modules:
-  - origami_base
-  - origami_popup
-origami_popup:
+  - orimagi_base
+  - orimagi_popup
+orimagi_popup:
   mini_popups:
     # The dots on the speaker open its sources. Bluetooth turns filled while the speaker uses it.
     speaker:
@@ -22,9 +22,9 @@ origami_popup:
         - type: custom:bubble-card
           card_type: sub-buttons
           modules:
-            - origami_base
-            - origami_button
-          origami_button:
+            - orimagi_base
+            - orimagi_button
+          orimagi_button:
             columns: 1
             icon_size: var(--icon-size-xs)
           sub_button:
@@ -33,7 +33,7 @@ origami_popup:
               - name: Bluetooth
                 icon: mdi:bluetooth
                 show_name: true
-                origami_button:
+                orimagi_button:
                   icon: >-
                     ${hass.states['media_player.living_room']?.attributes?.source === 'Bluetooth'
                     ? 'mdi:bluetooth-connect' : ''}
@@ -49,7 +49,7 @@ origami_popup:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_slider
+          - orimagi_slider
         sub_button:
           main: []
           bottom:
@@ -71,9 +71,9 @@ origami_popup:
         - type: custom:bubble-card
           card_type: sub-buttons
           modules:
-            - origami_base
-            - origami_button
-          origami_button:
+            - orimagi_base
+            - orimagi_button
+          orimagi_button:
             columns: 1
             icon_size: var(--icon-size-xs)
             active: >-
@@ -139,9 +139,9 @@ cards:
               name: TV
               icon: mdi:television
               modules:
-                - origami_base
-                - origami_media
-              origami_media:
+                - orimagi_base
+                - orimagi_media
+              orimagi_media:
                 layout: tv
                 players:
                   - media_player.living_room_tv_cast
@@ -188,12 +188,12 @@ cards:
               name: Speaker
               icon: mdi:speaker
               modules:
-                - origami_base
-                - origami_media
-              origami_base:
+                - orimagi_base
+                - orimagi_media
+              orimagi_base:
                 group: true
               # The cover shows in the icon and blurred behind the card
-              origami_media:
+              orimagi_media:
                 cover:
                   - background
                   - icon
@@ -217,7 +217,7 @@ cards:
                 main:
                   - icon: mdi:play
                     show_background: true
-                    origami_base:
+                    orimagi_base:
                       icon: "${state === 'playing' ? 'mdi:pause' : ''}"
                     tap_action:
                       action: perform-action
@@ -234,7 +234,7 @@ cards:
                   # The dots open the speaker's sources. They show only on a speaker with a Bluetooth source.
                   - icon: mdi:dots-horizontal
                     show_background: false
-                    origami_base:
+                    orimagi_base:
                       hidden: ${!(attr.source_list ?? []).includes('Bluetooth')}
                     tap_action:
                       action: fire-dom-event
@@ -252,8 +252,8 @@ cards:
             name: Console
             icon: mdi:controller
             modules:
-              - origami_base
-            origami_base:
+              - orimagi_base
+            orimagi_base:
               compact: true
               toggle: true
               tile: true
@@ -273,9 +273,9 @@ cards:
             card_type: separator
             name: Lights
             modules:
-              - origami_base
-              - origami_header
-            origami_header:
+              - orimagi_base
+              - orimagi_header
+            orimagi_header:
               weight: medium
               icon_size: var(--icon-size-s)
             sub_button:
@@ -285,7 +285,7 @@ cards:
                   show_name: true
                   content_layout: icon-right
                   show_background: false
-                  origami_header:
+                  orimagi_header:
                     name: >-
                       ${(ids => (n => n ? n + ' of ' + ids.length + ' on' : 'All off')(ids.filter((id) =>
                       states(id) === 'on').length))(attr.entity_id ?? [])}
@@ -300,7 +300,7 @@ cards:
             name: All
             icon: mdi:lightbulb-multiple
             modules:
-              - origami_base
+              - orimagi_base
             button_action:
               tap_action:
                 action: more-info
@@ -336,9 +336,9 @@ cards:
             card_type: separator
             name: Climate
             modules:
-              - origami_base
-              - origami_header
-            origami_header:
+              - orimagi_base
+              - orimagi_header
+            orimagi_header:
               weight: medium
               icon_size: var(--icon-size-2xs)
             sub_button:
@@ -348,7 +348,7 @@ cards:
                   icon: mdi:circle
                   show_state: true
                   show_background: false
-                  origami_header:
+                  orimagi_header:
                     name: ${num(state, 1)}° / ${num(states('sensor.living_room_humidity'), 0, '%')}
                     # Blue up to 17°, green up to 22°, then yellow and orange, and red above 30°, in Celsius. Fahrenheit is converted first.
                     color: >-
@@ -366,11 +366,11 @@ cards:
             show_icon: false
             show_name: false
             modules:
-              - origami_base
-              - origami_graph
-            origami_base:
+              - orimagi_base
+              - orimagi_graph
+            orimagi_base:
               frameless: true
-            origami_graph:
+            orimagi_graph:
               entities:
                 - sensor.living_room_temperature
                 - climate.living_room
@@ -398,9 +398,9 @@ cards:
               name: Fan
               icon: mdi:fan
               modules:
-                - origami_base
-                - origami_fan
-              origami_base:
+                - orimagi_base
+                - orimagi_fan
+              orimagi_base:
                 group: true
                 tile: true
               tap_action:
@@ -461,9 +461,9 @@ cards:
             name: Heating
             icon: mdi:thermostat
             modules:
-              - origami_base
-              - origami_climate
-            origami_base:
+              - orimagi_base
+              - orimagi_climate
+            orimagi_base:
               group: true
               tile: true
             button_action:
@@ -499,9 +499,9 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_button
-        origami_button:
+          - orimagi_base
+          - orimagi_button
+        orimagi_button:
           background: false
           align: center
           muted: true
@@ -514,7 +514,7 @@ cards:
               icon: mdi:power
               show_name: true
               # Rests while everything in the list is off already
-              origami_button:
+              orimagi_button:
                 disabled: >-
                   ${['light.living_room', 'media_player.living_room_tv', 'switch.living_room_console', 'fan.living_room']
                   .every((id) => ['off', 'standby', 'unavailable', 'unknown'].includes(states(id)))}

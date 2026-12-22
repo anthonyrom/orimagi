@@ -1,6 +1,6 @@
-origami_media:
-  name: "Origami • Media"
-  version: "5.12.1"
+orimagi_media:
+  name: "Orimagi • Media"
+  version: "5.12.2"
   supported:
     - media-player
   description: "Media styles media player cards. The speaker layout shows the music, the input and the cover in the icon, above the name, alone, behind the card or behind it and in the icon. The TV layout shows what plays or the running app. A play key shows the track's progress."
@@ -106,8 +106,8 @@ origami_media:
   code: |
     ${(() => {
       const org = card._org;
-      if (org?.hass !== hass || !(org.version >= 13)) throw new Error("origami_media needs origami_base 13 or later");
-      const own = this.config.origami_media ?? {};
+      if (org?.hass !== hass || !(org.version >= 13)) throw new Error("orimagi_media needs orimagi_base 13 or later");
+      const own = this.config.orimagi_media ?? {};
       // Origami 2 named a TV's players art_entity and app_entity, and those still work as the TV layout with these players
       const old = [own.art_entity, own.app_entity].filter(Boolean);
       const cfg = old.length && !own.layout && !own.players ? { ...own, layout: "tv", players: old } : own;
@@ -140,8 +140,8 @@ origami_media:
         boxed: !places.includes("background") || places.includes("icon") || places.includes("above"),
         mix: cfg.cover_mix ?? 25,
         blur: org.yes(cfg.cover_blur),
-        // Origami 2 kept Filled play and power buttons under origami_base, and that place still works
-        solid: !!(cfg.solid_controls ?? this.config.origami_base?.solid_controls),
+        // Origami 2 kept Filled play and power buttons under orimagi_base, and that place still works
+        solid: !!(cfg.solid_controls ?? this.config.orimagi_base?.solid_controls),
         // Base hides the state line on compact rows and under the icon. An empty state_content hides it too, and so does show_state: false without a state_content, as Bubble Card reads them.
         state: ((sc) => sc !== undefined && sc !== null ? ![].concat(sc).some(org.has) : this.config.show_state === false)(this.config.state_content) || card._org.opts.compact || card._org.opts.vertical ? "none" : "block"
       };

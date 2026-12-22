@@ -29,7 +29,7 @@ cards:
       Living room: Bathroom
       mdi:sofa: mdi:shower
     with:
-      origami_base:
+      orimagi_base:
         tile: true
         vertical: true
         hidden: ${states('input_boolean.all_rooms') !== 'on'}
@@ -39,7 +39,7 @@ cards:
       Living room: Kids room
       mdi:sofa: mdi:teddy-bear
     with:
-      origami_base:
+      orimagi_base:
         tile: true
         vertical: true
         hidden: ${states('input_boolean.all_rooms') !== 'on'}

@@ -3,9 +3,9 @@
 type: custom:bubble-card
 card_type: sub-buttons
 modules:
-  - origami_base
-  - origami_tiles
-origami_tiles:
+  - orimagi_base
+  - orimagi_tiles
+orimagi_tiles:
   scroll: true
 grid_options:
   columns: full
@@ -17,7 +17,7 @@ sub_button:
       entity: media_player.bedroom
       icon: mdi:speaker
       force_icon: true
-      origami_tiles:
+      orimagi_tiles:
         color: var(--state-media_player-active-color)
         image: ${attr.entity_picture}
       visibility:
@@ -60,7 +60,7 @@ sub_button:
     - name: Shopping
       entity: todo.shopping_list
       icon: mdi:cart-outline
-      origami_tiles:
+      orimagi_tiles:
         name: "${num(state, 0)} ${Number(state) === 1 ? 'item' : 'items'}"
         state: To buy
       visibility:
@@ -94,7 +94,7 @@ sub_button:
       entity: vacuum.robot
       icon: mdi:robot-vacuum
       force_icon: true
-      origami_tiles:
+      orimagi_tiles:
         name: >-
           ${(p => ['docked', 'returning'].includes(state) || p >= 99 ? 'Vacuum'
           : Number.isNaN(p) ? '' : p < 0 ? 'Error'
@@ -114,7 +114,7 @@ sub_button:
     - name: Timer
       entity: timer.kitchen
       icon: mdi:timer-outline
-      origami_tiles:
+      orimagi_tiles:
         name:
           active: ${num(minutesUntil('timer.kitchen'), 0, 'minute')}
         color: var(--amber-color)

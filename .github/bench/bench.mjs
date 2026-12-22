@@ -69,7 +69,7 @@ if (scenario.tools) {
 }
 const modules = fs.readdirSync(modDir).filter((f) => f.endsWith('.yaml')).sort()
   .map((f) => fs.readFileSync(path.join(modDir, f), 'utf8').replace(/\s*$/, '\n')).join('\n');
-const { modes: themeModes, ...theme } = yaml.load(fs.readFileSync(path.join(repo, 'themes/origami.yaml'), 'utf8')).Origami;
+const { modes: themeModes, ...theme } = yaml.load(fs.readFileSync(path.join(repo, 'themes/orimagi.yaml'), 'utf8')).Orimagi;
 // Home Assistant's own defaults that the theme does not set
 const defaults = {
   'state-climate-heat-color': 'var(--deep-orange-color)', 'state-climate-cool-color': 'var(--blue-color)',

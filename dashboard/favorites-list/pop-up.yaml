@@ -12,8 +12,8 @@ with_bottom_offset: true
 margin: 7px
 margin_top_mobile: 22px
 modules:
-  - origami_base
-  - origami_popup
+  - orimagi_base
+  - orimagi_popup
 cards:
   - type: vertical-stack
     cards:
@@ -21,9 +21,9 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_tiles
-        origami_tiles:
+          - orimagi_base
+          - orimagi_tiles
+        orimagi_tiles:
           layout: list
           sign: open
         sub_button:
@@ -31,7 +31,7 @@ cards:
             - entity: timer.kitchen
               name: Timer
               icon: mdi:timer-outline
-              origami_tiles:
+              orimagi_tiles:
                 color:
                   active: var(--amber-color)
                 state:
@@ -66,14 +66,14 @@ cards:
         card_type: separator
         name: Devices
         modules:
-          - origami_base
-          - origami_header
+          - orimagi_base
+          - orimagi_header
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_tiles
-        origami_tiles:
+          - orimagi_base
+          - orimagi_tiles
+        orimagi_tiles:
           layout: list
           sign: open
         sub_button:
@@ -99,16 +99,16 @@ cards:
         card_type: separator
         name: More
         modules:
-          - origami_base
-          - origami_header
+          - orimagi_base
+          - orimagi_header
       # Other places, in slim rows with a value at their end, as in the server pop-up: the next event, the open items
       # of the shopping list and who is home come from Home Assistant's own calendar, to-do list and home zone
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_tiles
-        origami_tiles:
+          - orimagi_base
+          - orimagi_tiles
+        orimagi_tiles:
           layout: list
           slim: true
           dividers: true
@@ -117,7 +117,7 @@ cards:
             - entity: calendar.household
               name: Calendar
               icon: mdi:calendar-month-outline
-              origami_tiles:
+              orimagi_tiles:
                 state: ${attr.message ?? ''}
               tap_action:
                 action: navigate
@@ -125,7 +125,7 @@ cards:
             - entity: todo.shopping_list
               name: Shopping list
               icon: mdi:cart-outline
-              origami_tiles:
+              orimagi_tiles:
                 state: >-
                   ${state === '1' ? '1 item' : state + ' items'}
               tap_action:
@@ -134,14 +134,14 @@ cards:
             - entity: zone.home
               name: Map
               icon: mdi:map-outline
-              origami_tiles:
+              orimagi_tiles:
                 state: ${state} at home
               tap_action:
                 action: navigate
                 navigation_path: /map
             - name: Server
               icon: mdi:server
-              origami_tiles:
+              orimagi_tiles:
                 state: Overview
               tap_action:
                 action: navigate

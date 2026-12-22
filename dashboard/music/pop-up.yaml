@@ -12,11 +12,11 @@ margin_top_mobile: 0px
 popup_mode: adaptive-dialog
 with_bottom_offset: true
 modules:
-  - origami_base
-  - origami_popup
-origami_base:
+  - orimagi_base
+  - orimagi_popup
+orimagi_base:
   animate: true
-origami_popup:
+orimagi_popup:
   gap: var(--ha-space-4)
   # A blurred cover of the selected speaker's music shows behind the pop-up
   art: ${states('input_select.selected_speaker')}
@@ -31,8 +31,8 @@ origami_popup:
           card_type: separator
           name: ${name(states('input_select.selected_speaker'))}
           modules:
-            - origami_header
-          origami_header:
+            - orimagi_header
+          orimagi_header:
             weight: medium
             value_size: var(--ha-font-size-s)
           sub_button:
@@ -41,7 +41,7 @@ origami_popup:
               - name: Ungroup
                 icon: mdi:link-variant-off
                 show_name: true
-                origami_header:
+                orimagi_header:
                   icon: "${states('script.group_speakers') === 'on' ? 'mdi:timer-sand' : ''}"
                   disabled: ${states('script.group_speakers') === 'on'}
                   hidden: >-
@@ -57,14 +57,14 @@ origami_popup:
         - type: custom:bubble-card
           card_type: sub-buttons
           modules:
-            - origami_button
-          origami_base:
+            - orimagi_button
+          orimagi_base:
             hidden: >-
               ${(group => (hass.states['input_select.selected_speaker']?.attributes?.options ?? []).every((s) =>
               group.includes(s) || ['playing', 'buffering', 'unavailable', 'unknown'].includes(states(s))
               || /bluetooth|optical|coax|hdmi|line|aux/i.test(hass.states[s]?.attributes?.source ??
               '')))(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members ?? [states('input_select.selected_speaker')])}
-          origami_button:
+          orimagi_button:
             columns: 1
             align: center
             icon_size: var(--icon-size-xs)
@@ -85,10 +85,10 @@ origami_popup:
         - type: custom:bubble-card
           card_type: sub-buttons
           modules:
-            - origami_tiles
-          origami_base:
+            - orimagi_tiles
+          orimagi_base:
             sub_button_height: 44px
-          origami_tiles:
+          orimagi_tiles:
             layout: list
             slim: true
             dividers: true
@@ -101,7 +101,7 @@ origami_popup:
             bottom:
               - entity: media_player.living_room
                 show_icon: false
-                origami_tiles:
+                orimagi_tiles:
                   'on': ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members ?? []).includes(entity)}
                   pending: ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members ?? [])[0] !== entity}
                 visibility:
@@ -116,7 +116,7 @@ origami_popup:
                     member: media_player.living_room
               - entity: media_player.bedroom
                 show_icon: false
-                origami_tiles:
+                orimagi_tiles:
                   'on': ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members ?? []).includes(entity)}
                   pending: ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members ?? [])[0] !== entity}
                 visibility:
@@ -131,7 +131,7 @@ origami_popup:
                     member: media_player.bedroom
               - entity: media_player.office
                 show_icon: false
-                origami_tiles:
+                orimagi_tiles:
                   'on': ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members ?? []).includes(entity)}
                   pending: ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members ?? [])[0] !== entity}
                 visibility:
@@ -150,8 +150,8 @@ origami_popup:
         card_type: separator
         name: Volume
         modules:
-          - origami_header
-        origami_header:
+          - orimagi_header
+        orimagi_header:
           value_style: switch
           weight: medium
           value_size: var(--ha-font-size-s)
@@ -189,7 +189,7 @@ origami_popup:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_slider
+          - orimagi_slider
         sub_button:
           main: []
           bottom:
@@ -229,8 +229,8 @@ origami_popup:
         - type: custom:bubble-card
           card_type: sub-buttons
           modules:
-            - origami_button
-          origami_button:
+            - orimagi_button
+          orimagi_button:
             columns: 1
             icon_size: var(--icon-size-xs)
             active_style: toggle
@@ -241,7 +241,7 @@ origami_popup:
               - name: Bluetooth
                 icon: mdi:bluetooth
                 show_name: true
-                origami_button:
+                orimagi_button:
                   hidden: ${states('input_select.selected_speaker') !== 'media_player.living_room'}
                   disabled: >-
                     ${(hass.states['media_player.living_room']?.attributes?.group_members?.[0] ??
@@ -256,7 +256,7 @@ origami_popup:
               - name: TV
                 icon: mdi:television-classic
                 show_name: true
-                origami_button:
+                orimagi_button:
                   hidden: ${states('input_select.selected_speaker') !== 'media_player.living_room'}
                   disabled: >-
                     ${(hass.states['media_player.living_room']?.attributes?.group_members?.[0] ??
@@ -279,7 +279,7 @@ sub_button:
       icon: mdi:circle
       show_name: false
       show_background: true
-      origami_popup:
+      orimagi_popup:
         name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
         color: var(--media-color)
         hidden: >-
@@ -298,7 +298,7 @@ sub_button:
       icon: mdi:circle
       show_name: false
       show_background: true
-      origami_popup:
+      orimagi_popup:
         name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
         color: var(--media-color)
         hidden: >-
@@ -317,7 +317,7 @@ sub_button:
       icon: mdi:circle
       show_name: false
       show_background: true
-      origami_popup:
+      orimagi_popup:
         name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
         color: var(--media-color)
         hidden: >-
@@ -351,8 +351,8 @@ cards:
           : 'Nothing playing')(String(p?.attributes?.source ?? '')))(hass.states[(s =>
           hass.states[s]?.attributes?.group_members?.[0] ?? s)(states('input_select.selected_speaker'))])}
         modules:
-          - origami_base
-          - origami_media
+          - orimagi_base
+          - orimagi_media
           - '!default'
         show_icon: false
         scrolling_effect: true
@@ -368,12 +368,12 @@ cards:
           next_button: true
           volume_button: true
           play_pause_button: true
-        origami_base:
+        orimagi_base:
           frameless: true
           # Renames an input, such as the TV's
           words:
             Optical In: TV
-        origami_media:
+        orimagi_media:
           cover: above
           # The leader of the selected speaker's group, whose music the card shows
           leader: ${(s => hass.states[s]?.attributes?.group_members?.[0] ?? s)(states('input_select.selected_speaker'))}
@@ -409,7 +409,7 @@ cards:
             - icon: mdi:link-variant
               sub_button_type: default
               show_background: true
-              origami_base:
+              orimagi_base:
                 'on': ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members?.length ?? 0) > 1}
               tap_action:
                 action: fire-dom-event
@@ -427,7 +427,7 @@ cards:
               group:
                 - icon: mdi:shuffle-variant
                   sub_button_type: default
-                  origami_base:
+                  orimagi_base:
                     dot: >-
                       ${(p => ['playing', 'paused'].includes(p?.state) && p.attributes.shuffle ===
                       true)(hass.states[states('input_select.selected_speaker')])}
@@ -442,7 +442,7 @@ cards:
                       command: shuffle
                 - icon: mdi:skip-previous
                   sub_button_type: default
-                  origami_base:
+                  orimagi_base:
                     disabled: >-
                       ${(p => /radio/i.test(p?.attributes?.media_content_id ?? '') || !['playing', 'paused'].includes(p?.state))(
                       hass.states[states('input_select.selected_speaker')])}
@@ -455,7 +455,7 @@ cards:
                 - icon: mdi:play
                   sub_button_type: default
                   css_class: play
-                  origami_base:
+                  orimagi_base:
                     icon: "${states(states('input_select.selected_speaker')) === 'playing' ? 'mdi:pause' : ''}"
                     disabled: ${!['playing', 'paused'].includes(states(states('input_select.selected_speaker')))}
                   tap_action:
@@ -466,7 +466,7 @@ cards:
                       command: play_pause
                 - icon: mdi:skip-next
                   sub_button_type: default
-                  origami_base:
+                  orimagi_base:
                     disabled: ${!['playing', 'paused'].includes(states(states('input_select.selected_speaker')))}
                   tap_action:
                     action: perform-action
@@ -478,7 +478,7 @@ cards:
                 # The heart fills once the song is saved, and the key rests on speakers without that button.
                 - icon: mdi:heart-outline
                   sub_button_type: default
-                  origami_base:
+                  orimagi_base:
                     icon: >-
                       ${(p => { const d = hass.entities?.[p?.entity_id]?.device_id; const b = d &&
                       Object.values(hass.entities).find((e) => e.platform === 'music_assistant' &&
@@ -532,13 +532,13 @@ cards:
           tap_action:
             action: none
         modules:
-          - origami_base
-          - origami_slider
+          - orimagi_base
+          - orimagi_slider
         sub_button:
           main:
             - icon: mdi:chevron-down
               show_background: true
-              origami_base:
+              orimagi_base:
                 hidden: ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members?.length ?? 0) < 2}
               tap_action:
                 action: fire-dom-event
@@ -548,10 +548,10 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_button
-        origami_base:
+          - orimagi_button
+        orimagi_base:
           hidden: ${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members?.length ?? 0) < 2}
-        origami_button:
+        orimagi_button:
           background: false
           align: center
           icon_size: var(--icon-size-s)
@@ -562,7 +562,7 @@ cards:
             - name: Ungroup
               icon: mdi:link-variant-off
               show_name: true
-              origami_button:
+              orimagi_button:
                 icon: "${states('script.group_speakers') === 'on' ? 'mdi:timer-sand' : ''}"
                 disabled: ${states('script.group_speakers') === 'on'}
               tap_action:

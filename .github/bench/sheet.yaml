@@ -39,8 +39,8 @@ sections:
         card_type: media-player
         button_type: state
         entity: media_player.living_room
-        modules: [origami_base, origami_media]
-        origami_base: {group: true}
+        modules: [orimagi_base, orimagi_media]
+        orimagi_base: {group: true}
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
         rows: auto
         sub_button:
@@ -58,8 +58,8 @@ sections:
         card_type: button
         button_type: switch
         entity: light.kitchen
-        modules: [origami_base]
-        origami_base: {compact: true, tile: true}
+        modules: [orimagi_base]
+        orimagi_base: {compact: true, tile: true}
         sub_button:
           main:
             - {entity: light.kitchen, sub_button_type: slider, always_visible: true}
@@ -71,8 +71,8 @@ sections:
             card_type: button
             button_type: switch
             entity: light.kitchen
-            modules: [origami_base]
-            origami_base: {compact: true, tile: true, join: first}
+            modules: [orimagi_base]
+            orimagi_base: {compact: true, tile: true, join: first}
             sub_button:
               main:
                 - {entity: light.kitchen, sub_button_type: slider, always_visible: true}
@@ -80,8 +80,8 @@ sections:
             card_type: button
             button_type: switch
             entity: switch.printer
-            modules: [origami_base]
-            origami_base: {compact: true, tile: true, toggle: true, join: middle}
+            modules: [orimagi_base]
+            orimagi_base: {compact: true, tile: true, toggle: true, join: middle}
             sub_button:
               main:
                 - {icon: mdi:circle, show_background: true, tap_action: {action: toggle}}
@@ -89,8 +89,8 @@ sections:
             card_type: button
             button_type: switch
             entity: fan.bedroom
-            modules: [origami_base]
-            origami_base: {compact: true, tile: true, toggle: true, join: last}
+            modules: [orimagi_base]
+            orimagi_base: {compact: true, tile: true, toggle: true, join: last}
             sub_button:
               main:
                 - {icon: mdi:circle, show_background: true, tap_action: {action: toggle}}
@@ -100,18 +100,18 @@ sections:
         button_type: name
         name: Living room
         icon: mdi:sofa
-        modules: [origami_base]
+        modules: [orimagi_base]
         sub_button:
           main:
-            - {entity: sensor.living_room_temperature, show_state: true, show_icon: false, origami_base: {label: Temperature}}
-            - {entity: sensor.living_room_humidity, show_state: true, show_icon: false, origami_base: {label: Humidity}}
+            - {entity: sensor.living_room_temperature, show_state: true, show_icon: false, orimagi_base: {label: Temperature}}
+            - {entity: sensor.living_room_humidity, show_state: true, show_icon: false, orimagi_base: {label: Humidity}}
       # A thermostat with minus, its target and plus in a tray
       - type: custom:bubble-card
         card_type: button
         button_type: switch
         entity: climate.bedroom
-        modules: [origami_base, origami_climate]
-        origami_base: {group: true, tile: true}
+        modules: [orimagi_base, orimagi_climate]
+        orimagi_base: {group: true, tile: true}
         sub_button:
           main:
             - {icon: mdi:minus, show_background: true}
@@ -123,24 +123,24 @@ sections:
         card_type: button
         button_type: name
         entity: fan.bedroom
-        modules: [origami_base, origami_fan]
-        origami_base: {toggle: true}
+        modules: [orimagi_base, orimagi_fan]
+        orimagi_base: {toggle: true}
         sub_button:
           main:
             - {entity: fan.bedroom, tap_action: {action: toggle}}
       # A list, and a slim list with dividers
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_base, origami_tiles]
-        origami_tiles: {layout: list}
+        modules: [orimagi_base, orimagi_tiles]
+        orimagi_tiles: {layout: list}
         sub_button:
           bottom:
             - {entity: switch.printer, name: Printer, icon: mdi:printer-outline, tap_action: {action: toggle}}
-            - {entity: scene.living_room_movie, name: Movie, icon: mdi:movie-open-outline, origami_tiles: {sign: run}}
+            - {entity: scene.living_room_movie, name: Movie, icon: mdi:movie-open-outline, orimagi_tiles: {sign: run}}
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_base, origami_tiles]
-        origami_tiles: {layout: list, slim: true, dividers: true, sign: none}
+        modules: [orimagi_base, orimagi_tiles]
+        orimagi_tiles: {layout: list, slim: true, dividers: true, sign: none}
         sub_button:
           bottom:
             - {entity: sensor.living_room_temperature, name: Temperature, icon: mdi:thermometer}
@@ -148,16 +148,16 @@ sections:
       # Chips, and scenes as large fields, with and without names
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_base, origami_button]
-        origami_button: {chips: true, scroll: true}
+        modules: [orimagi_base, orimagi_button]
+        orimagi_button: {chips: true, scroll: true}
         sub_button:
           bottom:
             - {name: Evening, icon: mdi:weather-sunset, show_name: true}
             - {icon: mdi:heart, show_name: false}
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_base, origami_button]
-        origami_button: {labels: below, scroll: true}
+        modules: [orimagi_base, orimagi_button]
+        orimagi_button: {labels: below, scroll: true}
         sub_button:
           bottom:
             - {entity: scene.living_room_evening, name: Evening, icon: mdi:weather-sunset, show_name: true}
@@ -167,9 +167,9 @@ sections:
         card_type: media-player
         button_type: state
         entity: media_player.living_room
-        modules: [origami_base, origami_media]
-        origami_base: {frameless: true}
-        origami_media: {cover: above}
+        modules: [orimagi_base, orimagi_media]
+        orimagi_base: {frameless: true}
+        orimagi_media: {cover: above}
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
         rows: auto
         sub_button:
@@ -189,7 +189,7 @@ sections:
       - type: custom:bubble-card
         card_type: media-player
         entity: media_player.living_room
-        modules: [origami_base, origami_media]
+        modules: [orimagi_base, orimagi_media]
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
         sub_button:
           main:
@@ -200,8 +200,8 @@ sections:
         card_type: media-player
         button_type: state
         entity: media_player.living_room
-        modules: [origami_base, origami_media]
-        origami_media: {cover: only}
+        modules: [orimagi_base, orimagi_media]
+        orimagi_media: {cover: only}
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
         rows: auto
         sub_button:
@@ -218,7 +218,7 @@ sections:
       - type: custom:bubble-card
         card_type: media-player
         entity: media_player.living_room
-        modules: [origami_base, origami_media]
+        modules: [orimagi_base, orimagi_media]
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
         rows: auto
         sub_button:
@@ -233,8 +233,8 @@ sections:
       - type: custom:bubble-card
         card_type: media-player
         entity: media_player.office
-        modules: [origami_base, origami_media]
-        origami_media: {badge: true}
+        modules: [orimagi_base, orimagi_media]
+        orimagi_media: {badge: true}
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true, play_pause_button: true}
       # A standalone volume slider with its name before the value and a key after the track
       - type: custom:bubble-card
@@ -247,7 +247,7 @@ sections:
         show_state: false
         slider_value_position: right
         tap_action: {action: none}
-        modules: [origami_base, origami_slider]
+        modules: [orimagi_base, orimagi_slider]
         sub_button:
           main:
             - {icon: mdi:chevron-down, show_background: true}
@@ -255,8 +255,8 @@ sections:
       - type: custom:bubble-card
         card_type: media-player
         entity: media_player.kitchen_speaker
-        modules: [origami_base, origami_media]
-        origami_media:
+        modules: [orimagi_base, orimagi_media]
+        orimagi_media:
           players:
             - "${entity + '_ma'}"
         hide: {power_button: true, previous_button: true, next_button: true, volume_button: true}
@@ -268,19 +268,19 @@ sections:
             button_type: name
             name: Living room
             icon: mdi:sofa
-            modules: [origami_base]
+            modules: [orimagi_base]
           - type: custom:bubble-card
             card_type: button
             button_type: switch
             entity: switch.printer
-            modules: [origami_base]
-            origami_base:
+            modules: [orimagi_base]
+            orimagi_base:
               hidden: "${states('switch.printer') === 'off'}"
       # A checklist without a panel of its own: the lamp is on and checked, the printer is off
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_tiles]
-        origami_tiles: {layout: list, slim: true, dividers: true, sign: check, pending: true, background: false}
+        modules: [orimagi_tiles]
+        orimagi_tiles: {layout: list, slim: true, dividers: true, sign: check, pending: true, background: false}
         sub_button:
           main: []
           bottom:
@@ -289,8 +289,8 @@ sections:
       # A list to add to: the lamp is on and shows a check in its icon's place, the printer is off and shows a plus
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_tiles]
-        origami_tiles: {layout: list, slim: true, dividers: true, sign: add, pending: true, background: false}
+        modules: [orimagi_tiles]
+        orimagi_tiles: {layout: list, slim: true, dividers: true, sign: add, pending: true, background: false}
         sub_button:
           main: []
           bottom:
@@ -300,16 +300,16 @@ sections:
       - type: custom:bubble-card
         card_type: separator
         name: Speaker
-        modules: [origami_header]
-        origami_header: {value_style: switch}
+        modules: [orimagi_header]
+        orimagi_header: {value_style: switch}
         sub_button:
           main:
             - {name: Living, show_name: true, tap_action: {action: perform-action, perform_action: input_select.select_option, target: {entity_id: input_select.music_speaker}, data: {option: media_player.living_room}}}
             - {name: Kitchen, show_name: true, tap_action: {action: perform-action, perform_action: input_select.select_option, target: {entity_id: input_select.music_speaker}, data: {option: media_player.kitchen_speaker}}}
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_button]
-        origami_button: {segmented: true}
+        modules: [orimagi_button]
+        orimagi_button: {segmented: true}
         sub_button:
           main: []
           bottom:
@@ -322,8 +322,8 @@ sections:
         entity: sensor.living_room_temperature
         name: Living room
         icon: mdi:sofa
-        modules: [origami_base, origami_graph]
-        origami_graph:
+        modules: [orimagi_base, orimagi_graph]
+        orimagi_graph:
           tabs:
             - {name: Temperature, icon: mdi:thermometer, entities: [sensor.living_room_temperature]}
             - {name: Humidity, icon: mdi:water-percent, entities: [sensor.living_room_humidity]}
@@ -331,8 +331,8 @@ sections:
       - type: custom:bubble-card
         card_type: separator
         name: History
-        modules: [origami_header]
-        origami_header: {value_style: tabs}
+        modules: [orimagi_header]
+        orimagi_header: {value_style: tabs}
         sub_button:
           main:
             - {name: Temperature, show_name: true, show_icon: false, tap_action: {action: fire-dom-event, graph_tab: Temperature}}
@@ -342,9 +342,9 @@ sections:
         button_type: name
         show_icon: false
         show_name: false
-        modules: [origami_base, origami_graph]
-        origami_base: {frameless: true}
-        origami_graph:
+        modules: [orimagi_base, orimagi_graph]
+        orimagi_base: {frameless: true}
+        orimagi_graph:
           tab_bar: false
           tabs:
             - name: Temperature
@@ -357,8 +357,8 @@ sections:
       # A table wider than its card scrolls sideways, and with anchor its first column stays in place as a card
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_base, origami_table]
-        origami_table: {anchor: true}
+        modules: [orimagi_base, orimagi_table]
+        orimagi_table: {anchor: true}
         sub_button:
           main: []
           bottom:
@@ -381,8 +381,8 @@ sections:
       # A grid whose named group stays cells, as a vacuum's room buttons do
       - type: custom:bubble-card
         card_type: sub-buttons
-        modules: [origami_button]
-        origami_button: {columns: 2, active_style: toggle, icon_size: var(--icon-size-s)}
+        modules: [orimagi_button]
+        orimagi_button: {columns: 2, active_style: toggle, icon_size: var(--icon-size-s)}
         sub_button:
           main: []
           bottom:
@@ -402,8 +402,8 @@ sections:
         show_state: false
         show_icon: false
         tap_action: {action: none}
-        modules: [origami_base, origami_slider]
-        origami_slider: {master: true}
+        modules: [orimagi_base, orimagi_slider]
+        orimagi_slider: {master: true}
       # A pop-up whose keys open mini pop-ups: one with a title and a volume row of its own, and a narrow frameless one whose list scrolls
       - type: custom:bubble-card
         card_type: pop-up
@@ -412,17 +412,17 @@ sections:
         button_type: name
         show_header: true
         show_icon: false
-        modules: [origami_base, origami_popup]
-        origami_popup:
+        modules: [orimagi_base, orimagi_popup]
+        orimagi_popup:
           mini_popups:
             volume:
               - type: custom:bubble-card
                 card_type: separator
                 name: Volume
-                modules: [origami_header]
+                modules: [orimagi_header]
               - type: custom:bubble-card
                 card_type: sub-buttons
-                modules: [origami_slider]
+                modules: [orimagi_slider]
                 sub_button:
                   main: []
                   bottom:
@@ -434,8 +434,8 @@ sections:
               cards:
                 - type: custom:bubble-card
                   card_type: sub-buttons
-                  modules: [origami_button]
-                  origami_button: {columns: 1}
+                  modules: [orimagi_button]
+                  orimagi_button: {columns: 1}
                   sub_button:
                     main: []
                     bottom:
@@ -449,7 +449,7 @@ sections:
             button_type: slider
             entity: media_player.living_room
             show_icon: false
-            modules: [origami_base, origami_slider]
+            modules: [orimagi_base, orimagi_slider]
             sub_button:
               main:
                 - {icon: mdi:chevron-down, show_background: true, tap_action: {action: fire-dom-event, mini_popup: volume}}
@@ -463,14 +463,14 @@ sections:
         show_header: true
         show_icon: false
         popup_mode: adaptive-dialog
-        modules: [origami_base, origami_popup]
+        modules: [orimagi_base, orimagi_popup]
         cards:
           - type: custom:bubble-card
             card_type: button
             button_type: switch
             entity: light.living_room
             name: Desk lamp
-            modules: [origami_base]
+            modules: [orimagi_base]
       # A key with an icon and a name beside two keys with only an icon, as on the server card
       - type: custom:bubble-card
         card_type: button
@@ -478,7 +478,7 @@ sections:
         entity: switch.printer
         name: Printer
         icon: mdi:printer
-        modules: [origami_base]
+        modules: [orimagi_base]
         rows: auto
         sub_button:
           bottom_layout: rows
@@ -486,7 +486,7 @@ sections:
           bottom:
             - name: Actions
               group:
-                - {name: Print, icon: mdi:printer-outline, show_name: true, origami_base: {'on': true}}
+                - {name: Print, icon: mdi:printer-outline, show_name: true, orimagi_base: {'on': true}}
                 - {icon: mdi:file-check-outline, fill_width: false}
                 - {icon: mdi:restart, fill_width: false}
       # Two rooms with the name under the icon, whose sign at the top right stands mirrored to the icon: the arrow, and a note while music plays
@@ -496,8 +496,8 @@ sections:
         entity: light.kitchen
         name: Kitchen
         icon: mdi:countertop-outline
-        modules: [origami_base]
-        origami_base: {tile: true, vertical: true}
+        modules: [orimagi_base]
+        orimagi_base: {tile: true, vertical: true}
         grid_options: {columns: 6, rows: auto}
         sub_button:
           main:
@@ -510,13 +510,13 @@ sections:
         entity: light.living_room
         name: Living room
         icon: mdi:sofa
-        modules: [origami_base]
-        origami_base: {tile: true, vertical: true}
+        modules: [orimagi_base]
+        orimagi_base: {tile: true, vertical: true}
         grid_options: {columns: 6, rows: auto}
         sub_button:
           main:
             - icon: mdi:chevron-right
-              origami_base:
+              orimagi_base:
                 icon: "${states('media_player.living_room') === 'playing' ? 'mdi:music-note' : 'mdi:chevron-right'}"
           bottom:
             - {entity: sensor.living_room_humidity, show_icon: false}

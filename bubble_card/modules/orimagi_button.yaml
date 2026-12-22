@@ -1,6 +1,6 @@
-origami_button:
-  name: "Origami • Button"
-  version: "3.16.1"
+orimagi_button:
+  name: "Orimagi • Button"
+  version: "3.16.2"
   supported:
     - sub-buttons
     - button
@@ -124,8 +124,8 @@ origami_button:
   code: |
     ${(() => {
       const org = card._org;
-      if (org?.hass !== hass || !(org.version >= 13.7)) throw new Error("origami_button needs origami_base 13.7 or later");
-      const cfg = this.config.origami_button ?? {};
+      if (org?.hass !== hass || !(org.version >= 13.7)) throw new Error("orimagi_button needs orimagi_base 13.7 or later");
+      const cfg = this.config.orimagi_button ?? {};
       const lang = hass.locale?.language ?? hass.language ?? "en";
       // A name matches an active value in any script. Bubble Card's class names for the same text count too, so a css_class still matches.
       const low = (v) => String(v ?? "").trim().toLocaleLowerCase(lang);
@@ -159,7 +159,7 @@ origami_button:
       const inBar = bars.flatMap((g) => g.n);
       // A button is active when its name, its css_class or an entity its tap targets matches, when its tap sets what its entity shows now, or while its own entity is on. Its own on key decides before all of these.
       const lamps = [];
-      const subs = org.subs(env, this.config, "origami_button").filter(({ n }) => n > mains);
+      const subs = org.subs(env, this.config, "orimagi_button").filter(({ n }) => n > mains);
       // A button waits only while its look can change. A tap that only opens something never changes it, and segments show their choice at once. A button's own pending key decides for that button.
       const keyed = (opt, k) => !!opt && k in opt;
       const changes = (opt, item) => keyed(opt, "on") || !!item.entity || cfg.active !== undefined || org.matches(hass, item, item.entity ?? entity) !== null;
@@ -200,7 +200,7 @@ origami_button:
       const field = sized || "var(--tile-size-lg)";
       const stacked = (item) => ["icon-top", "icon-bottom"].includes(item.content_layout);
       // Each button can have its own name, icon, color, name_color and background, with the same keys as a value in Header
-      const values = org.values(env, this.config, "origami_button", "ha-card .bubble-sub-button-bottom-container", opts.text || (seg ? (cfg.label_size !== "normal" ? "var(--ha-font-size-l)" : "var(--ha-font-size-m)") : "var(--ha-font-size-s)"), subs).join("\n    ");
+      const values = org.values(env, this.config, "orimagi_button", "ha-card .bubble-sub-button-bottom-container", opts.text || (seg ? (cfg.label_size !== "normal" ? "var(--ha-font-size-l)" : "var(--ha-font-size-m)") : "var(--ha-font-size-s)"), subs).join("\n    ");
       // A button's own color is also its lamp while it is active, and its own order moves it in the row, such as -1 to the front. On a stacked button or with labels below, its own field fills its icon field with a picture or colors instead of the icon, such as a recipe photo or a scene's gradient, and keeps them while the button is active, so the bold name shows that. Its own label is a second line under the name, such as a scene's brightness.
       const extra = subs.flatMap(({ n, item, opt }) => {
         if (!opt) return [];

@@ -10,7 +10,7 @@ window.__check = async () => {
   const label = (el) => el.tagName.toLowerCase() + [...el.classList].slice(0, 2).map((c) => '.' + c).join('');
   const cards = (window.__cards.sheet || []).map((el, i) => {
     const cfg = window.__configs.sheet[i];
-    return { el, i, cfg, root: el.shadowRoot, haCard: el.shadowRoot?.querySelector('ha-card'), origami: (cfg.modules || []).some((m) => String(m).startsWith('origami_')) };
+    return { el, i, cfg, root: el.shadowRoot, haCard: el.shadowRoot?.querySelector('ha-card'), origami: (cfg.modules || []).some((m) => String(m).startsWith('orimagi_')) };
   });
   const results = [];
   const report = (name, fails, pass) => results.push({ name, ok: fails.length === 0, text: fails.length ? fails.join('\n      ') : pass });
@@ -60,7 +60,7 @@ window.__check = async () => {
       return c;
     };
     for (const el of document.querySelectorAll('.shot bubble-card')) {
-      if (!(el.config?.modules || []).some((m) => String(m).startsWith('origami_'))) continue;
+      if (!(el.config?.modules || []).some((m) => String(m).startsWith('orimagi_'))) continue;
       for (const fill of el.shadowRoot?.querySelectorAll('.bubble-range-fill') ?? []) {
         if (fill.closest('.is-color-slider') || !visible(fill)) continue;
         count++;
@@ -125,12 +125,12 @@ window.__check = async () => {
       }
     };
     for (const el of document.querySelectorAll('.shot bubble-card')) {
-      if (!(el.config?.modules || []).some((m) => String(m).startsWith('origami_')) || el.config.card_type === 'pop-up') continue;
+      if (!(el.config?.modules || []).some((m) => String(m).startsWith('orimagi_')) || el.config.card_type === 'pop-up') continue;
       const haCard = el.shadowRoot?.querySelector('ha-card');
       if (!haCard) continue;
       const card = el.config.entity ?? el.config.name ?? el.config.card_type;
       // A table's stripes only lead the eye along a row, so its cells are flat on every row
-      const table = (el.config?.modules || []).includes('origami_table');
+      const table = (el.config?.modules || []).includes('orimagi_table');
       // The Graph module's tabs are a segmented bar of their own
       for (const c of haCard.querySelectorAll('.bubble-icon-container, .bubble-sub-button-container, .bubble-sub-button-group, .bubble-sub-button, .bubble-sub-button-icon, [class*="bubble-sub-button-slider-"], .org-graph-tabs, .org-graph-tab')) {
         if (!visible(c)) continue;
@@ -152,7 +152,7 @@ window.__check = async () => {
     const fails = [];
     let count = 0;
     for (const card of origami) {
-      const toggle = card.cfg.origami_base?.toggle === true;
+      const toggle = card.cfg.orimagi_base?.toggle === true;
       for (const el of card.root.querySelectorAll('*')) {
         if (['HA-CARD', 'STYLE'].includes(el.tagName)) continue;
         const cs = getComputedStyle(el);
@@ -207,7 +207,7 @@ window.__check = async () => {
   {
     const fails = [];
     let count = 0;
-    for (const card of origami.filter((c) => c.cfg.origami_base?.vertical === true)) {
+    for (const card of origami.filter((c) => c.cfg.orimagi_base?.vertical === true)) {
       const main = Array.isArray(card.cfg.sub_button) ? card.cfg.sub_button : card.cfg.sub_button?.main ?? [];
       const sign = card.root.querySelector('.bubble-sub-button-container .bubble-sub-button-icon:not(.hidden)');
       const tile = card.root.querySelector('.bubble-main-icon-container');
@@ -232,7 +232,7 @@ window.__check = async () => {
       const want = length(card, 'var(--org-end-col)');
       for (const el of mainRow(card)) {
         const keys = el.matches('.bubble-sub-button-container') ? [...el.querySelectorAll('.bubble-sub-button')].filter(visible).length : 0;
-        const side = el.matches('.bubble-sub-button-slider') && card.cfg.origami_base?.compact === true;
+        const side = el.matches('.bubble-sub-button-slider') && card.cfg.orimagi_base?.compact === true;
         if (keys !== 3 && !side) continue;
         count++;
         const w = el.getBoundingClientRect().width;
@@ -265,7 +265,7 @@ window.__check = async () => {
   {
     const fails = [];
     let count = 0;
-    for (const card of origami.filter((c) => (c.cfg.modules || []).includes('origami_button'))) {
+    for (const card of origami.filter((c) => (c.cfg.modules || []).includes('orimagi_button'))) {
       const items = card.cfg.sub_button?.bottom ?? [];
       items.forEach((item, n) => {
         if (item.show_name !== false && item.name) return;
@@ -284,8 +284,8 @@ window.__check = async () => {
   {
     const fails = [];
     let count = 0;
-    for (const card of origami.filter((c) => (c.cfg.modules || []).includes('origami_button') && c.cfg.origami_button?.columns > 1 && !c.cfg.origami_button?.segmented && (c.cfg.sub_button?.bottom ?? []).some((x) => x.group))) {
-      const cols = Number(card.cfg.origami_button.columns);
+    for (const card of origami.filter((c) => (c.cfg.modules || []).includes('orimagi_button') && c.cfg.orimagi_button?.columns > 1 && !c.cfg.orimagi_button?.segmented && (c.cfg.sub_button?.bottom ?? []).some((x) => x.group))) {
+      const cols = Number(card.cfg.orimagi_button.columns);
       const box = card.root.querySelector('.bubble-sub-button-bottom-container')?.getBoundingClientRect();
       for (const group of card.root.querySelectorAll('.bubble-sub-button-group')) {
         const keys = [...group.children].filter(visible);
@@ -304,7 +304,7 @@ window.__check = async () => {
   {
     const fails = [];
     let count = 0;
-    for (const card of origami.filter((c) => c.cfg.origami_tiles?.dividers)) {
+    for (const card of origami.filter((c) => c.cfg.orimagi_tiles?.dividers)) {
       const want = length(card, 'var(--org-line-width)');
       for (const el of card.root.querySelectorAll('.bubble-sub-button')) {
         // A divider is the row's ::before, a line at its top
@@ -326,11 +326,11 @@ window.__check = async () => {
   {
     const fails = [];
     let count = 0;
-    const lists = origami.filter((c) => c.cfg.origami_tiles?.layout === 'list' && c.cfg.origami_tiles?.slim);
+    const lists = origami.filter((c) => c.cfg.orimagi_tiles?.layout === 'list' && c.cfg.orimagi_tiles?.slim);
     // nameAt() measures where a row's name starts, from the start of the row's content
     const nameAt = (row) => row.querySelector('.bubble-sub-button-name-container').getBoundingClientRect().left - row.getBoundingClientRect().left - parseFloat(getComputedStyle(row).getPropertyValue('--org-list-pad'));
-    const ref = lists.find((c) => c.cfg.origami_tiles.sign !== 'add')?.root.querySelector('.bubble-sub-button .bubble-sub-button-icon:not(.hidden)')?.closest('.bubble-sub-button');
-    for (const card of lists.filter((c) => c.cfg.origami_tiles.sign === 'add')) {
+    const ref = lists.find((c) => c.cfg.orimagi_tiles.sign !== 'add')?.root.querySelector('.bubble-sub-button .bubble-sub-button-icon:not(.hidden)')?.closest('.bubble-sub-button');
+    for (const card of lists.filter((c) => c.cfg.orimagi_tiles.sign === 'add')) {
       const size = length(card, 'var(--icon-size-s)');
       const masks = new Set();
       for (const row of card.root.querySelectorAll('.bubble-sub-button')) {
@@ -353,7 +353,7 @@ window.__check = async () => {
   // Frameless: a frameless card draws no background, shadow or border, and its content reaches its edges
   {
     const fails = [];
-    const frameless = origami.filter((c) => c.cfg.origami_base?.frameless === true);
+    const frameless = origami.filter((c) => c.cfg.orimagi_base?.frameless === true);
     for (const card of frameless) {
       const cb = card.haCard.getBoundingClientRect();
       for (const el of [card.haCard, ...card.root.querySelectorAll('.bubble-container, .bubble-background, .card-content')]) {
@@ -378,7 +378,7 @@ window.__check = async () => {
   // Slider keys: on a standalone slider, the keys stand after the track, as tall as it and with its background, and the name stands before the value
   {
     const fails = [];
-    const sliders = origami.filter((c) => c.cfg.button_type === 'slider' && (c.cfg.modules || []).includes('origami_slider') && c.cfg.sub_button?.main?.length);
+    const sliders = origami.filter((c) => c.cfg.button_type === 'slider' && (c.cfg.modules || []).includes('orimagi_slider') && c.cfg.sub_button?.main?.length);
     for (const card of sliders) {
       const cb = card.haCard.getBoundingClientRect();
       const track = card.root.querySelector('.bubble-range-slider');
@@ -404,7 +404,7 @@ window.__check = async () => {
   // Scroll taps: a scrolling row reaches past its card only at its sides, so the card above keeps the taps on its own edge
   {
     const fails = [];
-    const rows = origami.filter((c) => c.cfg.card_type === 'sub-buttons' && c.cfg.origami_button?.scroll === true);
+    const rows = origami.filter((c) => c.cfg.card_type === 'sub-buttons' && c.cfg.orimagi_button?.scroll === true);
     // The card that a tap at a point reaches, through every shadow root
     const cardAt = (x, y) => {
       let el = document.elementFromPoint(x, y);
@@ -428,7 +428,7 @@ window.__check = async () => {
   // Players: a player in players gives the music before the speaker, also when a template in its list names it. On the sheet, such a speaker's player is its entity ID with _ma.
   {
     const fails = [];
-    const speakers = origami.filter((c) => c.cfg.card_type === 'media-player' && Array.isArray(c.cfg.origami_media?.players));
+    const speakers = origami.filter((c) => c.cfg.card_type === 'media-player' && Array.isArray(c.cfg.orimagi_media?.players));
     for (const card of speakers) {
       const want = (card.el._hass ?? card.el.hass)?.states?.[card.cfg.entity + '_ma']?.attributes?.media_title;
       const got = card.root.querySelector('.bubble-name')?.textContent;
@@ -443,19 +443,19 @@ window.__check = async () => {
     const fails = [];
     const keys = origami.map((card) => ({ card, key: card.root.querySelector('.bubble-sub-button.play') })).filter((k) => k.key && visible(k.key));
     for (const { card, key } of keys) {
-      const above = [].concat(card.cfg.origami_media?.cover ?? []).includes('above');
+      const above = [].concat(card.cfg.orimagi_media?.cover ?? []).includes('above');
       const want = above ? ['var(--control-height-lg)', 'var(--tile-size-lg)'] : ['var(--control-height-sm)', 'var(--control-height-lg)'];
       const fill = parseFloat(getComputedStyle(key, '::before').width), ring = key.getBoundingClientRect().width;
       if (!near(fill, length(card, want[0])) || !near(ring, length(card, want[1]))) fails.push(`card ${card.i}: the play key's fill is ${r1(fill)} px and its ring ${r1(ring)} px, expected ${r1(length(card, want[0]))} and ${r1(length(card, want[1]))} with the cover ${above ? 'above' : 'in the icon'}`);
     }
-    if (!keys.some((k) => [].concat(k.card.cfg.origami_media?.cover ?? []).includes('above')) || !keys.some((k) => ![].concat(k.card.cfg.origami_media?.cover ?? []).includes('above'))) fails.push('the sheet needs a play key beside a large cover and one beside a small cover');
+    if (!keys.some((k) => [].concat(k.card.cfg.orimagi_media?.cover ?? []).includes('above')) || !keys.some((k) => ![].concat(k.card.cfg.orimagi_media?.cover ?? []).includes('above'))) fails.push('the sheet needs a play key beside a large cover and one beside a small cover');
     report('play key', fails, `${keys.length} play keys are as large as their cover's place asks`);
   }
 
   // Cover only: the card is its cover with the card's padding on every side, and its name, keys and rows are hidden
   {
     const fails = [];
-    const only = origami.filter((c) => c.cfg.origami_media?.cover === 'only');
+    const only = origami.filter((c) => c.cfg.orimagi_media?.cover === 'only');
     for (const card of only) {
       const box = card.root.querySelector('.bubble-container').getBoundingClientRect();
       const cover = card.root.querySelector('.bubble-main-icon-container').getBoundingClientRect();
@@ -520,10 +520,10 @@ window.__check = async () => {
     const fails = [];
     let count = 0;
     for (const stack of cards.filter((c) => c.cfg.type === 'vertical-stack')) {
-      const joined = [...stack.el.querySelectorAll('bubble-card')].filter((el) => el.config?.origami_base?.join);
+      const joined = [...stack.el.querySelectorAll('bubble-card')].filter((el) => el.config?.orimagi_base?.join);
       joined.forEach((el, k) => {
         count++;
-        const pos = el.config.origami_base.join;
+        const pos = el.config.orimagi_base.join;
         const box = el.shadowRoot.querySelector('.bubble-container');
         const cs = getComputedStyle(box);
         const got = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(parseFloat);
@@ -537,7 +537,7 @@ window.__check = async () => {
         // A joined row holds its controls and the 8 px gap above them, the first row the card's padding instead, and the last row the padding below them too. So the rows' controls stand closer to each other than to the list's edge.
         const scope = { haCard: el.shadowRoot.querySelector('ha-card') };
         const pad = length(scope, 'var(--org-pad)'), gap = length(scope, 'var(--ha-space-2)');
-        const row = length(scope, el.config.origami_base.compact ? 'var(--control-height-mini)' : 'var(--tile-size)') + (pos === 'first' ? pad : gap) + (pos === 'last' ? pad : 0);
+        const row = length(scope, el.config.orimagi_base.compact ? 'var(--control-height-mini)' : 'var(--tile-size)') + (pos === 'first' ? pad : gap) + (pos === 'last' ? pad : 0);
         const b = box.getBoundingClientRect();
         if (want && !near(b.height, row)) fails.push(`card ${stack.i}.${k} (${pos}): ${r1(b.height)} px tall, expected ${r1(row)}`);
         if (!(gap < pad)) fails.push(`card ${stack.i}.${k}: the gap between rows is ${r1(gap)} px and the padding ${r1(pad)} px, expected a gap smaller than the padding`);
@@ -564,13 +564,13 @@ window.__check = async () => {
   // Hidden cards: a card whose hidden is true hides itself as Home Assistant lets a card do, so its stack gives it no space and no gap, and it stays on the page to see the state that shows it again
   {
     const fails = [];
-    const stacks = cards.filter((c) => c.cfg.type === 'vertical-stack' && (c.cfg.cards || []).some((x) => x.origami_base?.hidden !== undefined));
+    const stacks = cards.filter((c) => c.cfg.type === 'vertical-stack' && (c.cfg.cards || []).some((x) => x.orimagi_base?.hidden !== undefined));
     if (!stacks.length) fails.push('the sheet has no stack with a hidden card');
     for (const s of stacks) {
       const col = s.el.firstElementChild;
       const kids = [...col.children];
       s.cfg.cards.forEach((cc, i) => {
-        if (cc.origami_base?.hidden === undefined) return;
+        if (cc.orimagi_base?.hidden === undefined) return;
         if (getComputedStyle(kids[i]).display !== 'none') fails.push(`card ${i + 1} of the stack takes space while it is hidden`);
         if (!kids[i].querySelector('bubble-card')?.isConnected) fails.push(`card ${i + 1} of the stack left the page while it is hidden`);
       });
@@ -625,7 +625,7 @@ window.__check = async () => {
       }
       return null;
     };
-    const host = cards.find((c) => c.cfg.card_type === 'pop-up' && c.cfg.origami_popup?.mini_popups);
+    const host = cards.find((c) => c.cfg.card_type === 'pop-up' && c.cfg.orimagi_popup?.mini_popups);
     if (!host) fails.push('the sheet has no pop-up with a mini pop-up');
     else {
       go(host.cfg.hash);

@@ -33,7 +33,7 @@ values = [
   {'entity': 'sensor.living_room_humidity', 'icon': 'mdi:water', 'show_state': True},
   {'icon': 'mdi:cog', 'tap_action': {'action': 'navigate', 'navigation_path': '#settings'}},
   {'name': 'Brightness', 'icon': 'mdi:brightness-5', 'tap_action': sel('Brightness')},
-  {'name': 'Color', 'icon': 'mdi:palette-outline', 'tap_action': sel('Color'), 'origami_header': {'name': 'Colour'}},
+  {'name': 'Color', 'icon': 'mdi:palette-outline', 'tap_action': sel('Color'), 'orimagi_header': {'name': 'Colour'}},
 ]
 opts = [{}, {'weight': 'regular'}, {'weight': 'medium'}, {'icon_color': 'var(--orange-color)'}, {'icon_size': 'var(--icon-size-l)'},
         {'value_size': 'var(--ha-font-size-s)'}, {'value_max_width': '120px'}, {'size': 'large'},
@@ -45,7 +45,7 @@ for st in styles:
         for o2 in ([{}] + [x for x in opts if x and list(x)[0] in ('scroll', 'value_position', 'value_max_width', 'size', 'title_action') and x != o] if list(o)[:1] in (['scroll'], ['value_position'], ['value_max_width'], ['size']) or not o else [{}]):
             h = {**o, **o2}
             if st: h['value_style'] = st
-            cards.append({'type': 'custom:bubble-card', 'card_type': 'separator', 'name': 'Title ' + ' '.join(f'{k}={v}' for k, v in h.items())[:40], 'modules': ['origami_header'], 'origami_header': h, 'sub_button': {'main': copy.deepcopy(values)}})
+            cards.append({'type': 'custom:bubble-card', 'card_type': 'separator', 'name': 'Title ' + ' '.join(f'{k}={v}' for k, v in h.items())[:40], 'modules': ['orimagi_header'], 'orimagi_header': h, 'sub_button': {'main': copy.deepcopy(values)}})
 scenario('header', cards)
 
 
@@ -71,9 +71,9 @@ pairs = [{'chips': True, 'scroll': True}, {'chips': True, 'labels': 'below'}, {'
 cards = []
 for o in bopts + pairs:
     for layout, card_type in ((grouped, 'sub-buttons'), (copy.deepcopy(row), 'sub-buttons'), (grouped, 'button')):
-        c = {'type': 'custom:bubble-card', 'card_type': card_type, 'modules': ['origami_button'], 'origami_button': o, 'sub_button': {'main': [], 'bottom': copy.deepcopy(layout)}}
+        c = {'type': 'custom:bubble-card', 'card_type': card_type, 'modules': ['orimagi_button'], 'orimagi_button': o, 'sub_button': {'main': [], 'bottom': copy.deepcopy(layout)}}
         if card_type == 'button':
-            c.update({'entity': 'light.kitchen', 'button_type': 'switch', 'rows': 'auto', 'modules': ['origami_base', 'origami_button']})
+            c.update({'entity': 'light.kitchen', 'button_type': 'switch', 'rows': 'auto', 'modules': ['orimagi_base', 'orimagi_button']})
             c['sub_button']['main'] = [{'icon': 'mdi:cog'}]
             c['sub_button']['bottom_layout'] = 'rows'
         cards.append(c)
@@ -87,17 +87,17 @@ tiles = [
   {'entity': 'light.hall', 'icon': 'mdi:lightbulb-group', 'state_content': ['state', 'brightness']},
   {'entity': 'scene.evening', 'icon': 'mdi:weather-night', 'tap_action': {'action': 'perform-action', 'perform_action': 'scene.turn_on', 'target': {'entity_id': 'scene.evening'}}},
   {'entity': 'script.movie', 'icon': 'mdi:movie', 'tap_action': {'action': 'perform-action', 'perform_action': 'script.toggle', 'target': {'entity_id': 'script.movie'}}},
-  {'entity': 'cover.blinds', 'icon': 'mdi:blinds', 'tap_action': {'action': 'navigate', 'navigation_path': '#blinds'}, 'origami_tiles': {'color': 'var(--cyan-color)', 'state_color': 'var(--cyan-color)'}},
+  {'entity': 'cover.blinds', 'icon': 'mdi:blinds', 'tap_action': {'action': 'navigate', 'navigation_path': '#blinds'}, 'orimagi_tiles': {'color': 'var(--cyan-color)', 'state_color': 'var(--cyan-color)'}},
   {'entity': 'binary_sensor.door', 'icon': 'mdi:door'},
-  {'name': 'No icon', 'entity': 'input_boolean.guest', 'show_icon': False, 'origami_tiles': {'name': 'Guests', 'state': 'Two', 'order': 1}},
-  {'entity': 'sensor.living_room_temperature', 'icon': 'mdi:thermometer', 'origami_tiles': {'sign': 'none', 'name_color': 'var(--red-color)'}},
+  {'name': 'No icon', 'entity': 'input_boolean.guest', 'show_icon': False, 'orimagi_tiles': {'name': 'Guests', 'state': 'Two', 'order': 1}},
+  {'entity': 'sensor.living_room_temperature', 'icon': 'mdi:thermometer', 'orimagi_tiles': {'sign': 'none', 'name_color': 'var(--red-color)'}},
 ]
 topts = [{}, {'columns': 3}, {'columns': 1}, {'layout': 'list'}, {'layout': 'list', 'slim': True}, {'layout': 'list', 'dividers': True},
          {'layout': 'list', 'slim': True, 'dividers': True}, {'layout': 'list', 'sign': 'open'}, {'layout': 'list', 'sign': 'none'}, {'layout': 'list', 'slim': True, 'sign': 'switch'}]
 cards = []
 for o in topts:
     for layout in (copy.deepcopy(tiles), [{'group': copy.deepcopy(tiles[:4])}, {'group': copy.deepcopy(tiles[4:])}]):
-        cards.append({'type': 'custom:bubble-card', 'card_type': 'sub-buttons', 'modules': ['origami_tiles'], 'origami_tiles': o, 'sub_button': {'main': [], 'bottom': layout}})
+        cards.append({'type': 'custom:bubble-card', 'card_type': 'sub-buttons', 'modules': ['orimagi_tiles'], 'orimagi_tiles': o, 'sub_button': {'main': [], 'bottom': layout}})
 scenario('tiles', cards)
 
 
@@ -113,11 +113,11 @@ bao = [{}, {'compact': True}, {'toggle': True}, {'group': True}, {'tile': True},
 cards = []
 for o in bao:
     for main, entity in ((keys, 'light.kitchen'), (slider, 'light.kitchen'), (reading, 'climate.bedroom'), ([], 'switch.printer')):
-        c = {'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'switch', 'entity': entity, 'modules': ['origami_base'], 'origami_base': o, 'sub_button': {'main': copy.deepcopy(main)}}
+        c = {'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'switch', 'entity': entity, 'modules': ['orimagi_base'], 'orimagi_base': o, 'sub_button': {'main': copy.deepcopy(main)}}
         if main is keys: c['show_state'] = True
         cards.append(c)
-    cards.append({'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'slider', 'entity': 'light.hall', 'modules': ['origami_base'], 'origami_base': o})
-    cards.append({'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'state', 'entity': 'sensor.living_room_temperature', 'show_icon': False, 'modules': ['origami_base'], 'origami_base': o})
+    cards.append({'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'slider', 'entity': 'light.hall', 'modules': ['orimagi_base'], 'orimagi_base': o})
+    cards.append({'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'state', 'entity': 'sensor.living_room_temperature', 'show_icon': False, 'modules': ['orimagi_base'], 'orimagi_base': o})
 scenario('base', cards)
 
 
@@ -130,7 +130,7 @@ cards = []
 for o in mopts:
     for ent in ('media_player.living_room', 'media_player.kitchen_speaker'):
         for bottom in ([], play):
-            cards.append({'type': 'custom:bubble-card', 'card_type': 'media-player', 'button_type': 'state', 'entity': ent, 'modules': ['origami_base', 'origami_media'], 'origami_media': o,
+            cards.append({'type': 'custom:bubble-card', 'card_type': 'media-player', 'button_type': 'state', 'entity': ent, 'modules': ['orimagi_base', 'orimagi_media'], 'orimagi_media': o,
                           'hide': {'power_button': True, 'previous_button': True, 'next_button': True, 'volume_button': True, 'play_pause_button': True},
                           'rows': 'auto', 'sub_button': {'main': [{'icon': 'mdi:speaker', 'css_class': 'members'}], 'bottom': copy.deepcopy(bottom), 'bottom_layout': 'rows'}})
 scenario('media', cards)
@@ -143,10 +143,10 @@ rows = [{'entity': 'light.kitchen', 'sub_button_type': 'slider', 'always_visible
         {'entity': 'light.desk', 'sub_button_type': 'slider', 'always_visible': True, 'name': 'A desk lamp with a name too long for its column'}]
 cards = []
 for o in ({},):
-    cards.append({'type': 'custom:bubble-card', 'card_type': 'sub-buttons', 'modules': ['origami_slider'], 'origami_slider': o, 'sub_button': {'main': [], 'bottom': copy.deepcopy(rows)}})
-    cards.append({'type': 'custom:bubble-card', 'card_type': 'sub-buttons', 'modules': ['origami_slider'], 'origami_slider': o, 'sub_button': {'main': [], 'bottom': [{'group': copy.deepcopy(rows)}]}})
+    cards.append({'type': 'custom:bubble-card', 'card_type': 'sub-buttons', 'modules': ['orimagi_slider'], 'orimagi_slider': o, 'sub_button': {'main': [], 'bottom': copy.deepcopy(rows)}})
+    cards.append({'type': 'custom:bubble-card', 'card_type': 'sub-buttons', 'modules': ['orimagi_slider'], 'orimagi_slider': o, 'sub_button': {'main': [], 'bottom': [{'group': copy.deepcopy(rows)}]}})
 for name, keys2 in ((None, []), ('Group ·', []), (None, [{'icon': 'mdi:chevron-down'}]), ('Group ·', [{'icon': 'mdi:chevron-down'}, {'icon': 'mdi:cog'}])):
-    c = {'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'slider', 'entity': 'number.volume', 'modules': ['origami_slider'], 'sub_button': {'main': keys2}}
+    c = {'type': 'custom:bubble-card', 'card_type': 'button', 'button_type': 'slider', 'entity': 'number.volume', 'modules': ['orimagi_slider'], 'sub_button': {'main': keys2}}
     if name: c.update({'name': name, 'show_name': True})
     cards.append(c)
 scenario('slider', cards)

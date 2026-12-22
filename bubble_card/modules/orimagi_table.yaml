@@ -1,6 +1,6 @@
-origami_table:
-  name: "Origami • Table"
-  version: "1.5.0"
+orimagi_table:
+  name: "Orimagi • Table"
+  version: "1.5.1"
   supported:
     - sub-buttons
   description: "Table turns a sub-buttons card into a table. Each group of sub-buttons is a row, and each sub-button is a cell. The cells fill the columns in order, and each column can set its width, its alignment and what its cells show. A wide table scrolls sideways."
@@ -112,9 +112,9 @@ origami_table:
   code: |
     ${(() => {
       const org = card._org;
-      if (org?.hass !== hass || !(org.version >= 13.1)) throw new Error("origami_table needs origami_base 13.1 or later");
+      if (org?.hass !== hass || !(org.version >= 13.1)) throw new Error("orimagi_table needs orimagi_base 13.1 or later");
       const env = org.env;
-      const cfg = this.config.origami_table ?? {};
+      const cfg = this.config.orimagi_table ?? {};
       // columns is a list. Each column has a name, a width, an alignment and values for its cells.
       const cols = (Array.isArray(cfg.columns) ? cfg.columns : []).map((c, i) => ({
         key: org.slug(c?.name), n: i + 1, width: org.has(c?.width) ? String(c.width).trim() : "auto", align: c?.align,
@@ -132,7 +132,7 @@ origami_table:
       const rules = [];
       const firsts = [];
       let count = Math.max(cols.length, 1);
-      const list = org.subs(env, this.config, "origami_table").map((s) => {
+      const list = org.subs(env, this.config, "orimagi_table").map((s) => {
         const place = pos.get(s.n) ?? 0;
         // A cell joins the column that its css_class names, or else the column at its place in the row. A hidden cell keeps its column, so the cells after it stay in theirs.
         const col = cols.find((c) => c.key && c.key === org.slug(s.item.css_class)) ?? cols[place];
@@ -174,7 +174,7 @@ origami_table:
         return { ...s, opt };
       });
       // The cells' text, icon, color, name_color and background work as the name, icon, color, name_color and background of a value in Header
-      rules.push(...org.values(env, this.config, "origami_table", scope, "var(--ha-font-size-s)", list));
+      rules.push(...org.values(env, this.config, "orimagi_table", scope, "var(--ha-font-size-s)", list));
       // A table wider than its card scrolls sideways, with anchor under its first column. While more columns follow at the end,
       // the table fades out there. The card knows both from its rows, so a table that fits looks as before.
       const box = card.querySelector(".bubble-sub-button-bottom-container");

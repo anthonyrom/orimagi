@@ -12,9 +12,9 @@ button_type: name
 show_icon: false
 with_bottom_offset: true
 modules:
-  - origami_base
-  - origami_popup
-origami_popup:
+  - orimagi_base
+  - orimagi_popup
+orimagi_popup:
   gap: var(--ha-space-4)
 sub_button:
   main: []
@@ -56,7 +56,7 @@ cards:
           {%- endif -%}
         scrolling_effect: false
         modules:
-          - origami_base
+          - orimagi_base
         tap_action:
           action: navigate
           navigation_path: /config/hardware
@@ -72,7 +72,7 @@ cards:
             - entity: sensor.backup_last_successful_automatic_backup
               show_state: true
               show_icon: false
-              origami_base:
+              orimagi_base:
                 name: >-
                   ${(h => h < 48 ? num(h, 0, 'hour') : num(h / 24, 0, 'day'))((Date.now() -
                   new Date(state)) / 3600000)}
@@ -90,7 +90,7 @@ cards:
                   name: Back up
                   icon: mdi:archive-arrow-down-outline
                   show_name: true
-                  origami_base:
+                  orimagi_base:
                     name: "${state === 'create_backup' ? 'Backing up' : 'Back up'}"
                     icon: "${state === 'create_backup' ? 'mdi:timer-sand' : ''}"
                     'on': true
@@ -116,9 +116,9 @@ cards:
         card_type: separator
         name: Load
         modules:
-          - origami_base
-          - origami_header
-        origami_header:
+          - orimagi_base
+          - orimagi_header
+        orimagi_header:
           weight: medium
           icon_size: var(--icon-size-s)
         sub_button:
@@ -138,11 +138,11 @@ cards:
         show_icon: false
         show_name: false
         modules:
-          - origami_base
-          - origami_graph
-        origami_base:
+          - orimagi_base
+          - orimagi_graph
+        orimagi_base:
           frameless: true
-        origami_graph:
+        orimagi_graph:
           height: 88px
           fill: none
           min: 0
@@ -168,9 +168,9 @@ cards:
         card_type: separator
         name: Maintenance
         modules:
-          - origami_base
-          - origami_header
-        origami_header:
+          - orimagi_base
+          - orimagi_header
+        orimagi_header:
           weight: medium
           icon_size: var(--icon-size-s)
         sub_button:
@@ -187,9 +187,9 @@ cards:
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
-          - origami_base
-          - origami_tiles
-        origami_tiles:
+          - orimagi_base
+          - orimagi_tiles
+        orimagi_tiles:
           layout: list
           slim: true
           dividers: true
@@ -198,7 +198,7 @@ cards:
           bottom:
             - name: Updates
               icon: mdi:package-up
-              origami_tiles:
+              orimagi_tiles:
                 state: >-
                   ${(u => u.length === 0 ? 'All up to date' : u.length === 1 ?
                   String(u[0].attributes.friendly_name ??
@@ -215,7 +215,7 @@ cards:
             - entity: sensor.backup_next_scheduled_automatic_backup
               name: Next backup
               icon: mdi:cloud-check-outline
-              origami_tiles:
+              orimagi_tiles:
                 state: >-
                   ${(t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '–')(ago(state))}
               tap_action:
