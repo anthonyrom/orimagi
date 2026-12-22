@@ -838,7 +838,7 @@ The Button module creates rows and grids of buttons on a sub-buttons card and st
 | `scroll` | `false` | The buttons form one row that scrolls sideways, and `columns` has no effect. The row reaches past the card to the screen's edge. The card is as tall as its buttons, and the row extends past it only at the sides, so a scrolling pop-up ends right below it. |
 | `labels` | `inside` | `below` makes each button a large icon field with its name under it, as for scenes. Icons are larger unless `icon_size` is set. A field without a name is a square. |
 | `field_size` | `var(--tile-size-lg)` | The size of the icon fields with `labels: below`, e.g. `76px`. It also sets the field of a stacked button, which is 64 px by default. |
-| `outline` | | Accepts the same values as `active`. Matching buttons that aren't active get a ring, like a suggested scene. |
+| `outline` | | Accepts the same values as `active`. Matching buttons that aren't active get an accent frame, like a suggested scene. |
 | `start` | | Same values as `active`. The row starts with the matching button, and the buttons before it move to the end. |
 
 ```yaml
@@ -874,7 +874,7 @@ sub_button:
 
 `sensor.living_room_scene` holds the active scene's name. Matching ignores case and also accepts Bubble Card's class names, so `good-night` matches a button named Good night. An entity ID matches the button whose tap targets it. A name that is a template never matches.
 
-On a button card, Button styles only the bottom sub-buttons. Give the card `rows: auto` and `bottom_layout: rows` under `sub_button` to make it grow with its buttons. This room card starts its scenes with the one for the time of day, which gets a ring when another scene is active:
+On a button card, Button styles only the bottom sub-buttons. Give the card `rows: auto` and `bottom_layout: rows` under `sub_button` to make it grow with its buttons. This room card starts its scenes with the one for the time of day, which gets an accent frame when another scene is active:
 
 ```yaml
 type: custom:bubble-card
