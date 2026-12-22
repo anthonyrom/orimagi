@@ -34,6 +34,14 @@ The files stay in this folder, so they load on every branch, and `.git/info/excl
 )
 ```
 
+Push it with `git push origin refs/heads/docs`, which needs no checkout either.
+
+If the files are missing, someone checked out `docs` here and switched back, which removes them. Bring back the last committed version with the command below. It overwrites the working docs, so only run it when they're missing.
+
+```bash
+git archive refs/heads/docs | tar -xf -
+```
+
 The branch and the folder share a name, so write `refs/heads/docs` for the branch, as in `git log refs/heads/docs`.
 
 What Orimagi ships stays on `main`: the READMEs, `AGENTS.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE.md` and `.github/MAINTAINING.md`. Those files never link to a working doc, because it doesn't exist on `main`.
