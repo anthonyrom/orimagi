@@ -383,6 +383,14 @@ try {
       console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.name}: ${r.text}`);
       failed ||= !r.ok;
     }
+    // Motion: nothing loops faster than 3 flashes a second, and nothing loops under reduced motion
+    const loops = await p.evaluate(() => window.__loops(false));
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.waitForTimeout(100);
+    loops.push(...(await p.evaluate(() => window.__loops(true))).map((l) => l + ' under reduced motion'));
+    await p.emulateMedia({ reducedMotion: null });
+    console.log(`${loops.length ? 'FAIL  motion: ' + [...new Set(loops)].join('\n      ') : 'ok    motion: no loop is faster than 3 flashes a second, and none runs under reduced motion'}`);
+    failed ||= loops.length > 0;
     // Each font has its own text widths, so the shapes are compared with the first theme's type in every theme
     const type = Object.entries(tokens(themes[0])).filter(([k]) => /^(eu-(telop|mono|display|serif|wide|type|mincho)|label-spacing|readout-font|readout-weight)$/.test(k));
     await p.evaluate(async (type) => {

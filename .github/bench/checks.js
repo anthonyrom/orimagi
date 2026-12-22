@@ -145,7 +145,7 @@ window.__check = async () => {
     report('frames', fails, `${framed} cards have their frame, and none of ${keys} keys casts a shadow`);
   }
 
-  // Corners: everything is square. A shape's radius is its height times the ratio, at most a card's radius, and both are 0. The exceptions are the shapes that are still round, and each goes when its module gets the new look.
+  // Corners: everything is square. A shape's radius is its height times the ratio, at most a card's radius, and both are 0.
   {
     const fails = [];
     let count = 0;
@@ -611,6 +611,66 @@ window.__check = async () => {
     report('pop-up shadows', fails, 'a pop-up at the bottom of the screen casts shadow-sheet, and adaptive-dialog in the middle of a wider screen shadow-elevated');
   }
 
+  // Mono states: a theme may have no color, so what is on differs from what is off in position, sign, text or a contrast of at
+  // least 3:1 in its fill or frame, for switches, keys, tiles and segments. Each card here has the same two things, one on and one off.
+  {
+    const fails = [];
+    const pair = (more) => [{ entity: 'light.kitchen', name: 'X', show_name: true, tap_action: { action: 'toggle' }, ...more }, { entity: 'switch.printer', name: 'X', show_name: true, tap_action: { action: 'toggle' }, ...more }];
+    const tile = { orimagi_tiles: { name: 'X' } };
+    const kinds = {
+      switch: { card_type: 'button', button_type: 'name', entity: 'light.kitchen', modules: ['orimagi_base'], orimagi_base: { toggle: true }, sub_button: { main: pair({ show_name: false }) } },
+      'list switch': { card_type: 'sub-buttons', modules: ['orimagi_tiles'], orimagi_tiles: { layout: 'list', sign: 'switch' }, sub_button: { main: [], bottom: pair(tile) } },
+      tile: { card_type: 'sub-buttons', modules: ['orimagi_tiles'], sub_button: { main: [], bottom: pair(tile) } },
+      key: { card_type: 'sub-buttons', modules: ['orimagi_button'], orimagi_button: { columns: 2, active_style: 'toggle' }, sub_button: { main: [], bottom: pair() } },
+      segment: { card_type: 'sub-buttons', modules: ['orimagi_button'], orimagi_button: { segmented: true }, sub_button: { main: [], bottom: pair() } }
+    };
+    const box = cards[0].el.parentElement;
+    const made = Object.entries(kinds).map(([kind, cfg]) => {
+      const el = document.createElement('bubble-card');
+      el.setConfig({ type: 'custom:bubble-card', ...cfg });
+      box.appendChild(el);
+      el.hass = window.__hass;
+      return [kind, el];
+    });
+    for (let i = 0; i < 2; i++) {
+      await new Promise((r) => setTimeout(r, 600));
+      made.forEach(([, el]) => { el.hass = { ...window.__hass }; });
+    }
+    await new Promise((r) => setTimeout(r, 700));
+    // A color's lightness as seen on a black card, from 0 to 1, and the contrast of two
+    const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const light = (color) => {
+      canvas.fillStyle = '#000';
+      canvas.fillRect(0, 0, 1, 1);
+      canvas.fillStyle = color;
+      canvas.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const look = (el) => {
+      const cs = getComputedStyle(el), after = getComputedStyle(el, '::after');
+      const icon = el.querySelector('.bubble-sub-button-icon');
+      return {
+        at: icon ? icon.getBoundingClientRect().left - el.getBoundingClientRect().left : 0,
+        sign: after.content === 'none' ? '' : after.maskImage + after.webkitMaskImage,
+        text: el.textContent.replace(/\s+/g, ' ').trim(),
+        fill: light(cs.backgroundColor),
+        frame: light(cs.boxShadow.match(/(rgba?|color)\([^)]*\)/)?.[0] ?? 'transparent')
+      };
+    };
+    for (const [kind, el] of made) {
+      const [on, off] = [1, 2].map((n) => el.shadowRoot.querySelector('.bubble-sub-button.bubble-sub-button-' + n));
+      if (!on || !off) { fails.push(`${kind}: the card did not build`); continue; }
+      const a = look(on), b = look(off);
+      if (Math.abs(a.at - b.at) < 2 && a.sign === b.sign && a.text === b.text && contrast(a.fill, b.fill) < 3 && contrast(a.frame, b.frame) < 3) {
+        fails.push(`${kind}: on and off differ only in color, fill ${contrast(a.fill, b.fill).toFixed(1)}:1, frame ${contrast(a.frame, b.frame).toFixed(1)}:1`);
+      }
+    }
+    made.forEach(([, el]) => el.remove());
+    report('Mono states', fails, `${made.length} kinds of control show on and off by more than color`);
+  }
+
   // Mini pop-ups: a key in a pop-up opens one above the key where it fits, or else below it, as wide as the pop-up's cards, with a card's corners, 16 px of padding and a Header at its top without space above its title. A tap beside it closes only the mini pop-up. This check runs last, because it opens the sheet's pop-up and closes it again.
   {
     const fails = [];
@@ -717,4 +777,15 @@ window.__shape = () => {
     }
   });
   return shapes;
+};
+
+// The loops of Orimagi's animations that are faster than 3 flashes a second, or, under reduced motion, that run at all. The
+// loading spinner stays in its place and stands still, so it is no loop then. bench.mjs calls this with and without reduced motion.
+window.__loops = (reduced) => {
+  const roots = [document];
+  for (let i = 0; i < roots.length; i++) for (const el of roots[i].querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot);
+  return roots.flatMap((r) => r.getAnimations()).filter((a) => /^(org|orimagi)-/.test(a.animationName ?? ''))
+    .map((a) => ({ name: a.animationName, ...a.effect.getTiming() }))
+    .filter((t) => t.iterations === Infinity && (reduced || t.duration < 1000 / 3))
+    .map((t) => `${t.name} every ${t.duration} ms`);
 };

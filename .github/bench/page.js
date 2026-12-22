@@ -142,6 +142,7 @@
   await tick(700);
   // The checks see the Bubble cards themselves and their configs
   window.__cards = cards;
+  window.__hass = hass;
   window.__configs = configs;
   window.__ready = true;
 })().catch((e) => { console.error('bench: ' + (e?.stack || e)); window.__ready = true; });
