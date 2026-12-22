@@ -1425,16 +1425,17 @@ The Table module turns a sub-buttons card into a table. Each group of sub-button
 | Option | Default | Description |
 | --- | --- | --- |
 | `columns` | | The columns, first to last. Without it, the table has as many columns as its longest row has cells, each as wide as its widest cell. |
-| `stripes` | `true` | Every second visible row has a gray fill. |
-| `anchor` | `false` | The first column is a card that doesn't scroll with the table. It's a card even when the table fits, so the table looks the same either way. |
+| `stripes` | `false` | Every second visible row has a gray fill. |
+| `anchor` | `false` | The first column stays in place while the others scroll under it. |
 
 `icon`, `text`, `color` and `on` are values for the cells. The card editor shows them under Cells.
 
 | Column option | Default | Description |
 | --- | --- | --- |
 | `name` | | A cell whose `css_class` has this name goes in this column, wherever it is in its row. |
+| `title` | | The column's heading. A heading in any column gives the table a header row. |
 | `width` | `auto` | `auto` fits the widest cell, and `1fr` fills the free space. |
-| `align` | `start` in the first column, `center` in the others | Places the cells at the `start`, `center` or `end` of the column. |
+| `align` | `start` | Places the cells at the `start`, `center` or `end` of the column. |
 | `icon` | The cell's own icon | The icon of every cell in the column. |
 | `text` | The cell's own name or state | The text of every cell in the column. |
 | `color` | | The color of the cells' icons. |
@@ -1446,9 +1447,9 @@ To leave a column empty, give the cells after the gap the `css_class` of their c
 
 A cell whose entity is on shows its icon in the state color on a tint. An icon next to a value is muted, unless its cell has a gray fill, a tint or a `color`. A cell whose entity is unavailable is dimmed. A cell without a tap action opens its entity's more-info dialog. With `action: more-info` and an `entity`, it opens that entity's dialog instead.
 
-The cells after the first column are in the theme's readout type.
+The table has EVA-UI's look: a frame, a header row, a line between rows and the theme's mono type.
 
-A table wider than its card scrolls sideways with all its columns. Until the last column is in view, the table fades out at its end. With `anchor`, the first column has the card background and shadow, and the other columns pass under it.
+A table wider than its card scrolls sideways with all its columns. Until the last column is in view, the table fades out at its end. With `anchor`, the first column stays in place, and the other columns pass under it.
 
 ```yaml
 type: custom:bubble-card

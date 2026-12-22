@@ -12,7 +12,7 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 - Home Assistant 2025.9 or newer is needed.
 - A slider card without the Slider module has a tinted fill, so its icon and text stay readable.
 - Graph lines have colors by default, marks are square and `temperature` uses five theme colors.
-- Table values use the theme's readout type.
+- Tables look like EVA-UI's, with a frame, lines between rows, the mono type and, with the columns' new `title` option, a header row. Cells stand at the start and rows have no stripes unless `stripes` is on. Update the theme with it. Table is 1.7.0.
 - Tiles have a frame, and list signs are square.
 - Headers, their switches and tabs use the theme's label type, and chips have a frame.
 - The Slider module needs Base 14.0.

@@ -11,6 +11,7 @@ orimagi_table:
   columns:
     # The dot's color goes from blue at 12° over green to red above 32°, or from 54° to 90° in Fahrenheit
     - name: room
+      title: Room
       icon: mdi:circle
       color_template: >-
         ${(t => [[12, '#728FA8B3'], [15, '#7C97A9B3'], [17, '#8BA2A8B3'], [18.5, '#9AAEA3B3'],
@@ -20,18 +21,18 @@ orimagi_table:
         .find(([top]) => t <= top)?.[1] ?? 'transparent')
         (hass.config.unit_system.temperature === '°F' ? (state - 32) / 1.8 : parseFloat(state))}
     - name: window
+      title: Window
       icon_states:
         'on': mdi:window-open-variant
         'off': mdi:window-closed-variant
     - name: thermostat
+      title: Target
       icon: mdi:thermostat
       text_template: ${num(attr.temperature)}°
-    # This column takes the free space, so the values stand at the end.
     # The warmest room gets an arrow up and stands out, and the coldest an arrow down.
     # Each of the three templates lists the temperature sensors of all rows.
     - name: temperature
-      width: 1fr
-      align: end
+      title: Temp
       icon: mdi:thermometer
       text_template: ${num(state, 0)}°
       icon_template: >-
@@ -50,6 +51,7 @@ orimagi_table:
     # The most humid room gets an arrow up and stands out, and the driest an arrow down.
     # Each of the three templates lists the humidity sensors of all rows.
     - name: humidity
+      title: Humid
       icon: mdi:water-percent
       text_template: ${num(state, 0, '%')}
       icon_template: >-

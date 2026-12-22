@@ -248,6 +248,7 @@ cards:
           columns:
             # The dot's color goes from blue at 12° over green to red above 32°, or from 54° to 90° in Fahrenheit
             - name: room
+              title: Room
               icon: mdi:circle
               color_template: >-
                 ${(t => [[12, '#728FA8B3'], [15, '#7C97A9B3'], [17, '#8BA2A8B3'], [18.5, '#9AAEA3B3'],
@@ -259,6 +260,7 @@ cards:
             # The warmest room gets an arrow up and stands out, and the coldest an arrow down.
             # Each of the three templates lists the temperature sensors of all rows.
             - name: temperature
+              title: Temp
               align: start
               icon: mdi:thermometer
               text_template: ${num(state, 0)}°
@@ -278,6 +280,7 @@ cards:
             # The most humid room gets an arrow up and stands out, and the driest an arrow down.
             # Each of the three templates lists the humidity sensors of all rows.
             - name: humidity
+              title: Humid
               align: start
               icon: mdi:water-percent
               text_template: ${num(state, 0, '%')}
@@ -296,6 +299,7 @@ cards:
                 .map((id) => parseFloat(states(id))).filter((v) => !isNaN(v)))}
             # The dew point from the room's temperature and its humidity sensor, whose ID ends in _humidity instead of _temperature
             - name: dewpoint
+              title: Dew point
               align: start
               icon: mdi:thermometer-water
               text_template: >-
@@ -306,11 +310,13 @@ cards:
                 parseFloat(states(entity.replace('_temperature', '_humidity'))))}
             # The thermostat's target, which stands out while it heats
             - name: thermostat
+              title: Target
               align: start
               icon: mdi:thermostat
               text_template: "${state === 'off' ? word('off') : num(attr.temperature) + '°'}"
             # The window, which stands out while open, with how long ago it opened or closed
             - name: window
+              title: Window
               align: start
               icon_states:
                 'on': mdi:window-open-variant
@@ -320,10 +326,12 @@ cards:
                 Math.max(1, Math.round((Date.now() - new Date(hass.states[entity]?.last_changed)) / 60000)))}
             # An air purifier, which stands out while it runs. A tap turns it on or off.
             - name: purifier
+              title: Purifier
               align: start
               icon: mdi:air-filter
             # The thermostat's battery, which stands out in red at 20 % or less
             - name: battery
+              title: Battery
               align: start
               text_template: ${num(state, 0, '%')}
               icon_template: >-

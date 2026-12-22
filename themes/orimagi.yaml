@@ -327,6 +327,13 @@ Orimagi Original:
   readout-font: 'var(--eu-mono)'
   readout-weight: '400'
 
+  # Table, as in EVA-UI: its frame, and the header row's fill, line, text and weight
+  table-frame: 'var(--eu-border)'
+  table-head-fill: 'var(--eu-surface-2)'
+  table-head-line: 'var(--eu-border)'
+  table-head-ink: 'var(--eu-accent)'
+  table-head-weight: '700'
+
   # Buttons and cards, as in EVA-UI: btn-* are the variants' colors, title-* and monolith-frame the episode and monolith cards,
   # and chamber-* the outline, plate and text of each vote.
   btn-frame: 'var(--eu-accent)'
@@ -456,6 +463,12 @@ Orimagi Modern:
   readout-font: 'var(--eu-telop)'
   readout-weight: '600'
 
+  table-frame: 'transparent'
+  table-head-fill: 'transparent'
+  table-head-line: 'var(--eu-border-soft)'
+  table-head-ink: '#8a733f'
+  table-head-weight: '500'
+
   btn-frame: 'transparent'
   btn-fill: 'var(--eu-surface-2)'
   btn-ink: 'var(--eu-ink)'
@@ -582,6 +595,12 @@ Orimagi Mono:
   label-spacing: '0.05em'
   readout-font: 'var(--eu-telop)'
   readout-weight: '600'
+
+  table-frame: 'transparent'
+  table-head-fill: 'transparent'
+  table-head-line: 'var(--eu-border-soft)'
+  table-head-ink: '#8a8a8a'
+  table-head-weight: '500'
 
   btn-frame: 'transparent'
   btn-fill: 'var(--eu-surface-2)'

@@ -1,6 +1,6 @@
 orimagi_table:
   name: "Orimagi • Table"
-  version: "1.6.0"
+  version: "1.7.0"
   supported:
     - sub-buttons
   description: "Table turns a sub-buttons card into a table. Each group of sub-buttons is a row, and each sub-button is a cell. The cells fill the columns in order, and each column can set its width, its alignment and what its cells show. A wide table scrolls sideways."
@@ -18,6 +18,11 @@ orimagi_table:
               description: "A cell whose css_class has this name joins the column. The other cells fill the columns in order."
               selector:
                 text: {}
+            title:
+              label: "Heading"
+              description: "With a heading in any column, the table has a header row."
+              selector:
+                text: {}
             width:
               label: "Width"
               default: auto
@@ -32,7 +37,7 @@ orimagi_table:
                       value: 1fr
             align:
               label: "Alignment"
-              description: "Without a choice, the first column is at the start and the others are in the center."
+              description: "Without a choice, a column is at the start."
               selector:
                 select:
                   mode: dropdown
@@ -103,9 +108,9 @@ orimagi_table:
       label: "Striped rows"
       selector:
         boolean: {}
-      default: true
+      default: false
     - name: anchor
-      label: "The first column stays in place as a card"
+      label: "The first column stays in place"
       selector:
         boolean: {}
       default: false
@@ -117,8 +122,8 @@ orimagi_table:
       const cfg = this.config.orimagi_table ?? {};
       // columns is a list. Each column has a name, a width, an alignment and values for its cells.
       const cols = (Array.isArray(cfg.columns) ? cfg.columns : []).map((c, i) => ({
-        key: org.slug(c?.name), n: i + 1, width: org.has(c?.width) ? String(c.width).trim() : "auto", align: c?.align,
-        raw: Object.fromEntries(Object.entries(c ?? {}).filter(([k]) => !["name", "width", "align"].includes(k)))
+        key: org.slug(c?.name), n: i + 1, width: org.has(c?.width) ? String(c.width).trim() : "auto", align: c?.align, title: org.has(c?.title) ? String(c.title) : "",
+        raw: Object.fromEntries(Object.entries(c ?? {}).filter(([k]) => !["name", "title", "width", "align"].includes(k)))
       }));
       // A value is fixed, a map from the state or a template. The card editor keeps the map under the key with _states and the template under the key with _template. A template wins over a map, and a map wins over a fixed value.
       const sets = (o, k) => [k, k + "_states", k + "_template"].some((x) => x in o);
@@ -146,7 +151,7 @@ orimagi_table:
           .map(([to, k]) => [to, pick(from(k), k)]).filter(([, v]) => v !== undefined));
         // The first column holds the row's name
         const first = n === 1;
-        const side = col?.align ?? (first ? "start" : "center");
+        const side = col?.align ?? "start";
         const item = s.item;
         const text = org.has(opt.name) || org.shows(item);
         const look = org.look(hass, s.entity);
@@ -154,12 +159,10 @@ orimagi_table:
         const on = sets(from("on"), "on") ? org.yes(pick(from("on"), "on")) : null;
         const lit = on === null && !!s.entity && look.lit;
         const own = ["justify-content: " + (align[side] ?? "center") + " !important", "grid-column: " + n];
-        // Names and cells with only an icon use the text color, and values use the secondary text color
-        if (first || !text || on || lit) own.push("color: var(--primary-text-color) !important");
         // A cell with only an icon is a square with the icon in its middle, and a cell with text is as wide as its content, so a fill
         // hugs its value and never stretches across its column. The first column's cells fill their column, because the card behind
         // them is as wide as they are.
-        const self = "justify-self: " + ({ start: "start", end: "end" }[side] ?? "center");
+        const self = "justify-self: " + (side === "center" ? "center" : side);
         if (!text) own.push("width: var(--org-cell) !important", "min-width: 0 !important", "padding: 0 !important", "gap: 0 !important", "justify-content: center !important", self);
         else if (!first) own.push(self);
         // A cell that stands out is a flat fill on every row. The stripes only lead the eye along a row, so a column looks the same on all of them.
@@ -170,8 +173,6 @@ orimagi_table:
         const obj = hass.states[s.entity];
         if (s.entity && (!obj || obj.state === "unavailable")) own.push("opacity: var(--opacity-disabled)");
         rules.push(scope + " .bubble-sub-button.bubble-sub-button-" + s.n + " { " + own.join("; ") + "; }");
-        // The first column holds names, and the other cells are readouts
-        if (!first) rules.push(scope + " .bubble-sub-button.bubble-sub-button-" + s.n + " .bubble-sub-button-name-container { font-family: var(--readout-font); font-weight: var(--readout-weight) !important; font-variant-numeric: tabular-nums; }");
         if (first) firsts.push(scope + " .bubble-sub-button.bubble-sub-button-" + s.n);
         return { ...s, opt };
       });
@@ -180,15 +181,29 @@ orimagi_table:
       // A table wider than its card scrolls sideways, with anchor under its first column. While more columns follow at the end,
       // the table fades out there. The card knows both from its rows, so a table that fits looks as before.
       const box = card.querySelector(".bubble-sub-button-bottom-container");
+      // A column's heading stands in a header row of its own, above the rows
+      const titled = cols.some((c) => c.title);
       if (box) {
+        let head = box.querySelector(":scope > .org-table-head");
+        if (titled) {
+          if (!head) {
+            head = document.createElement("div");
+            head.className = "org-table-head";
+            head.setAttribute("role", "row");
+          }
+          if (box.firstElementChild !== head) box.prepend(head);
+          while (head.children.length > count) head.lastElementChild.remove();
+          while (head.children.length < count) head.appendChild(document.createElement("span")).setAttribute("role", "columnheader");
+          [...head.children].forEach((el, i) => {
+            const title = cols[i]?.title ?? "";
+            if (el.textContent !== title) el.textContent = title;
+            el.style.textAlign = cols[i]?.align ?? "start";
+          });
+        } else head?.remove();
         const check = box._orgFit ?? (box._orgFit = () => {
           const wide = box.scrollWidth > box.clientWidth + 1;
           card.toggleAttribute("data-org-wide", wide);
           card.toggleAttribute("data-org-end", !wide || Math.abs(box.scrollLeft) + box.clientWidth >= box.scrollWidth - 1);
-          // The card behind the first column is as tall as the rows that show
-          const rows = cfg.anchor === true ? box.querySelectorAll(":scope > .bubble-sub-button-group:not(.hidden)") : [];
-          const h = rows.length ? rows[rows.length - 1].offsetTop + rows[rows.length - 1].offsetHeight - rows[0].offsetTop + "px" : "";
-          if (card.style.getPropertyValue("--org-table-h") !== h) card.style.setProperty("--org-table-h", h);
         });
         if (!box._orgWatch) {
           box._orgWatch = true;
@@ -201,10 +216,9 @@ orimagi_table:
       }
       card._orgT = {
         template: [...cols.map((c) => c.width), ...Array(count - cols.length).fill("auto")].join(" "),
-        stripes: cfg.stripes ?? true,
-        // With anchor, the first column stands as a card, while the table scrolls and while it fits. Without it, every column scrolls alike.
-        anchor: cfg.anchor === true ? "ha-card" : "",
-        firsts,
+        stripes: cfg.stripes ?? false,
+        // With anchor, the first column stays at the start while the others scroll under it
+        anchor: cfg.anchor === true ? [...firsts, "ha-card .org-table-head > :first-child"] : [],
         rules: rules.join("\n    ")
       };
       return "";
@@ -213,14 +227,18 @@ orimagi_table:
       --org-cell: var(--icon-size-m);
     }
     ${card._org.unframe()}
+    /* One frame around the whole table, on the container, so the table fades inside it */
+    ha-card .bubble-container.bubble-container {
+      border: var(--frame-width) solid var(--table-frame) !important;
+      background: var(--ha-card-background) !important;
+    }
     ha-card .bubble-sub-button-bottom-container {
       display: grid !important;
       grid-template-columns: ${card._orgT.template};
       justify-content: normal !important;
-      gap: 0 var(--ha-space-1) !important;
+      gap: 0 !important;
       box-sizing: border-box;
       overflow: hidden;
-      border-radius: var(--ha-card-border-radius);
     }
     ha-card[data-org-wide] .bubble-sub-button-bottom-container {
       overflow-x: auto;
@@ -233,45 +251,38 @@ orimagi_table:
     ha-card[data-org-wide]:not([data-org-end]):dir(rtl) .bubble-sub-button-bottom-container {
       mask-image: linear-gradient(to left, black calc(100% - var(--ha-space-8, 32px)), transparent 100%);
     }
-    /* With anchor, the first column stays at the start as a card, an anchor for the columns that pass under it: the card background with the card's shadow, as the cards around it have. The first row's cell draws the card behind the whole column, as tall as the rows, so it is one card with one shadow. The card keeps 8 px more room before the next column, and the table keeps room below it for its shadow. */
-    ${card._orgT.firsts.length && card._orgT.anchor ? `${card._orgT.anchor} .bubble-sub-button-bottom-container {
-      padding: 0 0 var(--ha-space-4) 0 !important;
-      margin-bottom: calc(-1 * var(--ha-space-4)) !important;
+    ha-card .org-table-head {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: stretch;
+      height: var(--control-height-mini);
+      padding: 0 6px 0 6px;
+      background: var(--table-head-fill);
+      border-bottom: var(--frame-width) solid var(--table-head-line);
+      color: var(--table-head-ink);
+      font: var(--table-head-weight) var(--ha-font-size-xs) / var(--control-height-mini) var(--eu-telop);
+      letter-spacing: var(--label-spacing);
+      text-transform: var(--label-transform);
+      white-space: nowrap;
     }
-    ` + card._org.each(card._orgT.firsts.map((s) => card._orgT.anchor + " " + s.replace(/^ha-card /, "")), "") + ` {
+    ha-card .org-table-head > span {
+      padding: 0 6px 0 6px;
+    }
+    /* With anchor, the first column stays at the start and covers what passes under it, with a line at its end */
+    ${card._orgT.anchor.length ? card._orgT.anchor.join(", ") + ` {
       position: sticky !important;
       inset-inline-start: 0;
       z-index: 1;
       align-self: stretch;
       height: auto !important;
-      margin-inline: calc(-1 * var(--ha-space-2)) var(--ha-space-2) !important;
-      padding: 0 calc(var(--ha-space-2) + 6px) 0 calc(var(--ha-space-2) + 6px) !important;
-      border-radius: 0 !important;
-      background: none !important;
-      overflow: visible !important;
+      margin-inline: -6px 0 !important;
+      padding-inline: 12px !important;
+      border-inline-end: 1px solid var(--eu-border-soft) !important;
+      background: linear-gradient(var(--org-cell-bg, transparent), var(--org-cell-bg, transparent)), var(--ha-card-background) !important;
     }
-    ` + card._org.each(card._orgT.firsts.map((s) => card._orgT.anchor + " .bubble-sub-button-group:nth-child(1 of :not(.hidden)) " + s.replace(/^ha-card .bubble-sub-button-bottom-container /, "")), "::before") + ` {
-      content: "";
-      position: absolute;
-      top: 0;
-      inset-inline: 0;
-      z-index: -1;
-      height: var(--org-table-h, 100%);
-      /* The card is drawn as an image, so it is a surface and no control's fill */
-      background-image: linear-gradient(var(--ha-card-background), var(--ha-card-background));
-      box-shadow: var(--ha-card-box-shadow);
-      pointer-events: none;
-    }
-    ` + card._org.each(card._orgT.firsts.map((s) => card._orgT.anchor + " .bubble-sub-button-group:nth-child(1 of :not(.hidden)) " + s.replace(/^ha-card .bubble-sub-button-bottom-container /, "")), "::after") + ` {
-      content: "";
-      position: absolute;
-      top: 0;
-      inset-inline: 0;
-      z-index: -2;
-      height: var(--org-table-h, 100%);
-      /* Under the card, the rows' colors on the color behind the table, the pop-up's or the page's, so nothing that passes under the card shows through */
-      background-image: ${card._orgT.stripes ? "repeating-linear-gradient(to bottom, transparent 0, transparent var(--control-height-icon), var(--fill-subtle) var(--control-height-icon), var(--fill-subtle) calc(2 * var(--control-height-icon))), " : ""}linear-gradient(var(--org-page, var(--primary-background-color)), var(--org-page, var(--primary-background-color)));
-      pointer-events: none;
+    ha-card .org-table-head > :first-child {
+      background: linear-gradient(var(--table-head-fill), var(--table-head-fill)), var(--ha-card-background) !important;
     }` : ""}
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button-alignment-lane {
       display: contents !important;
@@ -286,9 +297,13 @@ orimagi_table:
       box-sizing: border-box;
       width: auto !important;
       height: var(--control-height-icon);
-      padding: 0 var(--ha-space-2);
+      padding: 0 6px 0 6px;
+      border-bottom: 1px solid var(--eu-border-soft);
     }
-    ${card._orgT.stripes ? `ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group:nth-child(even of :not(.hidden)) {
+    ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group:not(.hidden):not(:has(~ .bubble-sub-button-group:not(.hidden))) {
+      border-bottom: 0;
+    }
+    ${card._orgT.stripes ? `ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group:nth-child(even of .bubble-sub-button-group:not(.hidden)) {
       background-color: var(--fill-subtle);
     }` : ""}
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button {
@@ -302,9 +317,10 @@ orimagi_table:
       border-radius: calc(var(--org-cell) * var(--radius-ratio)) !important;
       background: var(--org-value-chip, var(--org-cell-bg, transparent)) !important;
       box-shadow: none !important;
-      color: var(--secondary-text-color) !important;
+      color: var(--primary-text-color) !important;
+      font-family: var(--eu-mono) !important;
       font-size: var(--ha-font-size-s) !important;
-      font-weight: var(--ha-font-weight-bold) !important;
+      font-weight: 400 !important;
       font-variant-numeric: tabular-nums;
       white-space: nowrap !important;
       transition: var(--transition-interactive) !important;
@@ -323,6 +339,7 @@ orimagi_table:
     ha-card .bubble-sub-button-bottom-container .bubble-sub-button-name-container {
       overflow: visible !important;
       white-space: nowrap !important;
+      font-family: inherit !important;
       font-size: inherit !important;
       font-weight: inherit !important;
       color: inherit !important;
