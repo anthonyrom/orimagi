@@ -1731,7 +1731,7 @@ orimagi_popup:
               # Network, Line In and the other inputs work the same way
 ```
 
-The backdrop is blurred as with Bubble Card's `backdrop_blur: 10`, so every pop-up blurs the page the same way. This doesn't apply to a pop-up that sets `backdrop_blur`, hides its backdrop or uses Bubble Card's performance mode. An empty `backdrop_blur`, as Bubble Card's editor leaves it, counts as not set. As with `backdrop_blur`, the pop-up's surface then has no blur of its own. A hidden backdrop has no blur. Bubble Card puts it on the page at the start and leaves it there until the first pop-up closes, and browsers would still work out the blur. It's blurred until it has faded out.
+The backdrop dims the page with 84 % of the background color and doesn't blur it. A pop-up with its own `backdrop_blur` still blurs the page. An empty `backdrop_blur`, as Bubble Card's editor leaves it, counts as not set. A hidden backdrop has no blur. Bubble Card puts it on the page at the start and leaves it there until the first pop-up closes, and browsers would still work out the blur. It keeps its blur until it has faded out.
 
 ```yaml
 type: custom:bubble-card
@@ -1758,6 +1758,8 @@ sub_button:
       show_background: false
 cards: []  # Add the pop-up's cards here
 ```
+
+A sheet has a 2px frame on its top edge, and a pop-up in the middle of the screen has one on all sides. The title is in the accent color and the theme's label type, and the close button is a square key. A mini pop-up has an accent frame.
 
 The theme sets the pop-up background, so Bubble Card's `bg_color`, `bg_opacity` and `bg_blur` aren't needed. A pop-up at the bottom of the screen casts the theme's `shadow-sheet`, which rises from its top edge. A pop-up in the middle casts `shadow-elevated`, as with `popup_mode: centered`, or `adaptive-dialog` on a wider screen. Only `shadow_opacity: 0` turns the shadow off. The shadow slides in and out with the pop-up. The main README explains the dashboard's pop-ups under [Pop-ups](../README.md#pop-ups).
 

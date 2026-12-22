@@ -1,6 +1,6 @@
 orimagi_popup:
   name: "Orimagi • Popup"
-  version: "4.17.5"
+  version: "4.18.0"
   supported:
     - pop-up
   description: "Popup styles a pop-up's header, backdrop and close button, and can show a cover behind the content. The title can be a template or a dropdown, with the sub-buttons as values beside or below it. A key in the pop-up can open a mini pop-up with its own cards."
@@ -43,8 +43,8 @@ orimagi_popup:
         blur: !org.has(this.config.backdrop_blur) && this.config.performance_mode !== "performance" && !this.config.hide_backdrop,
         // A pop-up lies above the page, so it casts the theme's shadow for what lies above: shadow-sheet, which rises from its top edge, while it stands at the bottom of the screen, and shadow-elevated in the middle, as a mini pop-up and a menu do. Only shadow_opacity: 0 turns it off.
         shadow: !org.has(this.config.shadow_opacity) || Number(this.config.shadow_opacity) > 0,
-        // The dim behind a mini pop-up blurs the pop-up as the backdrop blurs the page: by the pop-up's own backdrop_blur, or else by 10 px. Bubble Card's editor leaves an emptied backdrop_blur as '', which counts as none set.
-        dimBlur: ((b) => !org.has(b) ? (this.config.performance_mode !== "performance" && !this.config.hide_backdrop ? "blur(10px)" : "none") : Number(b) > 0 ? "blur(" + Number(b) + "px)" : "none")(this.config.backdrop_blur),
+        // The dim behind a mini pop-up blurs the pop-up as the backdrop blurs the page: by the pop-up's own backdrop_blur, or else not at all. Bubble Card's editor leaves an emptied backdrop_blur as '', which counts as none set.
+        dimBlur: Number(this.config.backdrop_blur) > 0 ? "blur(" + Number(this.config.backdrop_blur) + "px)" : "none",
         // The Art option shows a cover behind the pop-up's content, with Media's cover mix and blur. With a media player's entity ID, it is the cover that Media shows for that player, so a music card and its pop-up show the same picture at the same moment. While its value is empty, the last cover fades out.
         art: cfg.art === undefined ? null : ((v) => /^media_player\.\w+$/.test(v) ? org.media(hass, v, { env }).art : org.picture(v))(String(org.value(env, cfg.art, ctx) ?? "").trim()) ?? "",
         mix: cfg.cover_mix ?? 16,
@@ -277,9 +277,9 @@ orimagi_popup:
     .bubble-pop-up-background::after {
       z-index: 0;
     }`}
-    ${card._orgP.blur ? `/* Without a backdrop_blur of its own, or with an empty one, the backdrop blurs the page as backdrop_blur: 10 would, through Bubble Card's own variable, which older Safari reads too, so every pop-up blurs the page the same way. As with backdrop_blur, the pop-up's surface then has no blur of its own, which would only blur the blurred page again. */
+    ${card._orgP.blur ? `/* Without a backdrop_blur of its own, or with an empty one, the backdrop only dims the page, through Bubble Card's own variable, which older Safari reads too. The pop-up's surface has no blur either. */
     .bubble-backdrop {
-      --custom-backdrop-filter: blur(10px);
+      --custom-backdrop-filter: none;
     }
     .bubble-pop-up {
       --custom-popup-filter: none !important;
@@ -288,6 +288,19 @@ orimagi_popup:
     .bubble-backdrop.is-hidden:not(.is-closing) {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+    }
+    /* A sheet has a frame on its top edge, and a pop-up in the middle of the screen on all sides */
+    .bubble-pop-up-background {
+      box-sizing: border-box;
+      border-top: var(--frame-width) solid var(--eu-border);
+    }
+    .bubble-pop-up.popup-mode-centered .bubble-pop-up-background {
+      border: var(--frame-width) solid var(--eu-border);
+    }
+    @media (min-width: 871px) and (min-height: 501px) {
+      .bubble-pop-up.popup-mode-adaptive-dialog .bubble-pop-up-background {
+        border: var(--frame-width) solid var(--eu-border);
+      }
     }
     .bubble-header-container {
       padding: calc(2 * var(--ha-space-4)) calc(2 * var(--ha-space-4)) var(--org-header-pad-bottom) !important;
@@ -300,6 +313,7 @@ orimagi_popup:
     .bubble-close-button {
       border-radius: var(--radius-control) !important;
       background-color: transparent !important;
+      box-shadow: inset 0 0 0 var(--frame-width) var(--eu-border-soft) !important;
       opacity: var(--opacity-quiet);
       font-weight: var(--ha-font-weight-medium) !important;
       min-width: var(--control-height-icon) !important;
@@ -333,6 +347,9 @@ orimagi_popup:
     .bubble-name {
       font-size: var(--ha-font-size-2xl) !important;
       font-weight: var(--ha-font-weight-bold);
+      text-transform: var(--label-transform);
+      letter-spacing: var(--label-spacing);
+      color: var(--eu-accent);
       line-height: var(--ha-line-height-condensed) !important;
       margin-inline-start: 0px !important;
       white-space: nowrap !important;
@@ -421,7 +438,7 @@ orimagi_popup:
       border: none;
       opacity: 0;
       pointer-events: none;
-      transition: opacity var(--duration-fast) ease, scale var(--duration-fast) ease;
+      transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard);
     }
     .org-mini {
       inset: auto;
@@ -432,11 +449,13 @@ orimagi_popup:
       padding: 0;
       overflow: hidden;
       border-radius: var(--ha-card-border-radius);
-      /* It lies above the dimmed pop-up as a menu does, so it has the card background and the shadow of what lies above */
+      /* It lies above the dimmed pop-up as a menu does, so it has the card background, an accent frame and the shadow of what lies above */
       background: var(--ha-card-background);
       box-shadow: var(--shadow-elevated);
       color: var(--primary-text-color);
-      outline: none;
+      /* The frame is an outline drawn inside, so it takes no room from the cards */
+      outline: var(--frame-width) solid var(--eu-accent);
+      outline-offset: calc(-1 * var(--frame-width));
       /* It grows out of its key as Home Assistant's menus do, from 90 % with a fade, in the time of Home Assistant's dialogs, and it shrinks back the same way. The browser draws it ahead while it is clear, so the motion runs on its own. */
       scale: 0.9;
       will-change: opacity;
@@ -461,6 +480,7 @@ orimagi_popup:
       overflow: visible;
       background: none;
       box-shadow: none;
+      outline: none;
       border-radius: 0;
       --fill-subtle: var(--ha-card-background);
       --org-key-shadow: var(--tile-chip-shadow);
@@ -490,6 +510,12 @@ orimagi_popup:
       opacity: 1;
       scale: 1;
       pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .org-mini, .org-mini-dim {
+        transition: none;
+        scale: 1;
+      }
     }` : ""}
     ${card._orgP.css}
   editor:

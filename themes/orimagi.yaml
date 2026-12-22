@@ -267,7 +267,7 @@ Orimagi Original:
     ha-dialog-surface-backdrop-filter: 'var(--blur-strong)'
     dialog-backdrop-filter: 'var(--blur-strong)'
     dialog-box-shadow: 'var(--shadow-elevated)'
-    backdrop-background-color: 'color-mix(in srgb, var(--dashboard-background) 60%, transparent)'
+    backdrop-background-color: 'color-mix(in srgb, var(--eu-bg) 84%, transparent)'
 
     # Bubble Card draws its own surfaces, so each one is set here
     bubble-main-background-color: 'var(--ha-card-background)'
