@@ -49,7 +49,7 @@ window.__check = async () => {
     window.dispatchEvent(new Event('location-changed'));
   };
 
-  // Live sliders: every slider's fill is the theme's accent, also for a light, and its mark the ink. Its track has a 2px edge inside it, and a value on it stands on a plate.
+  // Live sliders: every slider's fill is the theme's accent, also for a light, and its mark the theme's slider-mark. Its track has a 2px edge inside it, and a value on it stands on a plate.
   {
     const fails = [];
     let count = 0;
@@ -70,8 +70,8 @@ window.__check = async () => {
         const name = el.config.entity ?? el.config.card_type;
         const fillColor = getComputedStyle(fill).backgroundColor, live = resolve(fill, 'var(--eu-accent)');
         if (fillColor !== live) fails.push(`${name}: the fill is ${fillColor}, expected the accent ${live}`);
-        const mark = getComputedStyle(fill, '::after'), ink = resolve(fill, 'var(--eu-ink)');
-        if (mark.display !== 'none' && mark.content !== 'none' && mark.backgroundColor !== ink) fails.push(`${name}: the mark is ${mark.backgroundColor}, expected the ink ${ink}`);
+        const mark = getComputedStyle(fill, '::after'), ink = resolve(fill, 'var(--slider-mark)');
+        if (mark.display !== 'none' && mark.content !== 'none' && mark.backgroundColor !== ink) fails.push(`${name}: the mark is ${mark.backgroundColor}, expected the slider mark ${ink}`);
         const value = fill.closest('[class*="bubble-sub-button-slider-"], .bubble-range-slider')?.parentElement?.querySelector('.bubble-range-value');
         if (value?.textContent && visible(value) && /^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(value).backgroundColor)) fails.push(`${name}: its value lies on the fill without a plate`);
       }
@@ -92,7 +92,7 @@ window.__check = async () => {
       }
     }
     if (!count) fails.push('no slider found on the sheet');
-    report('live sliders', fails, `${count} sliders have an accent fill and an ink mark, also for lights, and their values stand on a plate, 8 px or more from the track\'s ends`);
+    report('live sliders', fails, `${count} sliders have an accent fill and the theme\'s mark, also for lights, and their values stand on a plate, 8 px or more from the track\'s ends`);
   }
 
   // Frames: a card has a 2px frame on the layer above its background, soft on a tile, and joined cards leave out the edges where they meet. Keys cast no shadow, because only what floats above the page may glow or cast one.

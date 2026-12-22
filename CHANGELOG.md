@@ -9,10 +9,11 @@ Orimagi is a fork of Origami. Earlier changes are in [Origami's changelog](https
 - Each theme has its own fonts. Add the stylesheet under **Add the font** in the README.
 - Cards have a 2px frame and keys no longer cast shadows.
 - Home Assistant 2025.9 or newer is needed.
+- In Mono, the mark at the end of a slider is dark. Base is now 14.1.1.
 - Graph lines have colors by default, marks are square and `temperature` uses five theme colors.
 - Table values use the theme's readout type.
 - Tiles have a frame, and list signs are square.
-- Headers, their switches and tabs use the theme's label type, and chips have a frame. Base is now 14.1.0.
+- Headers, their switches and tabs use the theme's label type, and chips have a frame.
 - Slider tracks have an edge, and values stand 8px or more from their ends. The Slider module needs Base 14.0.
 - The play key and its progress ring are square, and a cover has a frame.
 - Buttons have a 2px frame and labels in the theme's label type. An active button is a solid fill in the accent, or in its own `color`, and no longer takes its entity's state color.

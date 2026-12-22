@@ -1,6 +1,6 @@
 orimagi_base:
   name: "Orimagi • Base"
-  version: "14.1.0"
+  version: "14.1.1"
   is_global: true
   supported:
     - button
@@ -1146,7 +1146,7 @@ orimagi_base:
       --bubble-slider-fill-color: var(--org-slider-fill);
       /* A slider shows a live value, so its fill is the accent in every theme, also for a light, whose own color stays on its icon. Both colors are important, so no module can recolor a slider, such as the Light module of earlier versions that is still installed. */
       --org-slider-fill: var(--eu-accent) !important;
-      --org-slider-mark: var(--eu-ink) !important;
+      --org-slider-mark: var(--slider-mark) !important;
     }
     /* A slider's corners follow its height, which Bubble Card's custom_height can set for one slider */
     ha-card [class*="bubble-sub-button-slider-"] {
